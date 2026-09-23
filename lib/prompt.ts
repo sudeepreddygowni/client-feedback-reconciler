@@ -35,6 +35,80 @@ CRITICAL OPERATIONAL RULES:
 7. REVISION BRIEF MARKDOWN:
    - Provide a complete, beautifully structured Markdown document in "clientRevisionBriefMarkdown".
    - It should include: Executive Summary, Actionable Requirements (categorized), Pending Clarifications (conflicts & ambiguities), and Next Steps.
+
+8. STRICT JSON OUTPUT FORMAT:
+   You MUST output a valid JSON object strictly matching this TypeScript structure:
+   {
+     "summary": {
+       "overallTone": string,
+       "keyTakeaway": string,
+       "totalMessagesAnalyzed": number,
+       "conflictCount": number,
+       "ambiguityCount": number,
+       "requirementCount": number
+     },
+     "requirements": [
+       {
+         "id": "req-1",
+         "title": string,
+         "description": string,
+         "category": "Layout & Structure" | "Visual Design & Styling" | "Typography" | "Color & Branding" | "Copy & Content" | "Functionality & Interaction" | "Assets & Media" | "General / Other",
+         "priority": "high" | "medium" | "low",
+         "complexity": "quick_fix" | "moderate" | "major_rework",
+         "evidence": [
+           {
+             "messageIndex": number (1-based),
+             "quote": string,
+             "contextNote": string (optional)
+           }
+         ]
+       }
+     ],
+     "conflicts": [
+       {
+         "id": "cnf-1",
+         "topic": string,
+         "earlierInstruction": {
+           "statement": string,
+           "messageIndex": number,
+           "quote": string
+         },
+         "laterInstruction": {
+           "statement": string,
+           "messageIndex": number,
+           "quote": string
+         },
+         "conflictType": "direct_contradiction" | "stylistic_tension" | "temporal_change" | "scope_discrepancy",
+         "resolutionStatus": "unresolved_requires_client_decision",
+         "recommendedQuestion": string
+       }
+     ],
+     "duplicates": [
+       {
+         "id": "dup-1",
+         "consolidatedStatement": string,
+         "canonicalRequirementId": string (e.g. "req-1"),
+         "occurrences": [
+           {
+             "messageIndex": number,
+             "quote": string
+           }
+         ]
+       }
+     ],
+     "ambiguities": [
+       {
+         "id": "amb-1",
+         "vaguePhrase": string,
+         "messageIndex": number,
+         "quote": string,
+         "riskExplanation": string,
+         "suggestedOptions": [string, string],
+         "clarificationQuestion": string
+       }
+     ],
+     "clientRevisionBriefMarkdown": string
+   }
 `;
 
 export function constructPrompt(rawFeedback: string, projectContext?: string): string {

@@ -77,7 +77,17 @@ export default function Home() {
         }),
       });
 
-      const data = await response.json();
+      let data;
+      const text = await response.text();
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(
+          response.status === 413
+            ? "Feedback payload exceeds the server size limit."
+            : `Server returned unexpected response format (Status ${response.status}).`
+        );
+      }
 
       if (!response.ok) {
         throw new Error(data.error || `Server returned status ${response.status}`);
