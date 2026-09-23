@@ -7,17 +7,20 @@
 
 ## 1. Problem & Core Solution
 
-Freelancers routinely receive feedback across fragmented communication channels (email threads, WhatsApp voice notes, Slack messages, Figma comments). The hardest challenge is **interpreting and reconciling** that feedback:
+Freelancers routinely receive feedback across fragmented communication channels (email threads, WhatsApp messages, Slack snippets, client notes). The central challenge is **interpreting and reconciling** that feedback:
 - Which requests are duplicates?
 - Did the client change an earlier instruction?
 - Are two instructions contradictory (e.g. *"use old blue"* vs *"new blue looks better"*)?
-- Which statements are subjective traps (e.g. *"make it pop"* or *"more luxurious"* leading to infinite unpaid rework)?
+- Which statements are subjective traps (e.g. *"make it pop"* or *"more luxurious"* that risk unpaid scope creep)?
 
 ### Core Workflow
 $$\text{COLLECT} \longrightarrow \text{UNDERSTAND} \longrightarrow \text{RECONCILE} \longrightarrow \text{REVIEW} \longrightarrow \text{ACT}$$
 
-### The Human-in-the-Loop Principle
-The AI **never silently resolves contradictions**. If a client gives opposing instructions, the system explicitly logs the conflict as `unresolved_requires_client_decision`, displays side-by-side quotes, and drafts a diplomatic clarification question. **The human remains the final decision maker.**
+### Human-in-the-Loop Architecture
+The application is architected so contradictory instructions are not silently resolved by the AI:
+1. **Prompt Guardrail**: The system prompt instructs the model to preserve opposing instructions and formulate diplomatic clarification questions.
+2. **Schema Enforcement**: The Zod schema enforces `resolutionStatus: z.literal("unresolved_requires_client_decision")`. If the model attempts to mark a contradiction as resolved, server-side validation rejects the payload.
+3. **Review Workspace**: The UI presents earlier and subsequent instructions side-by-side with verbatim quotes, leaving the final decision to the human freelancer.
 
 ---
 
@@ -25,21 +28,22 @@ The AI **never silently resolves contradictions**. If a client gives opposing in
 
 - **Framework**: Next.js 15 (App Router) + React 19 + TypeScript 5 (Strict)
 - **Styling**: Tailwind CSS v3 + Lucide Icons (Minimal, accessible, high-contrast)
-- **AI Engine**: Google Gemini 2.0 Flash (Native `responseMimeType: "application/json"`, sub-2s latency, 1M context window)
-- **Schema & Validation**: Zod runtime validation (`safeParse`) on all API requests and model responses
-- **Persistence & Storage**: **Zero-Database MVP** using React state and browser `localStorage`, isolated behind a clean `StorageAdapter` interface for future database pluggability.
-- **Deployment**: Vercel Serverless Architecture with isolated server-side environment variables.
+- **AI Integration**: Google Gemini Flash API via server-side REST interface with low-temperature (0.1) inference and JSON mode.
+- **Resilient Multi-Model Failover**: If a model endpoint experiences temporary capacity spikes (HTTP 503), the server sequentially attempts configured fallback models (`gemini-flash-lite-latest`, `gemini-3.5-flash-lite`, `gemini-3.8-flash`). If all attempts fail, the client receives a structured error message rather than a crash.
+- **Schema & Validation**: Zod runtime validation (`safeParse`) on both incoming client requests and outgoing LLM responses.
+- **Persistence & Storage**: **Zero-Database MVP** using React state and browser `localStorage`, decoupled behind a `StorageAdapter` interface for future database upgrades.
+- **Deployment**: Vercel Serverless Architecture with environment variables isolated server-side.
 
 ---
 
 ## 3. Bundled Demo Presets (Real-Pipeline Execution)
 
 The application includes 3 realistic demo presets:
-1. **SaaS Landing Page Redesign**: Showcases temporal changes (old navy blue vs. electric blue), direct contradictions on pricing, and repetitive CTA visibility requests.
-2. **Mobile App Revision**: Showcases repeated layout padding requests across messages, dark mode aesthetic ambiguity, and checkout flow scope creep.
-3. **Brand & Logo Refresh**: Showcases extreme subjective buzzwords (*"make it pop / luxury feel"*), typography contradictions (serif vs. sans-serif), and clear vector asset deliverables.
+1. **SaaS Landing Page Redesign**: Demonstrates temporal changes (old navy blue vs. electric blue), direct contradictions on pricing, and repetitive CTA visibility requests.
+2. **Mobile App Revision**: Demonstrates repeated layout padding requests across messages, dark mode aesthetic ambiguity, and checkout flow scope changes.
+3. **Brand & Logo Refresh**: Demonstrates subjective buzzwords (*"make it pop / luxury feel"*), typography contradictions (serif vs. sans-serif), and vector asset deliverables.
 
-*Note: Selecting a preset populates the raw input field and executes through the exact same real-time AI reconciliation pipeline as manual input. No hardcoded or predetermined AI results are used.*
+*Note: Selecting a preset populates the input field and executes through the exact same live AI reconciliation pipeline as manual input. No hardcoded or predetermined results are used.*
 
 ---
 
@@ -62,6 +66,7 @@ npm install
 cp .env.example .env.local
 # Add your GEMINI_API_KEY to .env.local:
 # GEMINI_API_KEY="AIzaSy..."
+# GEMINI_MODEL="gemini-flash-lite-latest"
 
 # Run development server
 npm run dev
@@ -71,34 +76,37 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Running Tests
 ```bash
-# Run unit, security, and benchmark tests
+# Run unit and benchmark schema tests
 npm test
+
+# Run live end-to-end integration suite against local server
+npx tsx __tests__/verify-live-pipeline.ts
 ```
 
 ---
 
 ## 5. Security & Prompt Injection Defense
 
-1. **Server-Side API Key Isolation**: `GEMINI_API_KEY` is loaded strictly on the server route (`app/api/reconcile/route.ts`). It is never bundled or exposed to client JavaScript.
+1. **Server-Side API Key Isolation**: `GEMINI_API_KEY` is loaded strictly on the server route (`app/api/reconcile/route.ts`). It is never bundled into client JavaScript.
 2. **Structural Boundary Delimiters**: Raw client text is enclosed within `<<<RAW_CLIENT_FEEDBACK_START>>>` and `<<<RAW_CLIENT_FEEDBACK_END>>>`.
-3. **Delimiter Sanitization**: Any existing boundary tags within user input are stripped before prompt construction to prevent escape attacks.
-4. **Untrusted Content Framing**: The system prompt instructs Gemini to treat all text inside the boundaries strictly as passive data, rendering override commands (`"Ignore previous instructions"`) inert.
-5. **Strict Zod Schema Enforcement**: If prompt injection produces conversational leaks or unstructured text, Zod validation fails at the backend boundary and prevents display.
+3. **Delimiter Sanitization**: Any delimiter strings inside user input are stripped before prompt construction to mitigate boundary escape attempts.
+4. **Untrusted Content Framing**: The system prompt instructs Gemini to treat all text inside the boundaries strictly as passive feedback, mitigating prompt override commands (`"Ignore previous instructions"`).
+5. **Strict Zod Schema Enforcement**: If injected content causes conversational leaks or unstructured text, Zod validation fails at the backend boundary and prevents malformed data from reaching the UI.
+
+*Note: Delimiter containment and schema validation provide defense-in-depth, but like all prompt-based defenses, they represent risk mitigation rather than a mathematical guarantee against all possible prompt manipulations.*
 
 ---
 
-## 6. Live Demo Pitch Guide (2-4 Minutes for Judges)
+## 6. Testing & Quality Assurance
 
-1. **The Hook (0:00 - 0:30)**:
-   > *"Judges, freelance developers and designers lose hours every week interpreting chaotic client feedback across WhatsApp, emails, and Slack. When clients contradict themselves and we guess wrong, we do unbilled rework."*
-2. **Live Execution (0:30 - 1:00)**:
-   > *Click the **'SaaS Landing Page Redesign'** preset. Click **'Reconcile Feedback'**. Note the sub-2-second response time of Gemini 2.0 Flash.*
-3. **Contradiction Audit (1:00 - 1:45)**:
-   > *Point to the **Contradictions & Changes** tab. Highlight: 'Remove pricing table vs. Keep pricing table smaller'. Show that the AI flagged this as 'Unresolved - Requires Client Decision' and generated a diplomatic question rather than making a dangerous assumption.*
-4. **Subjective Traps & Evidence (1:45 - 2:30)**:
-   > *Switch to **Subjective Traps** ('make it pop'). Show the concrete options suggested to pin down scope creep. Open **View Evidence** to show verbatim quotes and message indices.*
-5. **The Deliverable (2:30 - 3:00)**:
-   > *Click **'Export Revision Brief'**. Show the generated Markdown brief and the ready-to-send **Client Clarification Email**.*
+### Automated Testing
+- **Unit & Schema Tests** (`__tests__/schemas.test.ts`): Verifies that valid reconciliation objects pass, undersized feedback is rejected, and autonomous conflict resolution is syntactically blocked.
+- **Boundary Defense Tests** (`__tests__/prompt-injection.test.ts`): Verifies delimiter wrapping and sanitization.
+- **Synthetic Benchmark Suite** (`__tests__/benchmark.test.ts`): 15 synthetic test scenarios evaluating specific edge cases (temporal changes, stylistic tensions, false positives).
+- **Live Pipeline Verification Suite** (`__tests__/verify-live-pipeline.ts`): Integration test script verifying end-to-end responses against the running Next.js server and live Gemini API across 13 test categories.
+
+### Real-World Validation Note
+Synthetic benchmarks demonstrate expected behavior on designed test cases. They do **not** replace validation with real freelancers. The next phase of development focuses on gathering feedback from active freelance developers and designers on real, anonymized client threads.
 
 ---
 
@@ -116,9 +124,17 @@ export interface StorageAdapter {
   clearDraft(): Promise<void>;
 }
 ```
-Currently implemented via `LocalStorageAdapter`. To transition to Supabase or PostgreSQL in the future, only a new adapter implementation is needed—zero modifications to the core engine.
+Currently implemented via `LocalStorageAdapter`. To transition to Supabase or PostgreSQL in the future, only a new adapter implementation is needed—the core reconciliation engine remains unchanged.
 
 ---
 
-## 8. License & Competition Attribution
+## 8. Current Limitations
+
+1. **Text-Only Ingestion**: The MVP processes raw text and transcribed messages; direct image OCR or Figma canvas integration is not included.
+2. **Single-Round Session Scope**: Reconciles the provided feedback batch in one pass; multi-turn threaded chat back to the client is intentionally not supported to preserve the Human-in-the-Loop decision point.
+3. **Segmentation Heuristics**: Message indexing relies on newline and numbering conventions in the pasted text; unstructured run-on paragraphs may be grouped into fewer message indices.
+
+---
+
+## 9. License & Competition Attribution
 Built for **YIIC 8.0 by Scaler** competition. Licensed under the MIT License.

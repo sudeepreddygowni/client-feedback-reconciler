@@ -30,7 +30,7 @@ export const AnalysisProgress: React.FC = () => {
           <Loader2 className="w-4 h-4 text-emerald-400 animate-spin" />
           <h3 className="text-sm font-semibold text-zinc-100">Running Semantic Reconciliation Engine</h3>
         </div>
-        <span className="text-xs font-mono text-zinc-400">Gemini 2.0 Flash</span>
+        <span className="text-xs font-mono text-zinc-400">Google Gemini API</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2">

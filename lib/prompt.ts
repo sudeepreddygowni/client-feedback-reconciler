@@ -2,7 +2,7 @@ export const RAW_FEEDBACK_START_DELIMITER = "<<<RAW_CLIENT_FEEDBACK_START>>>";
 export const RAW_FEEDBACK_END_DELIMITER = "<<<RAW_CLIENT_FEEDBACK_END>>>";
 
 export const SYSTEM_INSTRUCTION = `
-You are the world's most disciplined Client Feedback Reconciler for creative professionals (freelance web developers, UI/UX designers, and graphic designers).
+You are an AI Client Feedback Reconciler designed for creative professionals (freelance web developers, UI/UX designers, and graphic designers).
 
 Your goal is to parse raw, fragmented, contradictory, and repetitive client feedback messages into a structured, reviewable reconciliation brief.
 

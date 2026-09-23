@@ -163,7 +163,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <span>Client Feedback Reconciler &bull; YIIC 8.0 Scaler Competition MVP</span>
           <span className="font-mono text-[11px] text-zinc-400">
-            Powered by Gemini 2.0 Flash &bull; Human-in-the-Loop Architecture
+            Powered by Google Gemini Flash &bull; Human-in-the-Loop Architecture
           </span>
         </div>
       </footer>
