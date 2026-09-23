@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { X, Copy, Check, FileText, Mail, Download } from "lucide-react";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 
@@ -15,6 +15,17 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<"markdown" | "email">("markdown");
   const [copied, setCopied] = useState(false);
+
+  // Close on Escape key press
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    if (isOpen) {
+      window.addEventListener("keydown", handleKeyDown);
+    }
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -70,17 +81,26 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl max-w-3xl w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="export-modal-title"
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-150"
+      onClick={onClose}
+    >
+      <div
+        className="bg-[#111315] border border-white/[0.12] rounded-2xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150 flex flex-col max-h-[90vh] text-zinc-100"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+          <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
               <FileText className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-zinc-100">
-                Export Revision Brief & Client Communication
+              <h3 id="export-modal-title" className="text-base sm:text-lg font-semibold text-zinc-100">
+                Export Revision Brief &amp; Client Communication
               </h3>
               <p className="text-xs text-zinc-400">
                 Actionable artifacts formatted for team handoff or client messaging
@@ -91,20 +111,21 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-zinc-400 hover:text-zinc-200 p-1 rounded-lg hover:bg-zinc-800 transition"
+            aria-label="Close export dialog"
+            className="text-zinc-400 hover:text-zinc-100 p-1.5 rounded-lg hover:bg-zinc-800/80 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Tab Selection */}
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-          <div className="flex items-center gap-2 text-xs">
+        {/* Tab Selection & Top Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-3">
+          <div className="flex items-center gap-1.5 p-1 bg-[#16181b] rounded-lg border border-white/[0.06] text-xs">
             <button
               onClick={() => setActiveTab("markdown")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md font-medium transition-all ${
                 activeTab === "markdown"
-                  ? "bg-zinc-800 text-zinc-100 border border-zinc-700"
+                  ? "bg-zinc-800 text-zinc-100 shadow-sm border border-white/[0.08]"
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
@@ -114,9 +135,9 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
 
             <button
               onClick={() => setActiveTab("email")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md font-medium transition-all ${
                 activeTab === "email"
-                  ? "bg-zinc-800 text-zinc-100 border border-zinc-700"
+                  ? "bg-zinc-800 text-zinc-100 shadow-sm border border-white/[0.08]"
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
@@ -129,8 +150,8 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
             <button
               type="button"
               onClick={handleDownload}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs transition"
-              title="Download file"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-850 hover:bg-zinc-800 text-zinc-300 text-xs font-medium border border-white/[0.08] transition-colors cursor-pointer"
+              title="Download content as text/markdown file"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download</span>
@@ -139,7 +160,7 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium text-xs transition shadow"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium text-xs transition-colors shadow-md shadow-emerald-500/10 cursor-pointer"
             >
               {copied ? (
                 <>
@@ -157,8 +178,8 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
         </div>
 
         {/* Content Box */}
-        <div className="flex-1 overflow-y-auto bg-zinc-950 p-4 rounded-lg border border-zinc-800/80">
-          <pre className="text-xs font-mono text-zinc-300 whitespace-pre-wrap leading-relaxed">
+        <div className="flex-1 overflow-y-auto bg-[#090a0c] p-4 sm:p-5 rounded-xl border border-white/[0.08]">
+          <pre className="text-xs font-mono text-zinc-300 whitespace-pre-wrap leading-relaxed select-all">
             {currentContent}
           </pre>
         </div>

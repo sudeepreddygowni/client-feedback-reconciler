@@ -1,5 +1,13 @@
 import React, { useState } from "react";
-import { AlertTriangle, CheckCircle, HelpCircle, Layers, FileDown, Quote } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  HelpCircle,
+  Layers,
+  FileDown,
+  ShieldCheck,
+  Check,
+} from "lucide-react";
 import { ReconciledFeedback, RequirementItem } from "@/lib/schemas/reconciliation";
 import { ExecutiveSummary } from "./ExecutiveSummary";
 import { ConflictCard } from "./ConflictCard";
@@ -26,23 +34,23 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({ reconciliati
       <ExecutiveSummary summary={reconciliation.summary} />
 
       {/* 2. Primary Results Workspace */}
-      <div className="bg-zinc-900/90 border border-zinc-800 rounded-xl p-5 sm:p-6 shadow-xl space-y-6">
+      <div className="bg-[#111315] border border-white/[0.08] rounded-2xl p-5 sm:p-7 shadow-2xl space-y-6">
         {/* Navigation Tabs + Action Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
             {/* Conflicts Tab */}
             <button
               type="button"
               onClick={() => setActiveTab("conflicts")}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer ${
                 activeTab === "conflicts"
-                  ? "bg-amber-500/15 text-amber-300 border border-amber-500/30"
-                  : "bg-zinc-950/60 text-zinc-400 hover:text-zinc-200 border border-zinc-800"
+                  ? "bg-amber-500/15 text-amber-300 border border-amber-500/35 shadow-sm"
+                  : "bg-[#16181b] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
               }`}
             >
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
-              <span>Contradictions & Changes</span>
-              <span className="font-mono text-[10px] bg-amber-950/80 text-amber-400 px-1.5 py-0.2 rounded border border-amber-500/20">
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span>Contradictions</span>
+              <span className="font-mono text-[10px] bg-amber-950/80 text-amber-400 px-1.5 py-0.5 rounded border border-amber-500/20 font-semibold">
                 {reconciliation.conflicts.length}
               </span>
             </button>
@@ -51,15 +59,15 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({ reconciliati
             <button
               type="button"
               onClick={() => setActiveTab("requirements")}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer ${
                 activeTab === "requirements"
-                  ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                  : "bg-zinc-950/60 text-zinc-400 hover:text-zinc-200 border border-zinc-800"
+                  ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shadow-sm"
+                  : "bg-[#16181b] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
               }`}
             >
-              <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
               <span>Actionable Tasks</span>
-              <span className="font-mono text-[10px] bg-emerald-950/80 text-emerald-400 px-1.5 py-0.2 rounded border border-emerald-500/20">
+              <span className="font-mono text-[10px] bg-emerald-950/80 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/20 font-semibold">
                 {reconciliation.requirements.length}
               </span>
             </button>
@@ -69,15 +77,15 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({ reconciliati
               <button
                 type="button"
                 onClick={() => setActiveTab("ambiguities")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer ${
                   activeTab === "ambiguities"
-                    ? "bg-sky-500/15 text-sky-300 border border-sky-500/30"
-                    : "bg-zinc-950/60 text-zinc-400 hover:text-zinc-200 border border-zinc-800"
+                    ? "bg-sky-500/15 text-sky-300 border border-sky-500/35 shadow-sm"
+                    : "bg-[#16181b] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
                 }`}
               >
-                <HelpCircle className="w-3.5 h-3.5 text-sky-400" />
+                <HelpCircle className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                 <span>Subjective Traps</span>
-                <span className="font-mono text-[10px] bg-sky-950/80 text-sky-400 px-1.5 py-0.2 rounded border border-sky-500/20">
+                <span className="font-mono text-[10px] bg-sky-950/80 text-sky-400 px-1.5 py-0.5 rounded border border-sky-500/20 font-semibold">
                   {reconciliation.ambiguities.length}
                 </span>
               </button>
@@ -88,15 +96,15 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({ reconciliati
               <button
                 type="button"
                 onClick={() => setActiveTab("duplicates")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer ${
                   activeTab === "duplicates"
-                    ? "bg-zinc-800 text-zinc-200 border border-zinc-700"
-                    : "bg-zinc-950/60 text-zinc-400 hover:text-zinc-200 border border-zinc-800"
+                    ? "bg-zinc-800 text-zinc-100 border border-white/[0.12] shadow-sm"
+                    : "bg-[#16181b] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
                 }`}
               >
-                <Layers className="w-3.5 h-3.5 text-zinc-400" />
+                <Layers className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                 <span>Repeated Requests</span>
-                <span className="font-mono text-[10px] bg-zinc-900 text-zinc-400 px-1.5 py-0.2 rounded border border-zinc-800">
+                <span className="font-mono text-[10px] bg-[#090a0c] text-zinc-400 px-1.5 py-0.5 rounded border border-white/[0.06] font-semibold">
                   {reconciliation.duplicates.length}
                 </span>
               </button>
@@ -107,7 +115,7 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({ reconciliati
           <button
             type="button"
             onClick={() => setIsExportOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition shadow-md shadow-emerald-500/10 cursor-pointer self-start sm:self-auto shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition-colors shadow-md shadow-emerald-500/10 cursor-pointer self-start sm:self-auto shrink-0"
           >
             <FileDown className="w-4 h-4" />
             <span>Export Revision Brief</span>
@@ -118,19 +126,31 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({ reconciliati
         <div>
           {activeTab === "conflicts" && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between text-xs text-zinc-400">
-                <p>
-                  The AI detected opposing or changed directives. In accordance with the{" "}
-                  <strong className="text-zinc-200">Human-in-the-Loop Principle</strong>, these are left unresolved for client clarification.
-                </p>
+              {/* Human-in-the-Loop Decision Workspace Banner */}
+              <div className="bg-amber-500/[0.04] border border-amber-500/20 rounded-xl p-4 flex items-start gap-3 text-xs leading-relaxed">
+                <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <strong className="text-amber-300 font-semibold block mb-0.5">
+                    Human-in-the-Loop Decision Principle
+                  </strong>
+                  <span className="text-zinc-300">
+                    The engine flags contradictory or changed client directives for team review. In compliance with strict AI safety, the model isolates discrepancies and formulates clarifying inquiries rather than making unverified guesses about client intent.
+                  </span>
+                </div>
               </div>
 
               {reconciliation.conflicts.length === 0 ? (
-                <div className="text-center py-10 bg-zinc-950/40 rounded-lg border border-zinc-800 text-zinc-400 text-xs">
-                  No contradictions detected in this feedback batch.
+                <div className="text-center py-12 bg-[#16181b] rounded-xl border border-white/[0.06] p-6 space-y-2">
+                  <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto text-emerald-400">
+                    <Check className="w-4 h-4" />
+                  </div>
+                  <h4 className="text-sm font-semibold text-zinc-200">No Contradictions Detected</h4>
+                  <p className="text-xs text-zinc-400 max-w-md mx-auto">
+                    All directives in this batch align logically with no opposing instructions found.
+                  </p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {reconciliation.conflicts.map((conflict) => (
                     <ConflictCard key={conflict.id} conflict={conflict} />
                   ))}
@@ -148,8 +168,13 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({ reconciliati
 
           {activeTab === "ambiguities" && (
             <div className="space-y-4">
-              <div className="text-xs text-zinc-400">
-                Subjective phrases that risk infinite revisions. Suggested concrete options are provided to send back to the client.
+              <div className="bg-sky-500/[0.04] border border-sky-500/20 rounded-xl p-4 text-xs leading-relaxed text-zinc-300">
+                <strong className="text-sky-300 font-semibold block mb-0.5">
+                  Subjective Buzzword Protection
+                </strong>
+                <span>
+                  Vague phrases like &ldquo;make it pop&rdquo; or &ldquo;clean modern look&rdquo; trigger scope creep and endless revision loops. Below are isolated phrases with concrete interpretation choices and client questions.
+                </span>
               </div>
               <AmbiguitySection ambiguities={reconciliation.ambiguities} />
             </div>
@@ -157,8 +182,13 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({ reconciliati
 
           {activeTab === "duplicates" && (
             <div className="space-y-4">
-              <div className="text-xs text-zinc-400">
-                Repetitive requests from multiple messages collapsed into single canonical tasks.
+              <div className="bg-[#16181b] border border-white/[0.06] rounded-xl p-4 text-xs leading-relaxed text-zinc-300">
+                <strong className="text-zinc-200 font-semibold block mb-0.5">
+                  Deduplication Summary
+                </strong>
+                <span>
+                  Multiple mentions across separate messages have been consolidated into single canonical work items to eliminate duplicate Jira/Linear tickets.
+                </span>
               </div>
               <DuplicateList duplicates={reconciliation.duplicates} />
             </div>

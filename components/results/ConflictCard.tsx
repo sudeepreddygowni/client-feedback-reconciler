@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { AlertTriangle, Clock, ArrowRight, Copy, Check, ShieldAlert } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, Copy, HelpCircle, ShieldAlert, Split } from "lucide-react";
 import { ConflictItem } from "@/lib/schemas/reconciliation";
 
 interface ConflictCardProps {
@@ -18,88 +18,99 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
   const getConflictTypeBadge = (type: ConflictItem["conflictType"]) => {
     switch (type) {
       case "direct_contradiction":
-        return { label: "Direct Contradiction", style: "bg-rose-500/10 text-rose-400 border-rose-500/20" };
+        return { label: "Direct Contradiction", detail: "Opposing statements on the same element" };
       case "temporal_change":
-        return { label: "Instruction Changed", style: "bg-amber-500/10 text-amber-400 border-amber-500/20" };
+        return { label: "Instruction Changed", detail: "Later feedback altered earlier request" };
       case "stylistic_tension":
-        return { label: "Stylistic Tension", style: "bg-purple-500/10 text-purple-400 border-purple-500/20" };
+        return { label: "Stylistic Tension", detail: "Competing aesthetic directions" };
       case "scope_discrepancy":
-        return { label: "Scope Discrepancy", style: "bg-orange-500/10 text-orange-400 border-orange-500/20" };
+        return { label: "Scope Discrepancy", detail: "Discrepancy in project boundaries" };
       default:
-        return { label: "Conflict", style: "bg-zinc-800 text-zinc-300 border-zinc-700" };
+        return { label: "Unresolved Directive", detail: "Competing instructions" };
     }
   };
 
   const badge = getConflictTypeBadge(conflict.conflictType);
 
   return (
-    <div className="bg-zinc-950/70 border border-amber-500/30 rounded-xl p-5 shadow-lg space-y-4 relative overflow-hidden">
-      {/* Decorative side accent */}
-      <div className="absolute top-0 left-0 bottom-0 w-1 bg-amber-500" />
-
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-zinc-100 text-sm">
+    <div className="bg-[#111315] border border-amber-500/25 rounded-xl p-5 sm:p-6 shadow-xl space-y-5 relative overflow-hidden transition-all">
+      {/* Top Bar: Topic, Decision Status & Human-in-the-loop reminder */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-3.5">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-mono tracking-wider uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20 font-medium">
+              Client Decision Required
+            </span>
+            <span className="text-[11px] font-mono text-zinc-400">
+              {badge.label}
+            </span>
+          </div>
+          <h4 className="text-base font-medium text-zinc-100 tracking-tight">
             {conflict.topic}
-          </span>
-          <span className={`px-2 py-0.5 rounded text-[10px] font-medium border ${badge.style}`}>
-            {badge.label}
-          </span>
+          </h4>
         </div>
 
-        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
-          <ShieldAlert className="w-3.5 h-3.5" />
-          <span>Requires Client Decision</span>
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#16181b] border border-white/[0.08] text-[11px] text-zinc-400 self-start sm:self-center">
+          <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+          <span>No Automated Resolution • Preserved for Review</span>
         </div>
       </div>
 
-      {/* Comparison Grid (Earlier vs Later) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+      {/* Opposing Directives Comparison Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 relative">
         {/* Earlier Instruction */}
-        <div className="bg-zinc-900/90 border border-zinc-800 rounded-lg p-3.5 space-y-2">
+        <div className="bg-[#0e0f12] border border-white/[0.06] rounded-lg p-4 space-y-2">
           <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span className="font-semibold flex items-center gap-1 text-zinc-300">
-              <Clock className="w-3.5 h-3.5 text-zinc-400" />
-              <span>Earlier Instruction</span>
+            <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 font-medium">
+              Earlier Directive
             </span>
-            <span className="font-mono text-[10px] bg-zinc-800 px-1.5 py-0.5 rounded text-zinc-400">
+            <span className="font-mono text-[10px] bg-zinc-800/80 px-1.5 py-0.5 rounded text-zinc-400 border border-white/[0.05]">
               Msg #{conflict.earlierInstruction.messageIndex}
             </span>
           </div>
-          <p className="text-xs text-zinc-200 font-medium">
+          <p className="text-xs text-zinc-200 font-medium leading-snug">
             {conflict.earlierInstruction.statement}
           </p>
-          <div className="text-[11px] text-zinc-400 italic bg-zinc-950/80 p-2 rounded border border-zinc-800/80">
+          <div className="text-[11px] text-zinc-400 italic bg-[#141619] p-2.5 rounded border border-white/[0.04] leading-relaxed">
             "{conflict.earlierInstruction.quote}"
           </div>
         </div>
 
-        {/* Later Instruction */}
-        <div className="bg-zinc-900/90 border border-zinc-800 rounded-lg p-3.5 space-y-2">
+        {/* Subsequent Instruction */}
+        <div className="bg-[#0e0f12] border border-white/[0.06] rounded-lg p-4 space-y-2">
           <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span className="font-semibold flex items-center gap-1 text-amber-300">
-              <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
-              <span>Subsequent Instruction</span>
+            <span className="text-[10px] font-mono uppercase tracking-wider text-amber-400/90 font-medium">
+              Subsequent Directive
             </span>
-            <span className="font-mono text-[10px] bg-zinc-800 px-1.5 py-0.5 rounded text-zinc-400">
+            <span className="font-mono text-[10px] bg-zinc-800/80 px-1.5 py-0.5 rounded text-zinc-400 border border-white/[0.05]">
               Msg #{conflict.laterInstruction.messageIndex}
             </span>
           </div>
-          <p className="text-xs text-zinc-200 font-medium">
+          <p className="text-xs text-zinc-200 font-medium leading-snug">
             {conflict.laterInstruction.statement}
           </p>
-          <div className="text-[11px] text-zinc-400 italic bg-zinc-950/80 p-2 rounded border border-zinc-800/80">
+          <div className="text-[11px] text-zinc-400 italic bg-[#141619] p-2.5 rounded border border-white/[0.04] leading-relaxed">
             "{conflict.laterInstruction.quote}"
           </div>
         </div>
       </div>
 
-      {/* Diplomatic Clarification Question Box */}
-      <div className="bg-amber-950/20 border border-amber-500/20 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-        <div className="space-y-0.5">
-          <span className="text-[11px] font-semibold text-amber-400 uppercase tracking-wider block">
-            Suggested Clarification for Client:
+      {/* Why This Is Flagged Callout */}
+      <div className="bg-[#141619] border border-white/[0.06] rounded-lg p-3 text-xs text-zinc-400 flex items-start gap-2.5">
+        <Split className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
+        <div className="leading-relaxed">
+          <strong className="text-zinc-300 font-medium">Why this is flagged: </strong>
+          <span>
+            {badge.detail}. Because client directives changed mid-stream, the AI intentionally preserves both instructions so you can confirm client intent before rework occurs.
+          </span>
+        </div>
+      </div>
+
+      {/* Suggested Clarification Box */}
+      <div className="bg-amber-500/[0.03] border border-amber-500/20 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="space-y-1">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-medium block">
+            Draft Clarification for Client
           </span>
           <p className="text-zinc-200 italic leading-relaxed">
             "{conflict.recommendedQuestion}"
@@ -109,8 +120,7 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
         <button
           type="button"
           onClick={handleCopyQuestion}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-xs shrink-0 transition"
-          title="Copy question to clipboard"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-white/[0.1] hover:border-white/[0.2] text-xs font-medium shrink-0 transition cursor-pointer active:scale-[0.98]"
         >
           {copied ? (
             <>
@@ -119,7 +129,7 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
             </>
           ) : (
             <>
-              <Copy className="w-3.5 h-3.5" />
+              <Copy className="w-3.5 h-3.5 text-zinc-400" />
               <span>Copy Question</span>
             </>
           )}

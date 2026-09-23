@@ -117,18 +117,22 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen flex flex-col bg-[#090a0c] text-zinc-100 selection:bg-emerald-500/20 selection:text-emerald-300">
       <Header hasResults={Boolean(reconciliation)} onReset={handleReset} />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
         {/* Core Value Proposition Banner (Only shown before analysis) */}
         {!reconciliation && !isLoading && (
-          <div className="text-center max-w-2xl mx-auto py-4 space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-100">
-              Transform Messy Client Feedback Into Actionable Revision Briefs
+          <div className="text-center max-w-2xl mx-auto py-2 sm:py-4 space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-[11px] font-mono text-zinc-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span>Deterministic Reconciliation Engine</span>
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-zinc-100">
+              Transform Messy Feedback Into Actionable Revision Briefs
             </h1>
-            <p className="text-sm text-zinc-400 leading-relaxed">
-              Detect contradictions, deduplicate repeated requests, flag subjective buzzwords, and generate a verified, evidence-backed brief in seconds.
+            <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl mx-auto">
+              Detect contradictory directives, consolidate repeated requests, flag subjective traps, and generate an evidence-backed revision plan in seconds.
             </p>
           </div>
         )}
@@ -159,12 +163,18 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-zinc-900 bg-zinc-950 py-6 mt-12 text-center text-xs text-zinc-500">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span>Client Feedback Reconciler &bull; YIIC 8.0 Scaler Competition MVP</span>
-          <span className="font-mono text-[11px] text-zinc-400">
-            Powered by Google Gemini Flash &bull; Human-in-the-Loop Architecture
-          </span>
+      <footer className="border-t border-white/[0.06] bg-[#090a0c] py-6 sm:py-8 mt-16 text-center text-xs text-zinc-500">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span>Client Feedback Reconciler</span>
+            <span className="text-zinc-600">&bull;</span>
+            <span className="text-zinc-400">YIIC 8.0 Scaler Track MVP</span>
+          </div>
+          <div className="flex items-center gap-3 font-mono text-[11px] text-zinc-400">
+            <span>Human-in-the-Loop Architecture</span>
+            <span className="text-zinc-700">&bull;</span>
+            <span>Google Gemini Flash</span>
+          </div>
         </div>
       </footer>
     </div>

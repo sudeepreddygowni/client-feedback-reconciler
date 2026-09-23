@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { AlertCircle, RefreshCw } from "lucide-react";
 
 interface ErrorBannerProps {
   message: string;
@@ -8,26 +8,40 @@ interface ErrorBannerProps {
 
 export const ErrorBanner: React.FC<ErrorBannerProps> = ({ message, onRetry }) => {
   return (
-    <div className="bg-rose-950/40 border border-rose-800/60 rounded-xl p-5 my-6 shadow-xl flex items-start gap-4 text-zinc-100">
-      <div className="w-9 h-9 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 shrink-0">
-        <AlertTriangle className="w-5 h-5" />
+    <div className="bg-[#141517] border border-rose-500/30 rounded-xl p-5 my-6 shadow-lg text-zinc-100 space-y-3">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-7 h-7 rounded-md bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 shrink-0 mt-0.5">
+            <AlertCircle className="w-4 h-4" />
+          </div>
+
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-mono uppercase tracking-wider text-rose-400 font-medium">
+                Analysis Interrupted
+              </span>
+            </div>
+            <p className="text-xs text-zinc-300 leading-relaxed max-w-2xl font-normal">
+              {message}
+            </p>
+          </div>
+        </div>
+
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-zinc-200 bg-zinc-800 hover:bg-zinc-700 border border-white/[0.1] transition cursor-pointer shrink-0"
+          >
+            <RefreshCw className="w-3 h-3 text-zinc-400" />
+            <span>Retry</span>
+          </button>
+        )}
       </div>
 
-      <div className="flex-1 space-y-1">
-        <h4 className="text-sm font-semibold text-rose-200">Reconciliation Error</h4>
-        <p className="text-xs text-rose-300/90 leading-relaxed">{message}</p>
+      <div className="pt-2.5 border-t border-white/[0.06] text-[11px] text-zinc-500 flex items-center justify-between">
+        <span>Suggested action: Verify feedback text length or retry in a few moments.</span>
       </div>
-
-      {onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-rose-200 bg-rose-900/50 hover:bg-rose-900 border border-rose-700/60 transition shrink-0"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          <span>Retry</span>
-        </button>
-      )}
     </div>
   );
 };

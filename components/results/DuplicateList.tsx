@@ -1,5 +1,5 @@
 import React from "react";
-import { CopyCheck, Layers } from "lucide-react";
+import { Layers, CheckCircle2 } from "lucide-react";
 import { DuplicateItem } from "@/lib/schemas/reconciliation";
 
 interface DuplicateListProps {
@@ -8,43 +8,61 @@ interface DuplicateListProps {
 
 export const DuplicateList: React.FC<DuplicateListProps> = ({ duplicates }) => {
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {duplicates.map((dup) => (
         <div
           key={dup.id}
-          className="bg-zinc-950/70 border border-zinc-800 rounded-xl p-5 shadow-sm space-y-3"
+          className="bg-[#111315] border border-white/[0.08] hover:border-white/[0.14] rounded-xl p-5 sm:p-6 transition-all duration-150 space-y-4"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-300 shrink-0">
-                <CopyCheck className="w-3.5 h-3.5" />
+          {/* Header Row */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-3.5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-6 h-6 rounded-md bg-zinc-800/80 border border-zinc-700/60 flex items-center justify-center text-zinc-300 shrink-0">
+                <Layers className="w-3.5 h-3.5" />
               </div>
-              <h4 className="text-sm font-semibold text-zinc-100">
-                {dup.consolidatedStatement}
-              </h4>
+              <div>
+                <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-400 block">
+                  Consolidated Task
+                </span>
+                <h4 className="text-sm sm:text-base font-semibold text-zinc-100">
+                  {dup.consolidatedStatement}
+                </h4>
+              </div>
             </div>
 
-            <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 self-start">
-              Maps to: {dup.canonicalRequirementId}
-            </span>
+            <div className="flex items-center gap-2 self-start sm:self-center">
+              <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/20 font-medium">
+                Maps to: {dup.canonicalRequirementId}
+              </span>
+            </div>
           </div>
 
-          <div className="space-y-1.5 pt-1">
-            <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
-              Repeated Mentions ({dup.occurrences.length} occurrences collapsed):
-            </span>
+          {/* Occurrences Collapsed */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-mono font-medium text-zinc-400 uppercase tracking-wider">
+                Repeated Mentions ({dup.occurrences.length} occurrences collapsed):
+              </span>
+              <span className="text-[10px] text-zinc-500 font-mono">
+                Consolidated to avoid duplicate tickets
+              </span>
+            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {dup.occurrences.map((occ, idx) => (
                 <div
                   key={idx}
-                  className="bg-zinc-900/80 border border-zinc-800/80 rounded-lg p-2.5 text-xs text-zinc-300 space-y-1"
+                  className="bg-[#16181b] border border-white/[0.06] rounded-lg p-3 text-xs text-zinc-300 space-y-2"
                 >
-                  <div className="flex items-center justify-between text-[10px] text-zinc-400 font-mono">
-                    <span>Occurrence #{idx + 1}</span>
-                    <span className="bg-zinc-800 px-1 rounded">Msg #{occ.messageIndex}</span>
+                  <div className="flex items-center justify-between text-[11px] text-zinc-400 font-mono">
+                    <span className="text-zinc-300 font-medium">Mention #{idx + 1}</span>
+                    <span className="bg-zinc-800/80 text-zinc-300 px-2 py-0.5 rounded border border-zinc-700/60">
+                      Msg #{occ.messageIndex}
+                    </span>
                   </div>
-                  <p className="italic text-zinc-300">"{occ.quote}"</p>
+                  <p className="italic text-zinc-300 text-xs leading-relaxed bg-[#090a0c]/60 p-2 rounded border border-white/[0.04]">
+                    &ldquo;{occ.quote}&rdquo;
+                  </p>
                 </div>
               ))}
             </div>
