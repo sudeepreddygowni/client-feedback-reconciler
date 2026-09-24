@@ -31,7 +31,7 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
       onClick={onClose}
     >
       <div
-        className="bg-[#111315] border border-white/[0.12] rounded-2xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 animate-in zoom-in-95 duration-150 text-zinc-100"
+        className="bg-[#101214] border border-white/[0.12] rounded-2xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 animate-in zoom-in-95 duration-150 text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -41,7 +41,7 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
               <span className="text-xs font-mono font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                 {requirement.id}
               </span>
-              <span className="text-xs font-mono uppercase tracking-wider text-zinc-400 bg-zinc-850 px-2 py-0.5 rounded border border-white/[0.06]">
+              <span className="text-xs font-mono uppercase tracking-wider text-zinc-400 bg-[#16181b] px-2 py-0.5 rounded border border-white/[0.06]">
                 {requirement.category}
               </span>
             </div>
@@ -61,7 +61,7 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
         </div>
 
         {/* Traceability Explanation */}
-        <div className="bg-[#16181b] border border-white/[0.06] rounded-lg p-3 text-xs text-zinc-400 flex items-center gap-2.5">
+        <div className="bg-[#15181b] border border-white/[0.06] rounded-lg p-3 text-xs text-zinc-400 flex items-center gap-2.5">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>
             Every requirement is directly backed by verbatim client feedback to eliminate hallucinations and ambiguity.
@@ -70,13 +70,13 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
 
         {/* Consolidated Repeated Feedback (TEST 005) */}
         {duplicate && duplicate.occurrences.length > 1 && (
-          <div className="bg-zinc-850/90 border border-white/[0.08] rounded-xl p-3.5 space-y-2.5 text-xs">
+          <div className="bg-[#15181b] border border-white/[0.08] rounded-xl p-3.5 space-y-2.5 text-xs">
             <div className="flex items-center justify-between text-zinc-300 font-mono text-[11px]">
               <span className="flex items-center gap-1.5 text-zinc-200 font-semibold">
                 <Layers className="w-3.5 h-3.5 text-emerald-400" />
                 Repeated Feedback Consolidated
               </span>
-              <span className="bg-zinc-800 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-medium">
+              <span className="bg-[#101214] text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-medium">
                 {duplicate.occurrences.map((o) => `Msg #${o.messageIndex}`).join(" ↔ ")}
               </span>
             </div>
@@ -100,11 +100,11 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
           {requirement.evidence.map((ev, idx) => (
             <div
               key={idx}
-              className="bg-[#16181b] border border-white/[0.06] rounded-xl p-4 space-y-2.5 text-xs"
+              className="bg-[#15181b] border border-white/[0.06] rounded-xl p-4 space-y-2.5 text-xs"
             >
               <div className="flex items-center justify-between text-zinc-400 font-mono text-[11px]">
                 <span className="text-emerald-400 font-semibold">Citation #{idx + 1}</span>
-                <span className="bg-zinc-800/80 text-zinc-300 px-2 py-0.5 rounded border border-zinc-700/60">
+                <span className="bg-[#101214] text-zinc-300 px-2 py-0.5 rounded border border-white/[0.08]">
                   Source: Message #{ev.messageIndex}
                 </span>
               </div>
@@ -128,7 +128,7 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-zinc-850 hover:bg-zinc-800 text-xs font-medium text-zinc-200 border border-white/[0.08] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[#16181b] hover:bg-[#1f2329] text-xs font-medium text-zinc-200 border border-white/[0.08] transition-colors cursor-pointer"
           >
             Close Audit
           </button>

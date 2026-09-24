@@ -73,11 +73,11 @@ export const RequirementList: React.FC<RequirementListProps> = ({
           return (
             <div
               key={req.id}
-              className="bg-[#111315] border border-white/[0.07] hover:border-white/[0.14] rounded-xl p-4 sm:p-5 transition shadow-sm space-y-3"
+              className="bg-[#101214] border border-white/[0.09] hover:border-white/[0.16] rounded-xl p-4 sm:p-5 transition shadow-sm space-y-3"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-5 h-5 rounded bg-zinc-800 border border-white/[0.1] flex items-center justify-center text-zinc-300 shrink-0 mt-0.5">
+                  <div className="w-5 h-5 rounded bg-[#16181b] border border-white/[0.1] flex items-center justify-center text-zinc-300 shrink-0 mt-0.5">
                     <Check className="w-3 h-3" />
                   </div>
                   <div className="space-y-1">
@@ -106,7 +106,7 @@ export const RequirementList: React.FC<RequirementListProps> = ({
                 if (!linkedDup || linkedDup.occurrences.length <= 1) return null;
                 const occText = linkedDup.occurrences.map((o) => `Msg #${o.messageIndex}`).join(" ↔ ");
                 return (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-850/80 border border-white/[0.08] text-xs text-zinc-300">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#15181b] border border-white/[0.08] text-xs text-zinc-300">
                     <Layers className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                     <span className="font-mono text-[11px] text-zinc-400">Repeated Request:</span>
                     <span className="font-mono text-[11px] text-emerald-400 font-medium">{occText}</span>

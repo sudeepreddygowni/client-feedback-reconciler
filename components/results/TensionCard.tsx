@@ -16,24 +16,24 @@ export const TensionCard: React.FC<TensionCardProps> = ({ tension }) => {
   };
 
   return (
-    <div className="bg-[#111315] border border-purple-500/25 rounded-xl p-5 sm:p-6 shadow-xl space-y-5 relative overflow-hidden transition-all">
+    <div className="bg-[#101214] border border-purple-500/30 rounded-xl p-5 sm:p-6 shadow-xl space-y-5 relative overflow-hidden transition-all">
       {/* Top Bar: Topic, Design Calibration Badge */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-3.5">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono tracking-wider uppercase px-2 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/25 font-medium">
+            <span className="text-[10px] font-mono tracking-wider uppercase px-2 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/25 font-semibold">
               Stylistic Calibration
             </span>
             <span className="text-[11px] font-mono text-zinc-400">
               Compatible Aesthetic Balance
             </span>
           </div>
-          <h4 className="text-base font-medium text-zinc-100 tracking-tight">
+          <h4 className="text-base font-semibold text-zinc-100 tracking-tight">
             {tension.topic}
           </h4>
         </div>
 
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#16181b] border border-white/[0.08] text-[11px] text-purple-300/80 self-start sm:self-center">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#16181b] border border-white/[0.08] text-[11px] text-purple-300/80 self-start sm:self-center font-mono">
           <Sliders className="w-3.5 h-3.5 text-purple-400" />
           <span>Design Hierarchy • Reconcilable Direction</span>
         </div>
@@ -44,17 +44,17 @@ export const TensionCard: React.FC<TensionCardProps> = ({ tension }) => {
         {tension.competingPreferences.map((pref, idx) => (
           <div
             key={idx}
-            className="bg-[#0e0f12] border border-white/[0.06] rounded-lg p-4 space-y-2"
+            className="bg-[#15181b] border border-white/[0.06] rounded-lg p-4 space-y-2"
           >
             <div className="flex items-center justify-between text-xs text-zinc-400">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-purple-400 font-medium">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-purple-400 font-semibold">
                 Preference {idx + 1}: {pref.aspect}
               </span>
-              <span className="font-mono text-[10px] bg-zinc-800/80 px-1.5 py-0.5 rounded text-zinc-400 border border-white/[0.05]">
+              <span className="font-mono text-[10px] bg-[#101214] px-1.5 py-0.5 rounded text-zinc-300 border border-white/[0.08]">
                 Msg #{pref.messageIndex}
               </span>
             </div>
-            <div className="text-[11px] text-zinc-400 italic bg-[#141619] p-2.5 rounded border border-white/[0.04] leading-relaxed">
+            <div className="text-[11px] text-zinc-400 italic bg-[#0c0d0f] p-2.5 rounded border border-white/[0.04] leading-relaxed">
               "{pref.quote}"
             </div>
           </div>
@@ -71,7 +71,7 @@ export const TensionCard: React.FC<TensionCardProps> = ({ tension }) => {
       </div>
 
       {/* Calibration Question for Client */}
-      <div className="bg-[#141619] border border-white/[0.08] rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div className="bg-purple-500/[0.03] border border-purple-500/20 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="space-y-1">
           <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-medium block">
             Question for Client

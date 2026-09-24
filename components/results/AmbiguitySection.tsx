@@ -37,7 +37,7 @@ export const AmbiguitySection: React.FC<AmbiguitySectionProps> = ({ ambiguities 
         return (
           <div
             key={item.id}
-            className="bg-[#111315] border border-white/[0.08] hover:border-white/[0.14] rounded-xl p-5 sm:p-6 transition-all duration-150 space-y-4"
+            className="bg-[#101214] border border-white/[0.09] hover:border-white/[0.16] rounded-xl p-5 sm:p-6 transition-all duration-150 space-y-4"
           >
             {/* Header Row: Subjective Flag & Origin */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-3.5">
@@ -64,7 +64,7 @@ export const AmbiguitySection: React.FC<AmbiguitySectionProps> = ({ ambiguities 
               </div>
 
               <div className="flex items-center gap-2 self-start sm:self-center">
-                <span className="font-mono text-[11px] bg-zinc-800/80 text-zinc-300 px-2 py-0.5 rounded-md border border-zinc-700/60">
+                <span className="font-mono text-[11px] bg-[#16181b] text-zinc-300 px-2 py-0.5 rounded-md border border-white/[0.08]">
                   Source: Msg #{item.messageIndex}
                 </span>
               </div>
@@ -95,7 +95,7 @@ export const AmbiguitySection: React.FC<AmbiguitySectionProps> = ({ ambiguities 
                   {item.suggestedOptions.map((opt, idx) => (
                     <div
                       key={idx}
-                      className="bg-[#16181b] border border-white/[0.06] hover:border-white/[0.12] rounded-lg p-3 text-xs text-zinc-300 flex items-start gap-2.5 transition-colors"
+                      className="bg-[#15181b] border border-white/[0.06] hover:border-white/[0.12] rounded-lg p-3 text-xs text-zinc-300 flex items-start gap-2.5 transition-colors"
                     >
                       <span className="w-4 h-4 rounded bg-sky-500/10 text-sky-400 font-mono text-[10px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
                         {String.fromCharCode(65 + idx)}
@@ -106,7 +106,7 @@ export const AmbiguitySection: React.FC<AmbiguitySectionProps> = ({ ambiguities 
                 </div>
               </div>
             ) : (
-              <div className="bg-[#16181b] border border-white/[0.06] rounded-lg p-3.5 text-xs text-zinc-300 flex items-start gap-2.5">
+              <div className="bg-[#15181b] border border-white/[0.06] rounded-lg p-3.5 text-xs text-zinc-300 flex items-start gap-2.5">
                 <Compass className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
                 <div className="leading-relaxed">
                   <strong className="font-medium text-indigo-300">Grounded Inquiry: </strong>
@@ -118,7 +118,7 @@ export const AmbiguitySection: React.FC<AmbiguitySectionProps> = ({ ambiguities 
             )}
 
             {/* Question for Client */}
-            <div className="bg-[#0e1726]/40 border border-sky-500/20 rounded-lg p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="bg-sky-500/[0.03] border border-sky-500/20 rounded-lg p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div className="space-y-1 pr-2">
                 <span className="text-[10px] font-mono font-semibold text-sky-400 uppercase tracking-wider block">
                   Question for Client:

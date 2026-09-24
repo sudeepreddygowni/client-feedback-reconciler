@@ -120,11 +120,11 @@ export default function Home() {
     <div className="min-h-screen flex flex-col bg-[#090a0c] text-zinc-100 selection:bg-emerald-500/20 selection:text-emerald-300">
       <Header hasResults={Boolean(reconciliation)} onReset={handleReset} />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6 sm:space-y-8">
         {/* Core Value Proposition Banner (Only shown before analysis) */}
         {!reconciliation && !isLoading && (
-          <div className="text-center max-w-2xl mx-auto py-2 sm:py-4 space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-[11px] font-mono text-zinc-400">
+          <div className="text-center max-w-2xl mx-auto py-3 sm:py-5 space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#101214] border border-white/[0.08] text-[11px] font-mono text-zinc-400 shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               <span>Deterministic Reconciliation Engine</span>
             </div>

@@ -101,7 +101,7 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-[#111315] border border-white/[0.12] rounded-2xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150 flex flex-col max-h-[90vh] text-zinc-100"
+        className="bg-[#101214] border border-white/[0.12] rounded-2xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150 flex flex-col max-h-[90vh] text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -132,12 +132,12 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
 
         {/* Tab Selection & Top Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-3">
-          <div className="flex items-center gap-1.5 p-1 bg-[#16181b] rounded-lg border border-white/[0.06] text-xs">
+          <div className="flex items-center gap-1.5 p-1 bg-[#15181b] rounded-lg border border-white/[0.08] text-xs">
             <button
               onClick={() => setActiveTab("markdown")}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md font-medium transition-all ${
                 activeTab === "markdown"
-                  ? "bg-zinc-800 text-zinc-100 shadow-sm border border-white/[0.08]"
+                  ? "bg-[#1f2329] text-zinc-100 shadow-sm border border-white/[0.1]"
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
@@ -149,7 +149,7 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
               onClick={() => setActiveTab("email")}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md font-medium transition-all ${
                 activeTab === "email"
-                  ? "bg-zinc-800 text-zinc-100 shadow-sm border border-white/[0.08]"
+                  ? "bg-[#1f2329] text-zinc-100 shadow-sm border border-white/[0.1]"
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
@@ -162,7 +162,7 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
             <button
               type="button"
               onClick={handleDownload}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-850 hover:bg-zinc-800 text-zinc-300 text-xs font-medium border border-white/[0.08] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16181b] hover:bg-[#1f2329] text-zinc-300 text-xs font-medium border border-white/[0.08] transition-colors cursor-pointer"
               title="Download content as text/markdown file"
             >
               <Download className="w-3.5 h-3.5" />

@@ -41,51 +41,89 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
     onFeedbackChange(val);
   };
 
+  const getPresetFixtureMeta = (id: string) => {
+    switch (id) {
+      case "preset-saas-redesign":
+        return {
+          fixtureNumber: "FIXTURE 01",
+          stats: "9 Directives • 1 Contradiction • 1 Duplicate",
+          tag: "Web App",
+        };
+      case "preset-mobile-app":
+        return {
+          fixtureNumber: "FIXTURE 02",
+          stats: "8 Directives • 1 Contradiction • 1 Ambiguity",
+          tag: "Mobile App",
+        };
+      case "preset-brand-refresh":
+        return {
+          fixtureNumber: "FIXTURE 03",
+          stats: "7 Directives • 1 Contradiction • 2 Ambiguities",
+          tag: "Brand Identity",
+        };
+      default:
+        return {
+          fixtureNumber: "FIXTURE",
+          stats: "Standard Benchmark",
+          tag: "General",
+        };
+    }
+  };
+
   return (
-    <div className="bg-[#111315] border border-white/[0.08] rounded-xl shadow-2xl overflow-hidden transition-all">
-      {/* 1. Curated Benchmark Presets Bar */}
-      <div className="border-b border-white/[0.06] bg-[#0d0e10] p-4 sm:p-5">
+    <div className="bg-[#101214] border border-white/[0.09] rounded-xl shadow-xl overflow-hidden transition-all">
+      {/* 1. Evaluation Benchmark Fixtures Bar */}
+      <div className="border-b border-white/[0.06] bg-[#0c0d0f] p-4 sm:p-5">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono tracking-wider uppercase text-zinc-400 font-medium">
-              Load Example Scenario
+            <span className="text-[11px] font-mono tracking-wider uppercase text-zinc-400 font-semibold">
+              Evaluation Test Fixtures
             </span>
           </div>
-          <span className="text-[11px] text-zinc-500 hidden sm:inline">
-            Populates authentic client revisions into the real pipeline
+          <span className="text-[11px] text-zinc-500 hidden sm:inline font-mono">
+            Loads authentic feedback batches into the live reconciliation pipeline
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {DEMO_PRESETS.map((preset) => {
             const isSelected = selectedPresetId === preset.id;
+            const meta = getPresetFixtureMeta(preset.id);
             return (
               <button
                 key={preset.id}
                 type="button"
                 onClick={() => handleSelectPreset(preset)}
-                className={`text-left p-3 rounded-lg border text-xs transition-all duration-150 flex flex-col justify-between cursor-pointer group ${
+                className={`text-left p-3.5 rounded-lg border text-xs transition-all duration-150 flex flex-col justify-between cursor-pointer group ${
                   isSelected
-                    ? "bg-zinc-800/80 border-white/[0.22] text-zinc-100 shadow-sm"
-                    : "bg-[#141619] border-white/[0.05] text-zinc-400 hover:border-white/[0.12] hover:bg-zinc-800/40 hover:text-zinc-200"
+                    ? "bg-[#161a1d] border-emerald-500/40 text-zinc-100 shadow-sm"
+                    : "bg-[#131518] border-white/[0.06] text-zinc-400 hover:border-white/[0.14] hover:bg-[#181b1f] hover:text-zinc-200"
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="font-medium text-zinc-200 group-hover:text-zinc-100">
-                      {preset.name}
+                  <div className="flex items-center justify-between gap-1 mb-1">
+                    <span className="text-[10px] font-mono tracking-wider font-semibold text-zinc-500 group-hover:text-zinc-400">
+                      {meta.fixtureNumber}
                     </span>
-                    <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-tight">
-                      {preset.category}
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#181b1e] border border-white/[0.05] text-zinc-400 uppercase">
+                      {meta.tag}
                     </span>
                   </div>
+                  <h4 className="font-medium text-zinc-200 group-hover:text-zinc-100 leading-snug">
+                    {preset.name}
+                  </h4>
                   <p className="text-[11px] text-zinc-500 mt-1 line-clamp-2 leading-relaxed">
                     {preset.description}
                   </p>
                 </div>
-                <div className="mt-2.5 text-[10px] font-mono text-zinc-400 group-hover:text-zinc-300 flex items-center justify-between pt-1 border-t border-white/[0.04]">
-                  <span>{isSelected ? "Active Example" : "Load Feedback"}</span>
-                  <span className="text-zinc-500 group-hover:translate-x-0.5 transition-transform">→</span>
+
+                <div className="mt-3 pt-2 border-t border-white/[0.05] flex items-center justify-between text-[10px] font-mono">
+                  <span className="text-zinc-400 truncate max-w-[170px]">
+                    {meta.stats}
+                  </span>
+                  <span className={`font-semibold ${isSelected ? "text-emerald-400" : "text-zinc-500 group-hover:text-zinc-300"}`}>
+                    {isSelected ? "Active Fixture" : "Load →"}
+                  </span>
                 </div>
               </button>
             );
@@ -98,11 +136,11 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
         {/* Workspace Toolbar Header */}
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
-            <label htmlFor="rawFeedbackInput" className="font-medium text-zinc-200 text-xs tracking-tight">
+            <label htmlFor="rawFeedbackInput" className="font-semibold text-zinc-200 text-xs tracking-tight">
               Raw Client Feedback
             </label>
-            <span className="text-zinc-600">•</span>
-            <span className="text-[11px] text-zinc-500">Unstructured text input</span>
+            <span className="text-zinc-600">&bull;</span>
+            <span className="text-[11px] text-zinc-500 font-mono">Unstructured Text Editor</span>
           </div>
 
           <div className="flex items-center gap-3">
@@ -140,7 +178,7 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
             disabled={isLoading}
             placeholder={`Paste client feedback from emails, WhatsApp threads, Slack channels, or review notes...\n\nExample:\n"Make the hero section bigger and minimal."\n"Use old blue for the CTA."\n"Actually the new blue looks much better."\n"Remove the pricing table, wait keep it smaller."`}
             rows={9}
-            className="w-full bg-[#0a0b0d] border border-white/[0.08] rounded-lg p-4 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-white/[0.22] focus:ring-1 focus:ring-white/[0.1] font-sans leading-relaxed resize-y transition shadow-inner"
+            className="w-full bg-[#090a0c] border border-white/[0.08] rounded-lg p-4 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-white/[0.22] focus:ring-1 focus:ring-white/[0.1] font-sans leading-relaxed resize-y transition shadow-inner"
           />
         </div>
 
@@ -190,7 +228,7 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
                 onChange={(e) => onContextChange(e.target.value)}
                 disabled={isLoading}
                 placeholder="e.g. B2B Analytics SaaS Marketing Homepage Redesign"
-                className="w-full bg-[#0a0b0d] border border-white/[0.08] rounded-md px-3.5 py-2 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-white/[0.22] focus:ring-1 focus:ring-white/[0.1] transition"
+                className="w-full bg-[#090a0c] border border-white/[0.08] rounded-md px-3.5 py-2 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-white/[0.22] focus:ring-1 focus:ring-white/[0.1] transition"
               />
             </div>
           )}
@@ -204,8 +242,8 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
             disabled={!canSubmit}
             className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all shadow-sm ${
               canSubmit
-                ? "bg-zinc-100 hover:bg-white text-zinc-950 cursor-pointer hover:shadow active:scale-[0.99]"
-                : "bg-zinc-800/60 text-zinc-500 border border-white/[0.04] cursor-not-allowed"
+                ? "bg-emerald-500 hover:bg-emerald-400 text-zinc-950 cursor-pointer shadow-md shadow-emerald-500/10 active:scale-[0.99]"
+                : "bg-zinc-800/80 text-zinc-500 border border-white/[0.05] cursor-not-allowed"
             }`}
           >
             {isLoading ? (
