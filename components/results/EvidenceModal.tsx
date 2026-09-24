@@ -1,13 +1,14 @@
 import React, { useEffect } from "react";
-import { X, Quote, CheckCircle2, ShieldCheck } from "lucide-react";
-import { RequirementItem } from "@/lib/schemas/reconciliation";
+import { X, Quote, CheckCircle2, ShieldCheck, Layers } from "lucide-react";
+import { RequirementItem, DuplicateItem } from "@/lib/schemas/reconciliation";
 
 interface EvidenceModalProps {
   requirement: RequirementItem | null;
+  duplicate?: DuplicateItem | null;
   onClose: () => void;
 }
 
-export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, onClose }) => {
+export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, duplicate, onClose }) => {
   // Close on Escape key press
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -66,6 +67,25 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, onClo
             Every requirement is directly backed by verbatim client feedback to eliminate hallucinations and ambiguity.
           </span>
         </div>
+
+        {/* Consolidated Repeated Feedback (TEST 005) */}
+        {duplicate && duplicate.occurrences.length > 1 && (
+          <div className="bg-zinc-850/90 border border-white/[0.08] rounded-xl p-3.5 space-y-2.5 text-xs">
+            <div className="flex items-center justify-between text-zinc-300 font-mono text-[11px]">
+              <span className="flex items-center gap-1.5 text-zinc-200 font-semibold">
+                <Layers className="w-3.5 h-3.5 text-emerald-400" />
+                Repeated Feedback Consolidated
+              </span>
+              <span className="bg-zinc-800 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-medium">
+                {duplicate.occurrences.map((o) => `Msg #${o.messageIndex}`).join(" ↔ ")}
+              </span>
+            </div>
+            <p className="text-zinc-400 text-xs leading-relaxed">
+              This deliverable consolidates multiple identical or repetitive requests into a single canonical task:
+              <strong className="text-zinc-200 ml-1 font-medium">&ldquo;{duplicate.consolidatedStatement}&rdquo;</strong>
+            </p>
+          </div>
+        )}
 
         {/* Evidence Citations */}
         <div className="space-y-3 max-h-[50vh] overflow-y-auto pr-1">

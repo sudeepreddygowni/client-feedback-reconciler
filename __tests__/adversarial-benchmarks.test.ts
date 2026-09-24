@@ -377,3 +377,154 @@ test("Adversarial Benchmark G: Validates against full ReconciledFeedbackSchema",
 
   assert.equal(validated.success, true);
 });
+
+test("Adversarial Benchmark H: TEST 012 - 12-message sequence relational architecture regression", () => {
+  const rawFeedback = [
+    "Msg 1: Make the hero section bigger and prominent.",
+    "Msg 2: Enlarge the hero banner.",
+    "Msg 3: Add pricing comparison table.",
+    "Msg 4: Actually, let's keep the hero compact to save space.",
+    "Msg 5: On second thought, let's go with a large hero but not overwhelming.",
+    "Msg 6: Ensure mobile menu works smoothly.",
+    "Msg 7: Add FAQ section with 5 items.",
+    "Msg 8: Update testimonial photos to circles.",
+    "Msg 9: Use blue for all primary CTA buttons.",
+    "Msg 10: Switch primary CTA buttons to vibrant green.",
+    "Msg 11: Keep the interface clean, calm, and minimal.",
+    "Msg 12: Make the overall experience visually exciting, dynamic, and engaging.",
+  ].join("\n");
+
+  const payload: ReconciledFeedback = {
+    summary: {
+      overallTone: "Mixed",
+      keyTakeaway: "12-message feedback sequence with temporal evolution, duplicates, contradictions, and tensions",
+      totalMessagesAnalyzed: 12,
+      conflictCount: 2,
+      ambiguityCount: 0,
+      requirementCount: 5,
+      tensionCount: 1,
+      duplicateCount: 1,
+    },
+    instructions: [
+      { id: "ins-1", messageIndex: 1, quote: "Make the hero section bigger and prominent.", normalizedIntent: "Enlarge hero", category: "Layout & Structure", type: "requirement", status: "superseded", temporalOrder: 1 },
+      { id: "ins-2", messageIndex: 2, quote: "Enlarge the hero banner.", normalizedIntent: "Enlarge hero", category: "Layout & Structure", type: "requirement", status: "superseded", temporalOrder: 2 },
+      { id: "ins-3", messageIndex: 3, quote: "Add pricing comparison table.", normalizedIntent: "Add pricing comparison table", category: "Functionality & Interaction", type: "requirement", status: "active", temporalOrder: 3 },
+      { id: "ins-4", messageIndex: 4, quote: "Actually, let's keep the hero compact to save space.", normalizedIntent: "Keep hero compact", category: "Layout & Structure", type: "requirement", status: "superseded", temporalOrder: 4 },
+      { id: "ins-5", messageIndex: 5, quote: "On second thought, let's go with a large hero but not overwhelming.", normalizedIntent: "Use large hero but not overwhelming", category: "Layout & Structure", type: "requirement", status: "active", temporalOrder: 5 },
+      { id: "ins-9", messageIndex: 9, quote: "Use blue for all primary CTA buttons.", normalizedIntent: "Use blue primary CTA", category: "Color & Branding", type: "requirement", status: "active", temporalOrder: 9 },
+      { id: "ins-10", messageIndex: 10, quote: "Switch primary CTA buttons to vibrant green.", normalizedIntent: "Use green primary CTA", category: "Color & Branding", type: "requirement", status: "active", temporalOrder: 10 },
+      { id: "ins-11", messageIndex: 11, quote: "Keep the interface clean, calm, and minimal.", normalizedIntent: "Clean minimal interface", category: "Visual Design & Styling", type: "preference", status: "active", temporalOrder: 11 },
+      { id: "ins-12", messageIndex: 12, quote: "Make the overall experience visually exciting, dynamic, and engaging.", normalizedIntent: "Visually exciting dynamic experience", category: "Visual Design & Styling", type: "preference", status: "active", temporalOrder: 12 },
+    ],
+    relationships: [
+      { id: "rel-1", type: "DUPLICATE", fromInstructionId: "ins-1", toInstructionId: "ins-2", reason: "M1 and M2 both request hero enlargement", evidenceQuotes: ["Make the hero section bigger and prominent.", "Enlarge the hero banner."], confidence: 1 },
+      { id: "rel-2", type: "CONTRADICTS", fromInstructionId: "ins-4", toInstructionId: "ins-5", reason: "Compact hero vs large hero direction", evidenceQuotes: ["Actually, let's keep the hero compact to save space.", "On second thought, let's go with a large hero but not overwhelming."], confidence: 1 },
+      { id: "rel-3", type: "CONTRADICTS", fromInstructionId: "ins-9", toInstructionId: "ins-10", reason: "Blue vs vibrant green CTA buttons", evidenceQuotes: ["Use blue for all primary CTA buttons.", "Switch primary CTA buttons to vibrant green."], confidence: 1 },
+      { id: "rel-4", type: "TENSION", fromInstructionId: "ins-11", toInstructionId: "ins-12", reason: "Minimal restraint vs visually exciting dynamics", evidenceQuotes: ["Keep the interface clean, calm, and minimal.", "Make the overall experience visually exciting, dynamic, and engaging."], confidence: 1 },
+    ],
+    requirements: [
+      { id: "req-1", title: "Refine Hero Section Layout", description: "Implement large hero section but not overwhelming", category: "Layout & Structure", priority: "high", complexity: "moderate", evidence: [{ messageIndex: 5, quote: "On second thought, let's go with a large hero but not overwhelming." }] },
+      { id: "req-2", title: "Add Pricing Comparison Table", description: "Include comparison table for tiers", category: "Functionality & Interaction", priority: "medium", complexity: "moderate", evidence: [{ messageIndex: 3, quote: "Add pricing comparison table." }] },
+    ],
+    conflicts: [
+      {
+        id: "cnf-1",
+        topic: "Hero Section Dimensions",
+        earlierInstruction: {
+          statement: "Keep the hero compact to save space",
+          messageIndex: 4,
+          quote: "Actually, let's keep the hero compact to save space.",
+        },
+        laterInstruction: {
+          statement: "Go with a large hero but not overwhelming",
+          messageIndex: 5,
+          quote: "On second thought, let's go with a large hero but not overwhelming.",
+        },
+        conflictType: "temporal_change",
+        resolutionStatus: "unresolved_requires_client_decision",
+        recommendedQuestion: "Would you like to proceed with a compact hero layout or the refined large hero but not overwhelming approach?",
+      },
+      {
+        id: "cnf-2",
+        topic: "Primary CTA Button Color",
+        earlierInstruction: {
+          statement: "Use blue for all primary CTA buttons",
+          messageIndex: 9,
+          quote: "Use blue for all primary CTA buttons.",
+        },
+        laterInstruction: {
+          statement: "Switch primary CTA buttons to vibrant green",
+          messageIndex: 10,
+          quote: "Switch primary CTA buttons to vibrant green.",
+        },
+        conflictType: "direct_contradiction",
+        resolutionStatus: "unresolved_requires_client_decision",
+        recommendedQuestion: "Should primary CTA buttons be styled in blue or vibrant green?",
+      },
+    ],
+    tensions: [
+      {
+        id: "ten-1",
+        topic: "Visual Restraint vs Dynamic Impact",
+        competingPreferences: [
+          { messageIndex: 11, quote: "Keep the interface clean, calm, and minimal.", aspect: "Clean and minimal" },
+          { messageIndex: 12, quote: "Make the overall experience visually exciting, dynamic, and engaging.", aspect: "Visually exciting and dynamic" },
+        ],
+        editorialGuidance: "Balance clean spacing and typography with purposeful dynamic motion or subtle accent energy.",
+        clientQuestion: "Should we prioritize minimal restraint or higher visual energy for key moments?",
+      },
+    ],
+    duplicates: [
+      {
+        id: "dup-1",
+        consolidatedStatement: "Enlarge Hero Section",
+        canonicalRequirementId: "req-1",
+        occurrences: [
+          { messageIndex: 1, quote: "Make the hero section bigger and prominent." },
+          { messageIndex: 2, quote: "Enlarge the hero banner." },
+        ],
+      },
+    ],
+    changedInstructions: [],
+    ambiguities: [],
+    clarifications: [],
+    clientRevisionBriefMarkdown: "# Revision Brief\n\n## Overview\nProject reconciliation completed.",
+  };
+
+  const normalized = normalizeReconciliation(payload, rawFeedback);
+
+  // 1. M1 <-> M2 DUPLICATE is preserved (not incorrectly dropped by conflict filters)
+  assert.equal(normalized.duplicates.length, 1, "Duplicate M1 <-> M2 must be preserved");
+  assert.equal(normalized.duplicates[0].occurrences.length, 2);
+  assert.equal(normalized.duplicates[0].occurrences[0].messageIndex, 1);
+  assert.equal(normalized.duplicates[0].occurrences[1].messageIndex, 2);
+
+  // 2. M4 <-> M5 preserves refinement "large but not overwhelming"
+  const heroConflict = normalized.conflicts.find((c) => c.id === "cnf-1" || c.topic.includes("Hero"));
+  assert.ok(heroConflict, "Hero conflict between M4 and M5 must exist");
+  assert.match(
+    heroConflict.recommendedQuestion,
+    /large.*not overwhelming/i,
+    "Recommended question must preserve refined direction 'large but not overwhelming'"
+  );
+
+  // 3. M9 vs M10 remains unresolved client decision
+  const colorConflict = normalized.conflicts.find((c) => c.id === "cnf-2" || c.topic.includes("CTA") || c.topic.includes("Color"));
+  assert.ok(colorConflict, "Color conflict between M9 and M10 must exist");
+  assert.equal(colorConflict.resolutionStatus, "unresolved_requires_client_decision");
+
+  // 4. M11 vs M12 remains stylistic tension, not hard contradiction
+  assert.equal(normalized.tensions.length, 1, "M11 vs M12 must be a stylistic tension");
+  assert.equal(normalized.tensions[0].competingPreferences.length, 2);
+
+  // 5. Revision brief markdown exposes duplicate evidence
+  assert.ok(
+    normalized.clientRevisionBriefMarkdown.includes("Consolidated Duplicate Requests"),
+    "Markdown export must contain Consolidated Duplicate Requests section"
+  );
+  assert.ok(
+    normalized.clientRevisionBriefMarkdown.includes("Message #1") &&
+      normalized.clientRevisionBriefMarkdown.includes("Message #2"),
+    "Markdown export must list source occurrences for duplicates"
+  );
+});

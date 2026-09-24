@@ -217,6 +217,7 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({ reconciliati
           {activeTab === "requirements" && (
             <RequirementList
               requirements={reconciliation.requirements}
+              duplicates={reconciliation.duplicates}
               onOpenEvidence={(req) => setSelectedReqForEvidence(req)}
             />
           )}
@@ -254,6 +255,13 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({ reconciliati
       {/* Evidence Modal */}
       <EvidenceModal
         requirement={selectedReqForEvidence}
+        duplicate={
+          selectedReqForEvidence
+            ? reconciliation.duplicates.find(
+                (d) => d.canonicalRequirementId === selectedReqForEvidence.id
+              ) || null
+            : null
+        }
         onClose={() => setSelectedReqForEvidence(null)}
       />
 

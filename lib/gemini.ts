@@ -11,8 +11,9 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
   const candidateModels = [
     GEMINI_MODEL,
     "gemini-flash-lite-latest",
-    "gemini-2.5-flash-lite",
-    "gemini-2.5-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
   ].filter((v, i, a) => a.indexOf(v) === i);
 
   const requestStart = performance.now();
@@ -83,11 +84,15 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
 
         console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=${res.status} error_category=http_${res.status}`);
 
-        // If temporary 503 capacity spike occurs, try the fallback model
-        if (res.status === 503 && model !== candidateModels[candidateModels.length - 1]) {
-          console.log(`[reconcile] failover triggered: model=${model} returned 503, trying next candidate`);
+        // If 404 (model deprecated or unavailable for account) or 503 (demand spike), fail over to next candidate
+        if ((res.status === 404 || res.status === 503) && model !== candidateModels[candidateModels.length - 1]) {
+          console.log(`[reconcile] failover triggered: model=${model} returned ${res.status}, trying next candidate`);
           lastError = new Error(errorMessage);
           continue;
+        }
+
+        if (res.status === 404) {
+          throw new Error(`The requested Gemini model '${model}' is unavailable (404). Please ensure GEMINI_MODEL is set to a supported model (e.g. gemini-flash-lite-latest or gemini-3.5-flash-lite).`);
         }
 
         if (res.status === 429) {

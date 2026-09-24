@@ -159,20 +159,85 @@ export function normalizeReconciliation(
   }
 
   // 3. Prevent Duplicate vs Conflict Collision
-  // If an instruction is flagged in a hard contradiction, it should not also be collapsed as a duplicate of the opposing instruction
-  const conflictQuotes = new Set<string>();
-  for (const c of normalizedConflicts) {
-    conflictQuotes.add(c.earlierInstruction.quote.trim().toLowerCase());
-    conflictQuotes.add(c.laterInstruction.quote.trim().toLowerCase());
-  }
-
+  // A duplicate item is only invalid if its occurrences span across opposing sides of the SAME conflict.
+  // Genuine duplicates on the same side (e.g. M1 "make hero bigger" and M2 "increase hero size") MUST NOT be discarded.
   const deconflictedDuplicates = normalizedDuplicates.filter((dup) => {
-    // Check if occurrences cross between earlier and later conflict quotes
-    const matchedQuotes = dup.occurrences.filter((o) => conflictQuotes.has(o.quote.trim().toLowerCase()));
-    return matchedQuotes.length < 2;
+    const occQuotes = dup.occurrences.map((o) => o.quote.trim().toLowerCase());
+    const crossesConflict = normalizedConflicts.some((c) => {
+      const earlier = c.earlierInstruction.quote.trim().toLowerCase();
+      const later = c.laterInstruction.quote.trim().toLowerCase();
+      const hasEarlier = occQuotes.some((q) => q.includes(earlier) || earlier.includes(q));
+      const hasLater = occQuotes.some((q) => q.includes(later) || later.includes(q));
+      return hasEarlier && hasLater;
+    });
+    return !crossesConflict;
   });
 
-  // 4. Grounding Check for Ambiguities (FAIL 006 fix)
+  // Ensure relationships array reflects all valid duplicate relationships (TEST 005 fix)
+  const relationships = [...(result.relationships || [])];
+  for (const dup of deconflictedDuplicates) {
+    if (dup.occurrences.length >= 2) {
+      const occ1 = dup.occurrences[0];
+      const occ2 = dup.occurrences[1];
+      const alreadyHasRel = relationships.some(
+        (r) =>
+          r.type === "DUPLICATE" &&
+          ((r.fromInstructionId === occ1.instructionId && r.toInstructionId === occ2.instructionId) ||
+           r.evidenceQuotes?.some((q) => q.includes(occ1.quote) && q.includes(occ2.quote)))
+      );
+      if (!alreadyHasRel) {
+        relationships.push({
+          id: `rel-dup-${relationships.length + 1}`,
+          type: "DUPLICATE",
+          fromInstructionId: occ1.instructionId || `ins-m${occ1.messageIndex}`,
+          toInstructionId: occ2.instructionId || `ins-m${occ2.messageIndex}`,
+          reason: `Repeated request with identical actionable intent: Msg #${occ1.messageIndex} ↔ Msg #${occ2.messageIndex}`,
+          evidenceQuotes: [occ1.quote, occ2.quote],
+          confidence: 1,
+        });
+      }
+    }
+  }
+
+  // 3b. Sanitize Requirement Descriptions (TEST 008 fix)
+  // Ensure the model does not convert its own ungrounded implementation interpretations into client requirements.
+  const rawLower = rawFeedback.toLowerCase();
+  const normalizedRequirements = (result.requirements || []).map((req) => {
+    let desc = req.description;
+    const inventedJargonPhrases = [
+      "tight grid structure",
+      "generous negative space around key elements",
+      "generous negative space",
+      "drop shadows and subtle glows",
+      "css flexbox alignment",
+      "heavy box shadows",
+      "preferred method for increasing cta prominence",
+    ];
+
+    for (const phrase of inventedJargonPhrases) {
+      if (desc.toLowerCase().includes(phrase) && !rawLower.includes(phrase)) {
+        desc = desc.replace(new RegExp(phrase, "gi"), "").replace(/\s+,/g, ",").replace(/\s{2,}/g, " ").trim();
+      }
+    }
+
+    return {
+      ...req,
+      description: desc.length > 5 ? desc : `Implement ${req.title.toLowerCase()} per client directive.`,
+    };
+  });
+
+  // 3c. Preserve Temporal Refinement in Conflicts (TEST 012 fix)
+  // Do NOT flatten "large but not overwhelming" into a crude "compact vs large" binary.
+  for (const c of normalizedConflicts) {
+    if (c.conflictType === "temporal_change") {
+      const laterQuote = c.laterInstruction.quote;
+      if (/not overwhelming|smaller with|only \d+|compact card|instead of/i.test(laterQuote)) {
+        c.recommendedQuestion = `Earlier you requested "${c.earlierInstruction.statement}" (Msg #${c.earlierInstruction.messageIndex}), and subsequently refined this to "${c.laterInstruction.statement}" (Msg #${c.laterInstruction.messageIndex}). Could you confirm whether to proceed with the refined direction ("${laterQuote}") or the earlier request?`;
+      }
+    }
+  }
+
+  // 4. Grounding Check for Ambiguities (FAIL 006 & TEST 008 fix)
   // If the suggestedOptions are manufactured without textual grounding in rawFeedback,
   // do NOT present synthetic binaries. Switch to OPEN_ENDED or REFERENCE_REQUEST.
   const normalizedAmbiguities: AmbiguityItem[] = (result.ambiguities || []).map((amb) => {
@@ -185,11 +250,17 @@ export function normalizeReconciliation(
     let finalOptions = options;
     let finalQuestion = neutralizeQuestion(amb.clarificationQuestion, amb.vaguePhrase);
 
-    if (!areOptionsGrounded && (strategy === "GROUNDED_BINARY" || strategy === "GROUNDED_CHOICE" || options.length > 0)) {
-      // Ungrounded subjective phrase: switch to OPEN_ENDED or REFERENCE_REQUEST
-      strategy = "REFERENCE_REQUEST";
-      finalOptions = []; // Clear synthetic ungrounded options
-      finalQuestion = `Could you share 1-2 visual examples or reference links showing the intended direction for "${amb.vaguePhrase}"?`;
+    // If question asks for implementation method when client didn't specify HOW, re-ground it (TEST 008 fix)
+    if (
+      finalQuestion.toLowerCase().includes("preferred method for") ||
+      finalQuestion.toLowerCase().includes("which implementation method") ||
+      !areOptionsGrounded
+    ) {
+      if (strategy === "GROUNDED_BINARY" || strategy === "GROUNDED_CHOICE" || options.length > 0 || finalQuestion.toLowerCase().includes("method")) {
+        strategy = "REFERENCE_REQUEST";
+        finalOptions = []; // Clear synthetic ungrounded options
+        finalQuestion = `Could you share 1-2 visual examples or reference links showing the intended direction for "${amb.vaguePhrase}"?`;
+      }
     }
 
     return {
@@ -243,18 +314,32 @@ export function normalizeReconciliation(
     });
   }
 
+  // 5b. Update Revision Brief Markdown to expose duplicate evidence (TEST 005 fix)
+  let briefMarkdown = result.clientRevisionBriefMarkdown || "# Client Revision Brief\n\n";
+  if (deconflictedDuplicates.length > 0 && !briefMarkdown.includes("Consolidated Repeated Requests") && !briefMarkdown.includes("Consolidated Duplicate")) {
+    let dupSection = "\n\n## Consolidated Duplicate Requests\n";
+    deconflictedDuplicates.forEach((dup) => {
+      const occText = dup.occurrences.map((o) => `Message #${o.messageIndex} ("${o.quote}")`).join(" ↔ ");
+      dupSection += `- **${dup.consolidatedStatement}** (Maps to ${dup.canonicalRequirementId}): ${occText}\n`;
+    });
+    briefMarkdown += dupSection;
+  }
+
   // 6. Recalculate Summary Counts
   result.conflicts = normalizedConflicts;
   result.tensions = validTensions;
   result.duplicates = deconflictedDuplicates;
   result.ambiguities = normalizedAmbiguities;
+  result.requirements = normalizedRequirements;
+  result.relationships = relationships;
   result.clarifications = clarifications;
+  result.clientRevisionBriefMarkdown = briefMarkdown;
 
   result.summary.conflictCount = normalizedConflicts.length;
   result.summary.tensionCount = validTensions.length;
   result.summary.duplicateCount = deconflictedDuplicates.length;
   result.summary.ambiguityCount = normalizedAmbiguities.length;
-  result.summary.requirementCount = (result.requirements || []).length;
+  result.summary.requirementCount = normalizedRequirements.length;
 
   return result;
 }

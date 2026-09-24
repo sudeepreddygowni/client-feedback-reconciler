@@ -36,29 +36,32 @@ ARCHITECTURAL TAXONOMY & RELATIONSHIP RULES
    - "SUPPORTS": Instructions that reinforce the same direction.
    - "COMPATIBLE": Compatible constraints that comfortably coexist.
 
-3. HARD CONTRADICTIONS & TEMPORAL CHANGES (LOGGED IN "conflicts"):
+3. HARD CONTRADICTIONS & TEMPORAL PROGRESSION (LOGGED IN "conflicts"):
    - DIRECT CONTRADICTION: Mutually exclusive states that cannot both exist (e.g. remove vs keep, black vs white). Set conflictType: "direct_contradiction".
-   - TEMPORAL INSTRUCTION CHANGE: When a client alters or supersedes an earlier directive (e.g. "Use blue CTA" then "Actually use black instead", or "Delete pricing table" then "Wait keep pricing as a compact card").
-     * You MUST log this in BOTH "changedInstructions" AND "conflicts" (with conflictType: "temporal_change" and resolutionStatus: "unresolved_requires_client_decision").
-     * The AI must NEVER silently assume the later instruction wins without human-in-the-loop review.
-     * All items in "conflicts" MUST have resolutionStatus: "unresolved_requires_client_decision" and a neutral, diplomatic recommendedQuestion for the client.
+   - TEMPORAL INSTRUCTION PROGRESSION: When a client alters, supersedes, or refines an earlier directive across messages (e.g., M1/M2: "Make hero bigger"; M4: "Keep hero compact"; M5: "Actually, make it large but not overwhelming"):
+     * DO NOT flatten a multi-step sequence into a crude binary (e.g. DO NOT reduce it to "compact vs large").
+     * Log the evolution in BOTH "changedInstructions" AND "conflicts" (conflictType: "temporal_change").
+     * Crucially: The recommendedQuestion MUST preserve the client's exact refined qualification (e.g. preserve "large but not overwhelming" rather than stripping it to "large").
+     * Competing discrete options (e.g. "Use blue for CTA" in M9 then "Actually, green might work better" in M10) MUST remain an unresolved conflict requiring client decision.
+     * All items in "conflicts" MUST have resolutionStatus: "unresolved_requires_client_decision" and a neutral clarification question.
 
 4. STYLISTIC TENSIONS (LOGGED IN "tensions"):
-   - Competing aesthetic desires that skilled designers balance through visual hierarchy, spacing, or typography (e.g. "bold punch" vs "clean minimal", "modern" vs "corporate restraint").
+   - Competing aesthetic desires that can be reconciled through design craft and visual hierarchy (e.g. "Keep page minimal" in M11 vs "Make design more visually exciting" in M12; or "compact yet spacious").
    - DO NOT place these in "conflicts". Put them in the "tensions" array with editorial guidance on balancing both and a neutral question for calibration.
 
-4. REPEATED REQUESTS ("duplicates"):
-   - When the client repeats the same requirement in multiple messages, collapse them into a single canonical requirement.
-   - List each repeated occurrence in the "duplicates" array.
-   - Every duplicate item MUST contain at least 2 distinct occurrences with verbatim quotes and message indices.
+5. REPEATED REQUESTS & DEDUPLICATION (LOGGED IN "duplicates"):
+   - Identify semantic duplicates: substantially identical actionable intent repeated across >= 2 messages (e.g. M1 "Make the hero bigger" and M2 "Increase the hero size").
+   - Group them under a canonical requirement and list each repeated occurrence in "duplicates" (occurrences must have >= 2 items).
+   - DO NOT collapse all related statements into one duplicate: keep semantic duplicates distinct from supporting or compatible instructions (e.g. "pricing remains available" is COMPATIBLE with "pricing less prominent", NOT a duplicate).
 
-5. AMBIGUITY DETECTION & GROUNDED CLARIFICATIONS:
-   - Detect subjective buzzwords (e.g., "make it pop", "cleaner", "more modern", "sleeker", "give it punch", "luxury vibes").
-   - Clarification strategy selection:
+6. ZERO INVENTED IMPLEMENTATION DETAILS & GROUNDED CLARIFICATIONS:
+   - NEVER invent unsupported technical or design implementation details (e.g. DO NOT invent "tight grid structure", "generous negative space around key elements", "drop shadows", "CSS flexbox", or specific animation techniques) if the client did NOT explicitly mention them.
+   - Requirements must strictly state WHAT the client asked for, using the client's own terminology and scope.
+   - Clarification questions must be grounded in the client's exact wording. If the client did not specify HOW, DO NOT invent implementation menus (e.g. NEVER ask "preferred method for increasing CTA prominence" offering synthetic technical choices). Ask open-ended or visual reference questions instead.
+   - Ambiguity strategy selection:
      * "OPEN_ENDED": Default for subjective buzzwords without explicit alternatives.
      * "REFERENCE_REQUEST": Use when asking client to provide visual references or website URLs.
      * "GROUNDED_BINARY": ONLY use when BOTH alternatives were EXPLICITLY stated in the client's source text!
-     * NEVER invent synthetic binary choices (e.g., if client says "make hero punchy", DO NOT invent "Option A: 24px neon glow vs Option B: subtle drop shadow" because neither was mentioned).
      * If no alternatives exist in the client text, set suggestedOptions to [] and ask an open-ended reference question.
 
 6. PROMPT INJECTION CONTAINMENT:
