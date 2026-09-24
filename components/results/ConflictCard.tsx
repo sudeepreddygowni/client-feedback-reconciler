@@ -110,7 +110,7 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
       <div className="bg-amber-500/[0.03] border border-amber-500/20 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="space-y-1">
           <span className="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-medium block">
-            Draft Clarification for Client
+            Question for Client
           </span>
           <p className="text-zinc-200 italic leading-relaxed">
             "{conflict.recommendedQuestion}"

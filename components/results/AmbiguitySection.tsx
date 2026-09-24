@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { HelpCircle, AlertOctagon, Copy, Check, ArrowRight } from "lucide-react";
-import { AmbiguityItem } from "@/lib/schemas/reconciliation";
+import { HelpCircle, AlertOctagon, Copy, Check, Compass, Image as ImageIcon } from "lucide-react";
+import { AmbiguityItem, ClarificationStrategy } from "@/lib/schemas/reconciliation";
 
 interface AmbiguitySectionProps {
   ambiguities: AmbiguityItem[];
@@ -15,106 +15,141 @@ export const AmbiguitySection: React.FC<AmbiguitySectionProps> = ({ ambiguities 
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const getStrategyBadge = (strategy?: ClarificationStrategy) => {
+    switch (strategy) {
+      case "REFERENCE_REQUEST":
+        return { label: "Visual Reference Request", color: "text-indigo-400 bg-indigo-500/10 border-indigo-500/20" };
+      case "GROUNDED_BINARY":
+        return { label: "Grounded Choice", color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" };
+      case "GROUNDED_CHOICE":
+        return { label: "Grounded Multi-Choice", color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" };
+      case "OPEN_ENDED":
+      default:
+        return { label: "Open-Ended Discovery", color: "text-sky-400 bg-sky-500/10 border-sky-500/20" };
+    }
+  };
+
   return (
     <div className="space-y-4">
-      {ambiguities.map((item) => (
-        <div
-          key={item.id}
-          className="bg-[#111315] border border-white/[0.08] hover:border-white/[0.14] rounded-xl p-5 sm:p-6 transition-all duration-150 space-y-4"
-        >
-          {/* Header Row: Subjective Flag & Origin */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-3.5">
-            <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-md bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-400 shrink-0">
-                <HelpCircle className="w-3.5 h-3.5" />
-              </span>
-              <div>
-                <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-sky-400 block">
-                  Subjective Directive
+      {ambiguities.map((item) => {
+        const badge = getStrategyBadge(item.strategy);
+
+        return (
+          <div
+            key={item.id}
+            className="bg-[#111315] border border-white/[0.08] hover:border-white/[0.14] rounded-xl p-5 sm:p-6 transition-all duration-150 space-y-4"
+          >
+            {/* Header Row: Subjective Flag & Origin */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-3.5">
+              <div className="flex items-center gap-2.5">
+                <span className="w-6 h-6 rounded-md bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-400 shrink-0">
+                  <HelpCircle className="w-3.5 h-3.5" />
                 </span>
-                <h4 className="text-sm sm:text-base font-semibold text-zinc-100">
-                  Vague phrase:{" "}
-                  <span className="font-mono text-sky-300 font-medium px-1.5 py-0.5 rounded bg-sky-500/10 border border-sky-500/20">
-                    &ldquo;{item.vaguePhrase}&rdquo;
-                  </span>
-                </h4>
+                <div>
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-sky-400">
+                      Subjective Directive
+                    </span>
+                    <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${badge.color}`}>
+                      {badge.label}
+                    </span>
+                  </div>
+                  <h4 className="text-sm sm:text-base font-semibold text-zinc-100">
+                    Vague phrase:{" "}
+                    <span className="font-mono text-sky-300 font-medium px-1.5 py-0.5 rounded bg-sky-500/10 border border-sky-500/20">
+                      &ldquo;{item.vaguePhrase}&rdquo;
+                    </span>
+                  </h4>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 self-start sm:self-center">
+                <span className="font-mono text-[11px] bg-zinc-800/80 text-zinc-300 px-2 py-0.5 rounded-md border border-zinc-700/60">
+                  Source: Msg #{item.messageIndex}
+                </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 self-start sm:self-center">
-              <span className="font-mono text-[11px] bg-zinc-800/80 text-zinc-300 px-2 py-0.5 rounded-md border border-zinc-700/60">
-                Source: Msg #{item.messageIndex}
-              </span>
-            </div>
-          </div>
-
-          {/* Scope Creep Risk Analysis */}
-          <div className="bg-amber-500/[0.04] border border-amber-500/20 rounded-lg p-3 sm:p-3.5 text-xs text-zinc-300 flex items-start gap-2.5">
-            <AlertOctagon className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <div className="leading-relaxed">
-              <strong className="font-semibold text-amber-300">Rework Risk: </strong>
-              <span>{item.riskExplanation}</span>
-            </div>
-          </div>
-
-          {/* Concrete Interpretation Options */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono font-medium text-zinc-400 uppercase tracking-wider">
-                Concrete Interpretations to Offer:
-              </span>
-              <span className="text-[10px] text-zinc-500 font-mono">
-                {item.suggestedOptions.length} specific choices
-              </span>
+            {/* Scope Creep Risk Analysis */}
+            <div className="bg-amber-500/[0.04] border border-amber-500/20 rounded-lg p-3 sm:p-3.5 text-xs text-zinc-300 flex items-start gap-2.5">
+              <AlertOctagon className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="leading-relaxed">
+                <strong className="font-semibold text-amber-300">Rework Risk: </strong>
+                <span>{item.riskExplanation}</span>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {item.suggestedOptions.map((opt, idx) => (
-                <div
-                  key={idx}
-                  className="bg-[#16181b] border border-white/[0.06] hover:border-white/[0.12] rounded-lg p-3 text-xs text-zinc-300 flex items-start gap-2.5 transition-colors"
-                >
-                  <span className="w-4 h-4 rounded bg-sky-500/10 text-sky-400 font-mono text-[10px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
-                    {String.fromCharCode(65 + idx)}
+            {/* Interpretation Options or Open-Ended Notice */}
+            {item.suggestedOptions && item.suggestedOptions.length > 0 ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-mono font-medium text-zinc-400 uppercase tracking-wider">
+                    Grounded Interpretations to Confirm:
                   </span>
-                  <span className="leading-relaxed">{opt}</span>
+                  <span className="text-[10px] text-zinc-500 font-mono">
+                    {item.suggestedOptions.length} text-grounded choices
+                  </span>
                 </div>
-              ))}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {item.suggestedOptions.map((opt, idx) => (
+                    <div
+                      key={idx}
+                      className="bg-[#16181b] border border-white/[0.06] hover:border-white/[0.12] rounded-lg p-3 text-xs text-zinc-300 flex items-start gap-2.5 transition-colors"
+                    >
+                      <span className="w-4 h-4 rounded bg-sky-500/10 text-sky-400 font-mono text-[10px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                        {String.fromCharCode(65 + idx)}
+                      </span>
+                      <span className="leading-relaxed">{opt}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="bg-[#16181b] border border-white/[0.06] rounded-lg p-3.5 text-xs text-zinc-300 flex items-start gap-2.5">
+                <Compass className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
+                <div className="leading-relaxed">
+                  <strong className="font-medium text-indigo-300">Grounded Inquiry: </strong>
+                  <span>
+                    No specific alternatives were provided in client text. Rather than inventing artificial binary choices, the system requests visual references or URL examples from the client to eliminate guesswork.
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Question for Client */}
+            <div className="bg-[#0e1726]/40 border border-sky-500/20 rounded-lg p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="space-y-1 pr-2">
+                <span className="text-[10px] font-mono font-semibold text-sky-400 uppercase tracking-wider block">
+                  Question for Client:
+                </span>
+                <p className="text-zinc-200 italic leading-relaxed font-sans">
+                  &ldquo;{item.clarificationQuestion}&rdquo;
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleCopyQuestion(item.id, item.clarificationQuestion)}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-xs shrink-0 transition-colors font-medium cursor-pointer"
+                title="Copy clarification question to clipboard"
+              >
+                {copiedId === item.id ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-emerald-400">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-zinc-400" />
+                    <span>Copy Question</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
-
-          {/* Recommended Clarification Question */}
-          <div className="bg-[#0e1726]/40 border border-sky-500/20 rounded-lg p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div className="space-y-1 pr-2">
-              <span className="text-[10px] font-mono font-semibold text-sky-400 uppercase tracking-wider block">
-                Recommended Clarification Question:
-              </span>
-              <p className="text-zinc-200 italic leading-relaxed font-sans">
-                &ldquo;{item.clarificationQuestion}&rdquo;
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => handleCopyQuestion(item.id, item.clarificationQuestion)}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-xs shrink-0 transition-colors font-medium cursor-pointer"
-              title="Copy clarification question to clipboard"
-            >
-              {copiedId === item.id ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-emerald-400">Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>Copy Question</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };

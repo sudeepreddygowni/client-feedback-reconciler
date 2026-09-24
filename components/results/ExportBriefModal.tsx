@@ -31,22 +31,34 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
 
   // Construct client clarification email dynamically
   const generateClarificationEmail = () => {
-    const conflicts = reconciliation.conflicts;
-    const ambiguities = reconciliation.ambiguities;
+    const conflicts = reconciliation.conflicts || [];
+    const tensions = reconciliation.tensions || [];
+    const ambiguities = reconciliation.ambiguities || [];
+    const totalClarifications = conflicts.length + tensions.length + ambiguities.length;
 
-    let email = `Hi Team,\n\nThanks for sending over this batch of revision feedback! We've broken down all requests into actionable tasks and are preparing to begin work.\n\nBefore we dive into implementation, there are ${conflicts.length + ambiguities.length} quick points we want to clarify to make sure we don't build the wrong thing or create unnecessary rework:\n\n`;
+    let email = `Hi Team,\n\nThanks for sending over this batch of revision feedback! We've broken down all requests into actionable tasks and are preparing to begin work.\n\nBefore we dive into implementation, there are ${totalClarifications} quick points we want to clarify to make sure we don't build the wrong thing or create unnecessary rework:\n\n`;
 
     if (conflicts.length > 0) {
-      email += `--- CONTRADICTORY INSTRUCTIONS ---\n`;
+      email += `--- CLIENT DECISIONS REQUIRED (CONTRADICTIONS) ---\n`;
       conflicts.forEach((c, idx) => {
         email += `${idx + 1}. Regarding ${c.topic}:\n   - Earlier you mentioned: "${c.earlierInstruction.quote}"\n   - Subsequently you mentioned: "${c.laterInstruction.quote}"\n   - Question: ${c.recommendedQuestion}\n\n`;
+      });
+    }
+
+    if (tensions.length > 0) {
+      email += `--- STYLISTIC CALIBRATION CHECKS ---\n`;
+      tensions.forEach((t, idx) => {
+        email += `${idx + 1}. Regarding ${t.topic}:\n   - Balance: ${t.competingPreferences.map((p) => `"${p.aspect}"`).join(" vs ")}\n   - Question: ${t.clientQuestion}\n\n`;
       });
     }
 
     if (ambiguities.length > 0) {
       email += `--- SPECIFIC PREFERENCE CHECKS ---\n`;
       ambiguities.forEach((a, idx) => {
-        email += `${idx + 1}. Regarding "${a.vaguePhrase}":\n   - Question: ${a.clarificationQuestion}\n   - Potential options: ${a.suggestedOptions.join(" OR ")}\n\n`;
+        const optionText = a.suggestedOptions && a.suggestedOptions.length > 0
+          ? `Grounded options: ${a.suggestedOptions.join(" OR ")}`
+          : `Discovery: Visual reference or examples requested`;
+        email += `${idx + 1}. Regarding "${a.vaguePhrase}":\n   - Question: ${a.clarificationQuestion}\n   - ${optionText}\n\n`;
       });
     }
 

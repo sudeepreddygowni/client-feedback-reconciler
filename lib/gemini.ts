@@ -11,17 +11,25 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
   const candidateModels = [
     GEMINI_MODEL,
     "gemini-flash-lite-latest",
-    "gemini-3.5-flash-lite",
-    "gemini-3.1-flash-lite",
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
   ].filter((v, i, a) => a.indexOf(v) === i);
 
+  const requestStart = performance.now();
+  const TOTAL_BUDGET_MS = 25000;
   let lastError: Error | null = null;
   let attempt = 0;
 
   for (const model of candidateModels) {
+    const elapsedSoFar = performance.now() - requestStart;
+    const remainingBudget = TOTAL_BUDGET_MS - elapsedSoFar;
+    if (remainingBudget < 3500) {
+      break;
+    }
+
     attempt++;
     const attemptStart = performance.now();
-    console.log(`[reconcile] gemini attempt=${attempt} model=${model} start timestamp=${new Date().toISOString()}`);
+    console.log(`[reconcile] gemini attempt=${attempt} model=${model} start timestamp=${new Date().toISOString()} (remaining=${Math.round(remainingBudget)}ms)`);
 
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
 
@@ -44,8 +52,9 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
       },
     };
 
+    const perAttemptTimeout = Math.min(13000, remainingBudget - 500);
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 25000); // 25s timeout
+    const timeoutId = setTimeout(() => controller.abort(), perAttemptTimeout);
 
     try {
       const res = await fetch(endpoint, {
@@ -117,6 +126,12 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
       if (err instanceof Error) {
         if (err.name === "AbortError") {
           console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=AbortError (timeout)`);
+          const totalElapsed = performance.now() - requestStart;
+          if (totalElapsed < TOTAL_BUDGET_MS - 4000 && model !== candidateModels[candidateModels.length - 1]) {
+            console.log(`[reconcile] failover triggered: attempt timed out after ${attemptDuration}ms, trying next candidate`);
+            lastError = new Error(`Attempt with ${model} timed out after ${attemptDuration}ms`);
+            continue;
+          }
           throw new Error("Reconciliation request timed out after 25 seconds. Try analyzing a smaller batch of feedback.");
         }
         console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=${err.name}`);

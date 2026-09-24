@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ReconcileRequestSchema, ReconciledFeedbackSchema } from "@/lib/schemas/reconciliation";
 import { constructPrompt } from "@/lib/prompt";
 import { callGeminiReconciliation } from "@/lib/gemini";
+import { normalizeReconciliation } from "@/lib/reconciliation/postProcessing";
 
 export const maxDuration = 30; // Max serverless function duration (Vercel)
 export const dynamic = "force-dynamic";
@@ -73,7 +74,7 @@ export async function POST(req: NextRequest) {
     const valDuration = Math.round(performance.now() - valStart);
 
     if (!schemaValidation.success) {
-      console.log(`[reconcile] validation failed duration=${valDuration}ms status=502`);
+      console.error(`[reconcile] validation failed duration=${valDuration}ms status=502:`, JSON.stringify(schemaValidation.error.errors, null, 2));
       return NextResponse.json(
         {
           error: "AI response did not conform to the expected reconciliation structure.",
@@ -84,11 +85,18 @@ export async function POST(req: NextRequest) {
     }
 
     console.log(`[reconcile] validation duration=${valDuration}ms status=success`);
+
+    // 6. Apply deterministic post-processing guarantees
+    const postProcessStart = performance.now();
+    const normalizedData = normalizeReconciliation(schemaValidation.data, rawFeedback);
+    const postProcessDuration = Math.round(performance.now() - postProcessStart);
+    console.log(`[reconcile] post-processing duration=${postProcessDuration}ms`);
+
     const totalDuration = Math.round(performance.now() - reqStart);
     console.log(`[reconcile] request total=${totalDuration}ms status=200`);
 
-    // 6. Return strictly typed, validated reconciliation payload
-    return NextResponse.json(schemaValidation.data, {
+    // 7. Return strictly typed, validated, and normalized reconciliation payload
+    return NextResponse.json(normalizedData, {
       status: 200,
       headers: {
         "Cache-Control": "no-store, max-age=0",

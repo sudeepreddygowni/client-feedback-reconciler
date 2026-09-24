@@ -7,10 +7,12 @@ import {
   FileDown,
   ShieldCheck,
   Check,
+  Sliders,
 } from "lucide-react";
 import { ReconciledFeedback, RequirementItem } from "@/lib/schemas/reconciliation";
 import { ExecutiveSummary } from "./ExecutiveSummary";
 import { ConflictCard } from "./ConflictCard";
+import { TensionCard } from "./TensionCard";
 import { RequirementList } from "./RequirementList";
 import { AmbiguitySection } from "./AmbiguitySection";
 import { DuplicateList } from "./DuplicateList";
@@ -22,8 +24,11 @@ interface ResultsContainerProps {
 }
 
 export const ResultsContainer: React.FC<ResultsContainerProps> = ({ reconciliation }) => {
-  const [activeTab, setActiveTab] = useState<"conflicts" | "requirements" | "ambiguities" | "duplicates">(
-    reconciliation.conflicts.length > 0 ? "conflicts" : "requirements"
+  const hasConflicts = reconciliation.conflicts && reconciliation.conflicts.length > 0;
+  const hasTensions = reconciliation.tensions && reconciliation.tensions.length > 0;
+
+  const [activeTab, setActiveTab] = useState<"conflicts" | "tensions" | "requirements" | "ambiguities" | "duplicates">(
+    hasConflicts ? "conflicts" : hasTensions ? "tensions" : "requirements"
   );
   const [selectedReqForEvidence, setSelectedReqForEvidence] = useState<RequirementItem | null>(null);
   const [isExportOpen, setIsExportOpen] = useState(false);
@@ -54,6 +59,25 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({ reconciliati
                 {reconciliation.conflicts.length}
               </span>
             </button>
+
+            {/* Stylistic Tensions Tab */}
+            {reconciliation.tensions && reconciliation.tensions.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("tensions")}
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer ${
+                  activeTab === "tensions"
+                    ? "bg-purple-500/15 text-purple-300 border border-purple-500/35 shadow-sm"
+                    : "bg-[#16181b] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
+                }`}
+              >
+                <Sliders className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                <span>Stylistic Tensions</span>
+                <span className="font-mono text-[10px] bg-purple-950/80 text-purple-400 px-1.5 py-0.5 rounded border border-purple-500/20 font-semibold">
+                  {reconciliation.tensions.length}
+                </span>
+              </button>
+            )}
 
             {/* Requirements Tab */}
             <button
@@ -153,6 +177,37 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({ reconciliati
                 <div className="space-y-4">
                   {reconciliation.conflicts.map((conflict) => (
                     <ConflictCard key={conflict.id} conflict={conflict} />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === "tensions" && reconciliation.tensions && (
+            <div className="space-y-4">
+              <div className="bg-purple-500/[0.04] border border-purple-500/20 rounded-xl p-4 flex items-start gap-3 text-xs leading-relaxed">
+                <Sliders className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
+                <div>
+                  <strong className="text-purple-300 font-semibold block mb-0.5">
+                    Design Hierarchy &amp; Stylistic Calibration
+                  </strong>
+                  <span className="text-zinc-300">
+                    Unlike hard contradictions that require mutually exclusive client choices, these reflect competing aesthetic directions that can be balanced harmoniously through deliberate visual hierarchy and design craft.
+                  </span>
+                </div>
+              </div>
+
+              {reconciliation.tensions.length === 0 ? (
+                <div className="text-center py-12 bg-[#16181b] rounded-xl border border-white/[0.06] p-6 space-y-2">
+                  <h4 className="text-sm font-semibold text-zinc-200">No Stylistic Tensions Found</h4>
+                  <p className="text-xs text-zinc-400 max-w-md mx-auto">
+                    All aesthetic preferences in this batch are aligned in a single direction.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {reconciliation.tensions.map((tension) => (
+                    <TensionCard key={tension.id} tension={tension} />
                   ))}
                 </div>
               )}
