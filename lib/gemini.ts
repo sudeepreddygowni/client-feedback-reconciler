@@ -12,12 +12,17 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
     GEMINI_MODEL,
     "gemini-flash-lite-latest",
     "gemini-3.5-flash-lite",
-    "gemini-3.8-flash",
+    "gemini-3.1-flash-lite",
   ].filter((v, i, a) => a.indexOf(v) === i);
 
   let lastError: Error | null = null;
+  let attempt = 0;
 
   for (const model of candidateModels) {
+    attempt++;
+    const attemptStart = performance.now();
+    console.log(`[reconcile] gemini attempt=${attempt} model=${model} start timestamp=${new Date().toISOString()}`);
+
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
 
     const payload = {
@@ -33,6 +38,9 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
       generationConfig: {
         temperature: 0.1,
         responseMimeType: "application/json",
+        thinkingConfig: {
+          thinkingBudget: 1,
+        },
       },
     };
 
@@ -50,6 +58,7 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
       });
 
       clearTimeout(timeoutId);
+      const attemptDuration = Math.round(performance.now() - attemptStart);
 
       if (!res.ok) {
         const errorText = await res.text();
@@ -63,9 +72,11 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
           errorMessage = `${errorMessage}: ${errorText.slice(0, 200)}`;
         }
 
+        console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=${res.status} error_category=http_${res.status}`);
+
         // If temporary 503 capacity spike occurs, try the fallback model
         if (res.status === 503 && model !== candidateModels[candidateModels.length - 1]) {
-          console.warn(`Model ${model} hit 503 demand spike, failing over to fallback model...`);
+          console.log(`[reconcile] failover triggered: model=${model} returned 503, trying next candidate`);
           lastError = new Error(errorMessage);
           continue;
         }
@@ -87,28 +98,37 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
       const candidate = data.candidates?.[0];
 
       if (!candidate) {
+        console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=empty_candidate`);
         throw new Error(`Gemini (${model}) returned an empty response with no candidates.`);
       }
 
       const textPart = candidate.content?.parts?.[0]?.text;
       if (!textPart) {
+        console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=empty_text_part`);
         throw new Error(`Gemini (${model}) candidate did not contain any text output.`);
       }
 
+      console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=success`);
       return textPart;
     } catch (err: unknown) {
       clearTimeout(timeoutId);
+      const attemptDuration = Math.round(performance.now() - attemptStart);
+
       if (err instanceof Error) {
         if (err.name === "AbortError") {
+          console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=AbortError (timeout)`);
           throw new Error("Reconciliation request timed out after 25 seconds. Try analyzing a smaller batch of feedback.");
         }
+        console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=${err.name}`);
         lastError = err;
         // If this was a network or transient error and we have another model, try it
         if (model !== candidateModels[candidateModels.length - 1]) {
+          console.log(`[reconcile] failover triggered: model=${model} failed, trying next candidate`);
           continue;
         }
         throw err;
       }
+      console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=UnknownError`);
       throw new Error("Unknown error occurred while contacting Gemini API.");
     }
   }
