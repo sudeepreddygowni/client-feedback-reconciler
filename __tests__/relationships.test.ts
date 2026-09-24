@@ -193,7 +193,7 @@ test("normalizeReconciliation: migrates stylistic tensions from conflicts to ten
   assert.equal(result.tensions.length, 1);
   assert.equal(result.tensions[0].topic, "Hero Aesthetics");
   assert.equal(result.tensions[0].competingPreferences.length, 2);
-  assert.match(result.tensions[0].editorialGuidance, /visual hierarchy/i);
+  assert.match(result.tensions[0].editorialGuidance, /visual punch and vibrancy.*professional restraint/i);
 });
 
 test("normalizeReconciliation: filters out singleton duplicates (< 2 occurrences)", () => {

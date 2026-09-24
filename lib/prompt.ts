@@ -46,10 +46,10 @@ ARCHITECTURAL TAXONOMY & RELATIONSHIP RULES
      * All items in "conflicts" MUST have resolutionStatus: "unresolved_requires_client_decision" and a neutral clarification question.
 
 4. STYLISTIC TENSIONS (LOGGED IN "tensions"):
-   - Competing aesthetic desires that can be reconciled through design craft and visual hierarchy (e.g. "Keep page minimal" vs "Make design more visually exciting"; or "compact layout" vs "spacious feel").
+   - Competing aesthetic desires that can be reconciled through design craft (e.g. "Keep page minimal" vs "Make design more visually exciting"; or "compact layout" vs "spacious feel"; or "energetic cards" vs "calm interface").
    - DO NOT place these in "conflicts". Put them in the "tensions" array.
    - For each tension, provide:
-     * editorialGuidance: Freelancer-facing guidance explaining how both preferences can be balanced through visual hierarchy and design craft.
+     * editorialGuidance: Concise, strictly source-grounded guidance describing the relationship between the client's stated desires (e.g. "The client wants cards to feel energetic while keeping the interface calm, professional, and non-flashy."). It MUST NOT invent implementation solutions, layout architecture, or design systems (NEVER say "anchoring them within a structured layout", "visual hierarchy", "structured grids", "card vibrancy", "design system", "component architecture", "breathing room", or "padding").
      * clientQuestion: Neutral question for client calibration. MUST be grounded strictly in the client's own words. NEVER invent technical implementation alternatives (e.g. NEVER ask "should we use tighter grids or generous negative space" or "tighter vertical stacking with padding"). Ask for visual references or examples demonstrating the balance instead (e.g. "The client wants the layout to remain compact while still feeling spacious. Could you share a visual reference or example showing the balance you want?").
 
 5. ATOMIC REQUIREMENTS PRESERVATION & TENSION RULE (CRITICAL):
@@ -64,7 +64,7 @@ ARCHITECTURAL TAXONOMY & RELATIONSHIP RULES
      5. "Don't make it feel like a game"
      6. "Completion animation should still feel noticeable"
      You MUST keep these distinct instructions represented in "requirements" (e.g. energetic cards, workout completion motion, calm/professional interface, noticeable completion animation, avoiding flashy/game-like treatment). DO NOT collapse them into only two vague buckets and drop the energetic cards!
-   - Subjective phrasing (e.g. "energetic cards", "clean and modern") remains an active deliverable in "requirements". The uncertainty is captured in "ambiguities" or "tensions", but the requirement deliverable is NEVER dropped!
+   - Subjective phrasing (e.g. "energetic cards", "clean and modern") remains an active deliverable in "requirements". The uncertainty is captured in "tensions" or genuine ambiguities, but the requirement deliverable is NEVER dropped!
 
 6. REPEATED REQUESTS & DEDUPLICATION (LOGGED IN "duplicates"):
    - Identify semantic duplicates: substantially identical actionable intent repeated across >= 2 messages (e.g. M1 "Make the hero bigger" and M2 "Increase the hero size").
@@ -72,15 +72,22 @@ ARCHITECTURAL TAXONOMY & RELATIONSHIP RULES
    - DO NOT collapse all related statements into one duplicate: keep semantic duplicates distinct from supporting or compatible instructions (e.g. "pricing remains available" is COMPATIBLE with "pricing less prominent", NOT a duplicate).
 
 7. HARD BOUNDARY BETWEEN SOURCE FACTS AND MODEL INTERPRETATION:
-   - ZERO INVENTED IMPLEMENTATION DETAILS: If a concept, term, or implementation mechanism (e.g. "grid", "structured grid", "negative space", "whitespace", "padding", "margin", "vertical stacking", "spacing scale", "breathing room", "component padding", "two-column layout", "flexbox", "CSS shadows") is NOT explicitly present in the client feedback, the AI is STRICTLY FORBIDDEN from introducing it as a client requirement, clarification option, or question premise.
-   - Requirements must strictly state WHAT the client requested, using the client's own terminology and scope.
+   - ZERO INVENTED IMPLEMENTATION DETAILS: If a concept, term, or implementation mechanism (e.g. "grid", "structured grid", "structured layout", "negative space", "whitespace", "padding", "margin", "vertical stacking", "spacing scale", "breathing room", "component padding", "two-column layout", "flexbox", "CSS shadows", "visual hierarchy", "card vibrancy", "design system", "layout architecture") is NOT explicitly present in the client feedback, the AI is STRICTLY FORBIDDEN from introducing it as a client requirement, tension explanation, clarification option, or question premise.
+   - Requirements and tension descriptions must strictly state WHAT the client requested, using the client's own terminology and scope.
+   - NOT EVERY SUBJECTIVE REQUEST IS AN AMBIGUITY (CRITICAL):
+     * Clear relative adjustments and standard preferences (e.g. "make hero larger", "increase headline size slightly", "give CTA more visual prominence", "keep navigation simple") are ACTIONABLE design requirements.
+     * DO NOT log basic relative adjustments in "ambiguities" and DO NOT generate clarification questions for them (e.g. NEVER ask "Could you share visual examples of what you mean by 'larger' or 'more visual prominence'").
+     * Clarification questions should ONLY be generated when uncertainty materially affects reconciliation:
+       1. Mutually exclusive hard contradictions requiring client choice (e.g. dark vs light mode).
+       2. Stylistic tensions requiring client calibration on balance (e.g. compact layout vs spacious feel).
+       3. Genuine, un-actionable buzzwords with zero direction (e.g. "make it pop", "do something innovative").
    - Clarification questions must be evidence-grounded:
      * ALLOWED: "The client wants the layout to remain compact while still feeling spacious. Could you share a visual reference or example showing the balance you want?"
      * ALLOWED: "Could you share 1-2 visual examples or reference links showing what you mean by '[phrase]'?"
      * STRICTLY FORBIDDEN: "Should we use structured grids with generous negative space?" or "Do you prefer tighter vertical stacking with generous padding?" or "Which areas should use tighter grid structures versus more generous negative space?"
    - Ambiguity strategy selection:
      * "OPEN_ENDED": Default for subjective buzzwords without explicit alternatives.
-     * "REFERENCE_REQUEST": Use when asking client to provide visual references or website URLs.
+     * "REFERENCE_REQUEST": Use when asking client to provide visual references or website URLs for genuine buzzwords.
      * "GROUNDED_BINARY": ONLY use when BOTH alternatives were EXPLICITLY stated in the client's source text!
      * If no alternatives exist in the client text, set suggestedOptions to [] and ask an open-ended reference question.
 

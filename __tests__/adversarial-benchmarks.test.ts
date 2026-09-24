@@ -649,7 +649,8 @@ test("Adversarial Benchmark J: TEST 008 - Zero ungrounded implementation languag
       { id: "req-1", title: "Enlarge Hero Section", description: "Make the hero larger.", category: "Layout & Structure", priority: "high", complexity: "moderate", evidence: [{ messageIndex: 1, quote: "Make the hero larger." }] },
       { id: "req-2", title: "Increase Headline Size", description: "Increase headline size slightly.", category: "Typography", priority: "medium", complexity: "quick_fix", evidence: [{ messageIndex: 2, quote: "Increase the headline size slightly." }] },
       { id: "req-3", title: "Enhance CTA Prominence", description: "Give CTA more visual prominence.", category: "Visual Design & Styling", priority: "high", complexity: "quick_fix", evidence: [{ messageIndex: 3, quote: "Give the CTA more visual prominence." }] },
-      { id: "req-4", title: "Compact Layout with Spacious Feel", description: "Keep the overall layout compact while ensuring spaciousness using structured grids and strategic negative space.", category: "Layout & Structure", priority: "medium", complexity: "moderate", evidence: [{ messageIndex: 4, quote: "Keep the overall layout compact." }, { messageIndex: 5, quote: "The page should still feel spacious." }] },
+      { id: "req-4", title: "Compact Layout", description: "Keep the overall layout compact.", category: "Layout & Structure", priority: "medium", complexity: "quick_fix", evidence: [{ messageIndex: 4, quote: "Keep the overall layout compact." }] },
+      { id: "req-5", title: "Spacious Layout Feel", description: "The page should still feel spacious using structured grids and strategic negative space.", category: "Layout & Structure", priority: "medium", complexity: "moderate", evidence: [{ messageIndex: 5, quote: "The page should still feel spacious." }] },
       { id: "req-6", title: "Simple Navigation", description: "Keep the navigation simple.", category: "Functionality & Interaction", priority: "medium", complexity: "quick_fix", evidence: [{ messageIndex: 6, quote: "Keep the navigation simple." }] },
     ],
     conflicts: [],
@@ -662,7 +663,6 @@ test("Adversarial Benchmark J: TEST 008 - Zero ungrounded implementation languag
           { messageIndex: 5, quote: "The page should still feel spacious.", aspect: "The page should still feel spacious" },
         ],
         editorialGuidance: "Balance tight structure and controlled element spacing with clean typographic breathing room.",
-        // Invented implementation question:
         clientQuestion: "To balance a compact layout with a spacious feel, do you prefer we focus on tighter vertical stacking with generous padding around key elements, or keep structural components concise?",
       },
     ],
@@ -690,31 +690,56 @@ test("Adversarial Benchmark J: TEST 008 - Zero ungrounded implementation languag
   assert.equal(normalized.conflicts.length, 0, "Compact + spacious must NOT be classified as hard conflict");
   assert.equal(normalized.tensions.length, 1, "Compact + spacious must be a stylistic tension");
 
-  // 2. Invented implementation language in tension question is neutralized
+  // 2. All 6 active instructions survive in requirements
+  assert.equal(normalized.requirements.length, 6, "All 6 active requirements must survive");
+  const allReqTitlesAndDesc = normalized.requirements.map((r) => `${r.title} ${r.description}`).join(" ").toLowerCase();
+  assert.ok(allReqTitlesAndDesc.includes("hero") && allReqTitlesAndDesc.includes("larger"));
+  assert.ok(allReqTitlesAndDesc.includes("headline") && allReqTitlesAndDesc.includes("slightly"));
+  assert.ok(allReqTitlesAndDesc.includes("cta") && allReqTitlesAndDesc.includes("prominence"));
+  assert.ok(allReqTitlesAndDesc.includes("compact"));
+  assert.ok(allReqTitlesAndDesc.includes("spacious"));
+  assert.ok(allReqTitlesAndDesc.includes("navigation") && allReqTitlesAndDesc.includes("simple"));
+
+  // 3. Invented implementation language in tension question is neutralized
   const tension = normalized.tensions[0];
   assert.ok(!tension.clientQuestion.includes("tighter vertical stacking"), "Must not invent vertical stacking");
   assert.ok(!tension.clientQuestion.includes("generous padding"), "Must not invent padding");
   assert.ok(!tension.clientQuestion.includes("structured grids"), "Must not invent structured grids");
   assert.match(tension.clientQuestion, /visual reference|example/i, "Must ask for visual reference or example");
 
-  // 3. Invented options and methods in ambiguity are neutralized
-  const amb = normalized.ambiguities[0];
-  assert.equal(amb.strategy, "REFERENCE_REQUEST");
-  assert.deepEqual(amb.suggestedOptions, []);
-  assert.ok(!amb.clarificationQuestion.includes("CSS flexbox"));
+  // 4. Basic relative adjustments (CTA prominence, hero size, headline) must NOT generate clarification questions
+  assert.equal(
+    normalized.ambiguities.some((a) => /prominence|larger|headline|simple/i.test(a.vaguePhrase)),
+    false,
+    "Basic relative adjustments must not be logged as ambiguities"
+  );
+  assert.equal(
+    normalized.clarifications.filter((c) => /prominence|larger|headline|simple/i.test(c.topic || "")).length,
+    0,
+    "No unnecessary clarification questions for hero size, headline size, or CTA prominence"
+  );
+  // Only the genuine tension produces a clarification
+  assert.equal(normalized.clarifications.length, 1);
+  assert.match(normalized.clarifications[0].question, /visual reference|example/i);
 
-  // 4. Invented jargon in requirement descriptions stripped
-  const req4 = normalized.requirements.find((r) => r.id === "req-4");
-  assert.ok(!req4?.description.includes("structured grids"));
-  assert.ok(!req4?.description.includes("negative space"));
+  // 5. Invented jargon in requirement descriptions stripped
+  const req5 = normalized.requirements.find((r) => r.id === "req-5");
+  assert.ok(!req5?.description.includes("structured grids"));
+  assert.ok(!req5?.description.includes("negative space"));
 
-  // 5. Brief markdown sanitized
+  // 6. Brief markdown sanitized and contains all six requirements and the tension
   assert.ok(!normalized.clientRevisionBriefMarkdown.includes("structured grids"));
   assert.ok(!normalized.clientRevisionBriefMarkdown.includes("strategic negative space"));
+  assert.ok(normalized.clientRevisionBriefMarkdown.includes("Enlarge Hero"));
+  assert.ok(normalized.clientRevisionBriefMarkdown.includes("Headline"));
+  assert.ok(normalized.clientRevisionBriefMarkdown.includes("CTA"));
+  assert.ok(normalized.clientRevisionBriefMarkdown.includes("Compact"));
+  assert.ok(normalized.clientRevisionBriefMarkdown.includes("Spacious"));
+  assert.ok(normalized.clientRevisionBriefMarkdown.includes("Navigation"));
 });
 
-test("Adversarial Benchmark K: Generalized grounding validation distinguishes client-introduced terms from model-invented terms", () => {
-  // Case 1: Source does NOT mention "negative space" or "grid"
+test("Adversarial Benchmark K: TEST A & B - Generalized grounding validation distinguishes client-introduced terms from model-invented terms", () => {
+  // TEST A: Source does NOT mention "negative space" or "grid"
   const raw1 = "Keep the layout spacious and simple.";
   const inventedText = "Balancing spacious feel requires careful use of structured grids and strategic negative space with 24px padding.";
   const ungrounded1 = getUngroundedImplementationTerms(inventedText, raw1);
@@ -722,7 +747,7 @@ test("Adversarial Benchmark K: Generalized grounding validation distinguishes cl
   assert.ok(ungrounded1.includes("negative space"), "Negative space must be flagged as ungrounded");
   assert.ok(ungrounded1.includes("padding"), "Padding must be flagged as ungrounded");
 
-  // Case 2: Source EXPLICITLY mentions "negative space"
+  // TEST B: Source EXPLICITLY mentions "negative space"
   const raw2 = "Use more negative space around the hero section and keep the grid clean.";
   const validText = "The client explicitly requested to use more negative space around the hero section and a clean grid.";
   const ungrounded2 = getUngroundedImplementationTerms(validText, raw2);
@@ -730,7 +755,7 @@ test("Adversarial Benchmark K: Generalized grounding validation distinguishes cl
   assert.equal(ungrounded2.includes("grid"), false, "Grid is grounded in raw text and MUST be allowed");
 });
 
-test("Adversarial Benchmark L: Tension preservation test ensures all source-grounded instructions survive alongside tension relationship", () => {
+test("Adversarial Benchmark L: TEST C - Tension grounding ensures all source-grounded instructions survive and forbids invented animation frameworks", () => {
   const rawFeedback = [
     "1. Make the animation noticeable.",
     "2. Keep it subtle.",
@@ -744,7 +769,7 @@ test("Adversarial Benchmark L: Tension preservation test ensures all source-grou
       totalMessagesAnalyzed: 3,
       conflictCount: 0,
       ambiguityCount: 0,
-      requirementCount: 1, // Model only generated 1 requirement, dropping noticeable and subtle
+      requirementCount: 1, // Model initially compressed, dropping noticeable and subtle
       tensionCount: 1,
       duplicateCount: 0,
     },
@@ -768,8 +793,9 @@ test("Adversarial Benchmark L: Tension preservation test ensures all source-grou
           { messageIndex: 1, quote: "Make the animation noticeable.", aspect: "Noticeable animation" },
           { messageIndex: 2, quote: "Keep it subtle.", aspect: "Subtle animation" },
         ],
-        editorialGuidance: "Balance noticeable animation with subtle pacing.",
-        clientQuestion: "Could you share an example of the desired balance between noticeable and subtle motion?",
+        // Invented animation system & easing curves:
+        editorialGuidance: "Implement cubic-bezier easing curves within a unified microinteractions animation system.",
+        clientQuestion: "Which animation framework and transition style should be used?",
       },
     ],
     duplicates: [],
@@ -787,7 +813,229 @@ test("Adversarial Benchmark L: Tension preservation test ensures all source-grou
   assert.ok(normalized.requirements.some((r) => /subtle/i.test(r.title) || /subtle/i.test(r.description)));
   assert.ok(normalized.requirements.some((r) => /motion/i.test(r.title) || /motion/i.test(r.description)));
 
-  // Tension exists alongside requirements
+  // Tension exists alongside requirements and strips invented animation terms
   assert.equal(normalized.tensions.length, 1);
   assert.equal(normalized.conflicts.length, 0);
+  assert.ok(!normalized.tensions[0].editorialGuidance.includes("animation system"));
+  assert.ok(!normalized.tensions[0].editorialGuidance.includes("easing curves"));
+  assert.ok(!normalized.tensions[0].clientQuestion.includes("animation framework"));
+  assert.match(normalized.tensions[0].clientQuestion, /visual reference|example/i);
+});
+
+test("Adversarial Benchmark M: TEST D - Subjective request without actual ambiguity remains actionable without spurious question", () => {
+  const rawFeedback = "1. Make the headline more modern.";
+
+  const payload: ReconciledFeedback = {
+    summary: {
+      overallTone: "Constructive",
+      keyTakeaway: "Make headline more modern",
+      totalMessagesAnalyzed: 1,
+      conflictCount: 0,
+      ambiguityCount: 1,
+      requirementCount: 1,
+      tensionCount: 0,
+      duplicateCount: 0,
+    },
+    instructions: [
+      { id: "ins-1", messageIndex: 1, quote: "Make the headline more modern.", normalizedIntent: "Make headline more modern", category: "Typography", type: "requirement", status: "active", temporalOrder: 1 },
+    ],
+    relationships: [],
+    requirements: [
+      { id: "req-1", title: "Modernize Headline", description: "Make the headline more modern.", category: "Typography", priority: "medium", complexity: "quick_fix", evidence: [{ messageIndex: 1, quote: "Make the headline more modern." }] },
+    ],
+    conflicts: [],
+    tensions: [],
+    duplicates: [],
+    changedInstructions: [],
+    ambiguities: [
+      // Overzealous model flagged "more modern" as ambiguity:
+      { id: "amb-1", vaguePhrase: "more modern", messageIndex: 1, quote: "Make the headline more modern.", riskExplanation: "Subjective styling", strategy: "OPEN_ENDED", suggestedOptions: [], clarificationQuestion: "What do you mean by more modern?" },
+    ],
+    clarifications: [],
+    clientRevisionBriefMarkdown: "# Client Revision Brief\n\n## Actionable Requirements\n1. **Modernize Headline**: Make the headline more modern. (Msg #1)",
+  };
+
+  const normalized = normalizeReconciliation(payload, rawFeedback);
+
+  // Requirement survives
+  assert.equal(normalized.requirements.length, 1);
+  assert.equal(normalized.requirements[0].title, "Modernize Headline");
+
+  // Ambiguity is filtered out because "more modern" is an actionable design preference
+  assert.equal(normalized.ambiguities.length, 0, "Subjective relative preference should not be kept as blocking ambiguity");
+  assert.equal(normalized.clarifications.length, 0, "No spurious clarification question generated for 'more modern'");
+});
+
+test("Adversarial Benchmark N: TEST E - Genuine ambiguity requests reference without inventing concrete design options", () => {
+  const rawFeedback = [
+    "1. Make the hero feel premium.",
+    "2. Make the hero feel modern.",
+  ].join("\n");
+
+  const payload: ReconciledFeedback = {
+    summary: {
+      overallTone: "Constructive",
+      keyTakeaway: "Make hero feel premium and modern",
+      totalMessagesAnalyzed: 2,
+      conflictCount: 0,
+      ambiguityCount: 1,
+      requirementCount: 2,
+      tensionCount: 0,
+      duplicateCount: 0,
+    },
+    instructions: [
+      { id: "ins-1", messageIndex: 1, quote: "Make the hero feel premium.", normalizedIntent: "Make hero feel premium", category: "Visual Design & Styling", type: "preference", status: "active", temporalOrder: 1 },
+      { id: "ins-2", messageIndex: 2, quote: "Make the hero feel modern.", normalizedIntent: "Make hero feel modern", category: "Visual Design & Styling", type: "preference", status: "active", temporalOrder: 2 },
+    ],
+    relationships: [],
+    requirements: [
+      { id: "req-1", title: "Premium Hero Aesthetic", description: "Make the hero feel premium.", category: "Visual Design & Styling", priority: "high", complexity: "quick_fix", evidence: [{ messageIndex: 1, quote: "Make the hero feel premium." }] },
+      { id: "req-2", title: "Modern Hero Aesthetic", description: "Make the hero feel modern.", category: "Visual Design & Styling", priority: "medium", complexity: "quick_fix", evidence: [{ messageIndex: 2, quote: "Make the hero feel modern." }] },
+    ],
+    conflicts: [],
+    tensions: [],
+    duplicates: [],
+    changedInstructions: [],
+    ambiguities: [
+      // Model invented synthetic options for "premium"
+      {
+        id: "amb-1",
+        vaguePhrase: "premium",
+        messageIndex: 1,
+        quote: "Make the hero feel premium.",
+        riskExplanation: "Subjective buzzword",
+        strategy: "GROUNDED_BINARY",
+        suggestedOptions: ["Gold foil borders with serif typography", "Dark glassmorphism"],
+        clarificationQuestion: "Should we use gold foil or dark glassmorphism?",
+      },
+    ],
+    clarifications: [],
+    clientRevisionBriefMarkdown: "# Client Revision Brief\n\n## Actionable Requirements\n1. **Premium Hero Aesthetic**: Make the hero feel premium. (Msg #1)",
+  };
+
+  const normalized = normalizeReconciliation(payload, rawFeedback);
+
+  // Ambiguity is retained because "premium" is a genuine directionless buzzword
+  assert.equal(normalized.ambiguities.length, 1);
+  const amb = normalized.ambiguities[0];
+  assert.equal(amb.strategy, "REFERENCE_REQUEST", "Must convert synthetic binary to REFERENCE_REQUEST");
+  assert.deepEqual(amb.suggestedOptions, [], "Synthetic options must be cleared");
+  assert.match(amb.clarificationQuestion, /visual examples or reference links/i, "Must ask for visual examples");
+  assert.ok(!amb.clarificationQuestion.includes("gold foil"), "Must not invent concrete options");
+});
+
+test("Adversarial Benchmark O: TEST F - Stylistic tension vs contradiction classifies aesthetic divergence as tension", () => {
+  const rawFeedback = [
+    "1. Make the interface visually exciting.",
+    "2. Don't make it flashy.",
+  ].join("\n");
+
+  const payload: ReconciledFeedback = {
+    summary: {
+      overallTone: "Constructive",
+      keyTakeaway: "Visually exciting but non-flashy interface",
+      totalMessagesAnalyzed: 2,
+      conflictCount: 1,
+      ambiguityCount: 0,
+      requirementCount: 2,
+      tensionCount: 0,
+      duplicateCount: 0,
+    },
+    instructions: [
+      { id: "ins-1", messageIndex: 1, quote: "Make the interface visually exciting.", normalizedIntent: "Make interface visually exciting", category: "Visual Design & Styling", type: "preference", status: "active", temporalOrder: 1 },
+      { id: "ins-2", messageIndex: 2, quote: "Don't make it flashy.", normalizedIntent: "Avoid flashy design", category: "Visual Design & Styling", type: "constraint", status: "active", temporalOrder: 2 },
+    ],
+    relationships: [
+      { id: "rel-1", type: "TENSION", fromInstructionId: "ins-1", toInstructionId: "ins-2", reason: "Exciting vs non-flashy", evidenceQuotes: ["Make the interface visually exciting.", "Don't make it flashy."], confidence: 1 },
+    ],
+    requirements: [
+      { id: "req-1", title: "Visually Exciting Interface", description: "Make the interface visually exciting.", category: "Visual Design & Styling", priority: "high", complexity: "quick_fix", evidence: [{ messageIndex: 1, quote: "Make the interface visually exciting." }] },
+      { id: "req-2", title: "Avoid Flashiness", description: "Don't make it flashy.", category: "Visual Design & Styling", priority: "high", complexity: "quick_fix", evidence: [{ messageIndex: 2, quote: "Don't make it flashy." }] },
+    ],
+    // Model erroneously logged as conflict with type stylistic_tension:
+    conflicts: [
+      {
+        id: "cnf-1",
+        topic: "Visual Tone",
+        earlierInstruction: { statement: "Make the interface visually exciting", messageIndex: 1, quote: "Make the interface visually exciting." },
+        laterInstruction: { statement: "Don't make it flashy", messageIndex: 2, quote: "Don't make it flashy." },
+        conflictType: "stylistic_tension",
+        resolutionStatus: "unresolved_requires_client_decision",
+        recommendedQuestion: "Could you clarify the desired visual tone?",
+      },
+    ],
+    tensions: [],
+    duplicates: [],
+    changedInstructions: [],
+    ambiguities: [],
+    clarifications: [],
+    clientRevisionBriefMarkdown: "# Client Revision Brief\n\n## Actionable Requirements\n1. **Visually Exciting**: Make exciting (Msg #1)\n2. **Avoid Flashiness**: Don't make flashy (Msg #2)",
+  };
+
+  const normalized = normalizeReconciliation(payload, rawFeedback);
+
+  // Must migrate to tensions, NOT hard conflict
+  assert.equal(normalized.conflicts.length, 0, "Stylistic tension must NOT remain in hard conflicts");
+  assert.equal(normalized.tensions.length, 1, "Must be migrated to tensions");
+  assert.equal(normalized.requirements.length, 2, "Both requirements must survive");
+});
+
+test("Adversarial Benchmark P: TEST G - Hard contradiction preserves unresolved client decision without silent winner", () => {
+  const rawFeedback = [
+    "1. Use a white background.",
+    "2. Actually, use a dark background.",
+  ].join("\n");
+
+  const payload: ReconciledFeedback = {
+    summary: {
+      overallTone: "Neutral",
+      keyTakeaway: "Background theme contradiction",
+      totalMessagesAnalyzed: 2,
+      conflictCount: 1,
+      ambiguityCount: 0,
+      requirementCount: 1,
+      tensionCount: 0,
+      duplicateCount: 0,
+    },
+    instructions: [
+      { id: "ins-1", messageIndex: 1, quote: "Use a white background.", normalizedIntent: "Use white background", category: "Visual Design & Styling", type: "requirement", status: "active", temporalOrder: 1 },
+      { id: "ins-2", messageIndex: 2, quote: "Actually, use a dark background.", normalizedIntent: "Use dark background", category: "Visual Design & Styling", type: "requirement", status: "active", temporalOrder: 2 },
+    ],
+    relationships: [
+      { id: "rel-1", type: "CONTRADICTS", fromInstructionId: "ins-1", toInstructionId: "ins-2", reason: "White vs dark background", evidenceQuotes: ["Use a white background.", "Actually, use a dark background."], confidence: 1 },
+    ],
+    requirements: [
+      { id: "req-1", title: "Background Theme", description: "Use background theme.", category: "Visual Design & Styling", priority: "high", complexity: "quick_fix", evidence: [{ messageIndex: 1, quote: "Use a white background." }] },
+    ],
+    conflicts: [
+      {
+        id: "cnf-1",
+        topic: "Background Theme",
+        earlierInstruction: { statement: "White background", messageIndex: 1, quote: "Use a white background." },
+        laterInstruction: { statement: "Dark background", messageIndex: 2, quote: "Actually, use a dark background." },
+        conflictType: "direct_contradiction",
+        resolutionStatus: "unresolved_requires_client_decision",
+        recommendedQuestion: "Which background mode should be implemented for the final release?",
+      },
+    ],
+    tensions: [],
+    duplicates: [],
+    changedInstructions: [],
+    ambiguities: [],
+    clarifications: [],
+    clientRevisionBriefMarkdown: "# Client Revision Brief",
+  };
+
+  const normalized = normalizeReconciliation(payload, rawFeedback);
+
+  // Hard conflict preserved with unresolved status
+  assert.equal(normalized.conflicts.length, 1);
+  assert.equal(normalized.conflicts[0].resolutionStatus, "unresolved_requires_client_decision");
+  assert.equal(normalized.conflicts[0].conflictType, "direct_contradiction");
+  assert.equal(normalized.tensions.length, 0);
+
+  // Clarification generated for client decision
+  assert.equal(normalized.clarifications.length, 1);
+  assert.equal(normalized.clarifications[0].strategy, "CONFLICT_CONFIRMATION");
+  assert.equal(normalized.clarifications[0].clientDecisionRequired, true);
 });

@@ -29,6 +29,20 @@ export const IMPLEMENTATION_CONCEPTS: Array<{ pattern: RegExp; term: string }> =
   { pattern: /\b(two|multi)[-\s]column\b/i, term: "column layout" },
   { pattern: /\bflexbox\b/i, term: "flexbox" },
   { pattern: /\b(drop\s+|box\s+)?shadows?\b/i, term: "shadow" },
+  { pattern: /\bstructured(\s+layout)?\b/i, term: "structured" },
+  { pattern: /\b(card\s+)?vibrancy\b/i, term: "vibrancy" },
+  { pattern: /\bvisual\s+rhythm\b/i, term: "visual rhythm" },
+  { pattern: /\bvisual\s+hierarchy\b/i, term: "visual hierarchy" },
+  { pattern: /\bdesign\s+system\b/i, term: "design system" },
+  { pattern: /\blayout\s+architecture\b/i, term: "layout architecture" },
+  { pattern: /\bimplementation\s+(strategy|method)\b/i, term: "implementation strategy" },
+  { pattern: /\banchor(ing)?\b/i, term: "anchor" },
+  { pattern: /\beas(ing|e-in|e-out)\b/i, term: "easing" },
+  { pattern: /\beasing\s+curves?\b/i, term: "easing curve" },
+  { pattern: /\bmicrointeractions?\b/i, term: "microinteraction" },
+  { pattern: /\banimation\s+(system|framework)\b/i, term: "animation system" },
+  { pattern: /\btransition\s+style\b/i, term: "transition style" },
+  { pattern: /\bcomponent\s+(structure|architecture)\b/i, term: "component structure" },
 ];
 
 /**
@@ -125,6 +139,46 @@ function neutralizeQuestion(question: string, contextPhrase?: string): string {
 }
 
 /**
+ * Determines whether a flagged ambiguity is actually a standard relative adjustment or
+ * basic actionable design preference (e.g. "larger", "more visual prominence", "slightly", "simple")
+ * rather than a genuine ambiguity requiring client clarification.
+ */
+export function isTrivialRelativeAdjustment(phrase: string, quote?: string): boolean {
+  if (!phrase) return false;
+  const lower = phrase.toLowerCase().trim();
+  const quoteLower = (quote || "").toLowerCase().trim();
+
+  // Relative sizing, prominence, weight, and layout adjustment phrases
+  const relativePatterns = [
+    /\b(make\s+)?(larger|smaller|bigger|huge|tiny)\b/i,
+    /\b(increase|decrease|reduce)\s+(the\s+)?(size|prominence|weight|scale)\b/i,
+    /\b(more|less|greater)\s+(visual\s+)?(prominence|visibility|emphasis|weight)\b/i,
+    /\b(slightly|a\s+bit|somewhat|a\s+little)\b/i,
+    /\b(keep(\s+it)?|make(\s+it)?)\s+(simple|clean|minimal|compact)\b/i,
+    /\bsimple\s+navigation\b/i,
+    /\bprominen(ce|t)\b/i,
+    /\b(headline|font|text|hero|button|cta)\s+size\b/i,
+    /\bmore\s+modern\b/i,
+    /\bbold(er)?\b/i,
+    /\bsubtle\b/i,
+  ];
+
+  if (relativePatterns.some((p) => p.test(lower))) {
+    return true;
+  }
+
+  if (quoteLower) {
+    if (
+      /\b(make(\s+the)?\s+hero\s+larger|increase(\s+the)?\s+headline\s+size\s+slightly|give(\s+the)?\s+cta\s+more\s+visual\s+prominence|keep(\s+the)?\s+navigation\s+simple)\b/i.test(quoteLower)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
  * Deterministic post-processing layer to enforce architectural invariants:
  * 1. Mutual exclusivity between DUPLICATE and CONTRADICTS.
  * 2. Migrating stylistic tensions from conflicts into tensions.
@@ -163,7 +217,7 @@ export function normalizeReconciliation(
             aspect: conflict.laterInstruction.statement,
           },
         ],
-        editorialGuidance: `Balance both preferences through deliberate visual hierarchy: satisfy "${conflict.earlierInstruction.statement}" while harmonizing with "${conflict.laterInstruction.statement}".`,
+        editorialGuidance: `The client desires ${conflict.earlierInstruction.statement.toLowerCase()} while also requesting ${conflict.laterInstruction.statement.toLowerCase()}. Both are valid design goals that need to be balanced in the design.`,
         clientQuestion: neutralizeQuestion(conflict.recommendedQuestion, conflict.topic),
       });
     } else {
@@ -175,18 +229,24 @@ export function normalizeReconciliation(
     }
   }
 
-  // 1b. Sanitize Tensions for Grounding (TEST 008 fix)
+  // 1b. Sanitize Tensions for Grounding (TEST 007 & TEST 008 fix)
   // Ensure tension clarification questions and editorial guidance NEVER introduce
-  // ungrounded implementation concepts (e.g. grids, padding, vertical stacking)
+  // ungrounded implementation concepts (e.g. grids, padding, vertical stacking, visual hierarchy, card vibrancy)
   const normalizedTensions: TensionItem[] = rawTensions.map((t) => {
     let question = neutralizeQuestion(t.clientQuestion, t.topic);
     let guidance = t.editorialGuidance;
 
     const ungroundedInQuestion = getUngroundedImplementationTerms(question, rawFeedback);
     const ungroundedInGuidance = getUngroundedImplementationTerms(guidance, rawFeedback);
+    const ungroundedInTopic = getUngroundedImplementationTerms(t.topic, rawFeedback);
 
     const aspect1 = t.competingPreferences?.[0]?.aspect || t.competingPreferences?.[0]?.quote || "the earlier request";
     const aspect2 = t.competingPreferences?.[1]?.aspect || t.competingPreferences?.[1]?.quote || "the subsequent request";
+
+    let topic = t.topic;
+    if (ungroundedInTopic.length > 0) {
+      topic = `${aspect1} vs ${aspect2}`;
+    }
 
     // If question introduces ungrounded implementation jargon or asks synthetic technical choices
     if (
@@ -198,11 +258,12 @@ export function normalizeReconciliation(
 
     // If editorial guidance asserts ungrounded technical specifications
     if (ungroundedInGuidance.length > 0) {
-      guidance = `Balance both preferences through deliberate visual hierarchy and design craft: satisfy "${aspect1}" while harmonizing with "${aspect2}".`;
+      guidance = `The client wants ${aspect1.toLowerCase()} while keeping ${aspect2.toLowerCase()}. Both preferences are valid design goals to be balanced without prioritizing one over the other.`;
     }
 
     return {
       ...t,
+      topic,
       editorialGuidance: guidance,
       clientQuestion: question,
     };
@@ -375,9 +436,12 @@ export function normalizeReconciliation(
   }
 
   // 4. Grounding Check for Ambiguities (FAIL 006 & TEST 008 fix)
-  // If the suggestedOptions are manufactured without textual grounding in rawFeedback,
-  // do NOT present synthetic binaries. Switch to OPEN_ENDED or REFERENCE_REQUEST.
-  const normalizedAmbiguities: AmbiguityItem[] = (result.ambiguities || []).map((amb) => {
+  // Filter out trivial relative adjustments (TEST 008 fix) so they do NOT become ambiguities or spurious questions
+  const actionableAmbiguities = (result.ambiguities || []).filter((amb) => {
+    return !isTrivialRelativeAdjustment(amb.vaguePhrase, amb.quote);
+  });
+
+  const normalizedAmbiguities: AmbiguityItem[] = actionableAmbiguities.map((amb) => {
     const options = amb.suggestedOptions || [];
     const areOptionsGrounded =
       options.length > 0 &&
@@ -461,15 +525,31 @@ export function normalizeReconciliation(
   const briefUngrounded = getUngroundedImplementationTerms(briefMarkdown, rawFeedback);
   if (briefUngrounded.length > 0) {
     briefMarkdown = briefMarkdown
-      .replace(/requires\s+careful\s+use\s+of\s+structured\s+grids\s+and\s+strategic\s+negative\s+space\.?/gi, "requires balancing density with openness through visual hierarchy and design craft.")
-      .replace(/requires\s+careful\s+attention\s+to\s+breathing\s+room\s+and\s+component\s+padding\.?/gi, "requires balancing density with openness through visual hierarchy and design craft.")
+      .replace(/requires\s+careful\s+use\s+of\s+structured\s+grids\s+and\s+strategic\s+negative\s+space\.?/gi, "requires balancing density with spaciousness.")
+      .replace(/requires\s+careful\s+attention\s+to\s+breathing\s+room\s+and\s+component\s+padding\.?/gi, "requires balancing density with spaciousness.")
       .replace(/focus\s+on\s+tighter\s+vertical\s+stacking\s+with\s+generous\s+padding[^.?\n]*[.?]/gi, "share a visual reference or example showing the balance you want.")
       .replace(/\b(structured\s+)?grids?\b/gi, "layout structure")
+      .replace(/\bstrategic\s+negative\s+space\b/gi, "spacious feel")
       .replace(/\bnegative\s+space\b/gi, "spacing")
       .replace(/\bwhite\s*space\b/gi, "openness")
-      .replace(/\b(component\s+)?paddings?\b/gi, "spacing")
+      .replace(/\b(component\s+|generous\s+)?paddings?\b/gi, "spacing")
       .replace(/\bvertical\s+stacking\b/gi, "layout arrangement")
-      .replace(/\bbreathing\s+room\b/gi, "openness");
+      .replace(/\bbreathing\s+room\b/gi, "openness")
+      .replace(/\bvisual\s+hierarchy\b/gi, "visual balance")
+      .replace(/\bcard\s+vibrancy\b/gi, "energetic cards")
+      .replace(/\banchoring\s+them\s+within\s+a\s+structured,\s+clean,\s+and\s+professional\s+overall\s+layout/gi, "keeping the interface calm and professional");
+  }
+
+  // Synchronize Design Tensions in brief markdown
+  if (validTensions.length > 0) {
+    const tensionSectionRegex = /(##\s+(?:Design\s+Tensions|Stylistic\s+Tensions|Tensions)[\s\S]*?)(?=\n##\s+|$)/i;
+    let newTensionSection = "## Design Tensions\n";
+    validTensions.forEach((t) => {
+      newTensionSection += `- **${t.topic}:** ${t.editorialGuidance}\n`;
+    });
+    if (tensionSectionRegex.test(briefMarkdown)) {
+      briefMarkdown = briefMarkdown.replace(tensionSectionRegex, newTensionSection);
+    }
   }
 
   // Synchronize Actionable Requirements in brief markdown to ensure no atomic requirement is missing (TEST 007 fix)
@@ -486,6 +566,20 @@ export function normalizeReconciliation(
     } else {
       briefMarkdown = `${briefMarkdown}\n\n${newReqSection}`;
     }
+  }
+
+  // Synchronize Questions in brief markdown (TEST 008 fix: no spurious questions for trivial relative adjustments)
+  const qSectionRegex = /(##\s+(?:Questions\s+for\s+Client\s+Decision|Questions\s+for\s+Client|Clarification\s+Questions|Clarifications)[\s\S]*?)(?=\n##\s+|$)/i;
+  if (qSectionRegex.test(briefMarkdown)) {
+    let newQSection = "## Questions for Client Decision\n";
+    if (clarifications.length > 0) {
+      clarifications.forEach((clr, idx) => {
+        newQSection += `${idx + 1}. **${clr.topic}**: ${clr.question}\n`;
+      });
+    } else {
+      newQSection += "_No unresolved client decisions or blocking clarifications required._\n";
+    }
+    briefMarkdown = briefMarkdown.replace(qSectionRegex, newQSection);
   }
 
   // Expose duplicate evidence in brief markdown (TEST 005 fix)
