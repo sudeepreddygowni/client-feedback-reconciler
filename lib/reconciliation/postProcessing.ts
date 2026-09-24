@@ -8,6 +8,73 @@ import {
 } from "@/lib/schemas/reconciliation";
 
 /**
+ * Detects whether a string introduces technical or design implementation concepts that are
+ * NOT explicitly grounded in the client's source feedback.
+ *
+ * Grounding Rule:
+ * Model-generated implementation concepts are allowed ONLY when grounded in source evidence.
+ * If the source says: "Use more negative space around the hero." -> "negative space" is valid.
+ * If the source only says: "Make the layout feel spacious." -> "negative space" is invalid model invention.
+ */
+export const IMPLEMENTATION_CONCEPTS: Array<{ pattern: RegExp; term: string }> = [
+  { pattern: /\b(structured\s+|dense\s+|tight\s+)?grids?\b/i, term: "grid" },
+  { pattern: /\b(strategic\s+|generous\s+)?negative\s+space\b/i, term: "negative space" },
+  { pattern: /\b(clean\s+)?white\s*space\b/i, term: "whitespace" },
+  { pattern: /\b(component\s+|generous\s+)?paddings?\b/i, term: "padding" },
+  { pattern: /\bmargins?\b/i, term: "margin" },
+  { pattern: /\b(vertical|horizontal)?\s*stacking\b/i, term: "stacking" },
+  { pattern: /\bbreathing\s+room\b/i, term: "breathing room" },
+  { pattern: /\bspacing\s+(scale|system)\b/i, term: "spacing scale" },
+  { pattern: /\b(tight|controlled)\s+(structure|spacing)\b/i, term: "controlled spacing" },
+  { pattern: /\b(two|multi)[-\s]column\b/i, term: "column layout" },
+  { pattern: /\bflexbox\b/i, term: "flexbox" },
+  { pattern: /\b(drop\s+|box\s+)?shadows?\b/i, term: "shadow" },
+];
+
+/**
+ * Strips model-invented implementation concepts from text if they do NOT appear in raw client feedback.
+ */
+export function stripUngroundedImplementationTerms(text: string, rawFeedback: string): string {
+  if (!text || !rawFeedback) return text;
+  const rawLower = rawFeedback.toLowerCase();
+  let cleaned = text;
+
+  for (const concept of IMPLEMENTATION_CONCEPTS) {
+    if (concept.pattern.test(cleaned)) {
+      if (!rawLower.includes(concept.term) && !concept.pattern.test(rawLower)) {
+        cleaned = cleaned.replace(new RegExp(concept.pattern.source, "gi"), " ");
+      }
+    }
+  }
+
+  return cleaned
+    .replace(/\b(using|with|via)\s+[,\s.]*/gi, " ")
+    .replace(/\s+,/g, ",")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+/**
+ * Detects whether a string introduces technical or design implementation concepts that are
+ * NOT explicitly grounded in the client's source feedback.
+ */
+export function getUngroundedImplementationTerms(text: string, rawFeedback: string): string[] {
+  if (!text || !rawFeedback) return [];
+  const textLower = text.toLowerCase();
+  const rawLower = rawFeedback.toLowerCase();
+
+  const ungrounded: string[] = [];
+  for (const concept of IMPLEMENTATION_CONCEPTS) {
+    if (concept.pattern.test(textLower)) {
+      if (!rawLower.includes(concept.term) && !concept.pattern.test(rawLower)) {
+        ungrounded.push(concept.term);
+      }
+    }
+  }
+  return ungrounded;
+}
+
+/**
  * Checks whether an option string has grounding in the raw client feedback.
  * An option is grounded if significant tokens or phrases appear in the raw text.
  */
@@ -75,13 +142,13 @@ export function normalizeReconciliation(
 
   // 1. Separate Stylistic Tensions from Hard Conflicts
   const normalizedConflicts: ConflictItem[] = [];
-  const normalizedTensions: TensionItem[] = [...(result.tensions || [])];
+  const rawTensions: TensionItem[] = [...(result.tensions || [])];
 
   for (const conflict of result.conflicts || []) {
     // If the conflict was categorized as stylistic_tension, migrate it to tensions
     if (conflict.conflictType === "stylistic_tension") {
-      const tensionId = `ten-${normalizedTensions.length + 1}`;
-      normalizedTensions.push({
+      const tensionId = `ten-${rawTensions.length + 1}`;
+      rawTensions.push({
         id: tensionId,
         topic: conflict.topic,
         competingPreferences: [
@@ -108,7 +175,40 @@ export function normalizeReconciliation(
     }
   }
 
-  // 1b. Ensure temporal changes (superseded instructions) are surfaced in conflicts as temporal_change
+  // 1b. Sanitize Tensions for Grounding (TEST 008 fix)
+  // Ensure tension clarification questions and editorial guidance NEVER introduce
+  // ungrounded implementation concepts (e.g. grids, padding, vertical stacking)
+  const normalizedTensions: TensionItem[] = rawTensions.map((t) => {
+    let question = neutralizeQuestion(t.clientQuestion, t.topic);
+    let guidance = t.editorialGuidance;
+
+    const ungroundedInQuestion = getUngroundedImplementationTerms(question, rawFeedback);
+    const ungroundedInGuidance = getUngroundedImplementationTerms(guidance, rawFeedback);
+
+    const aspect1 = t.competingPreferences?.[0]?.aspect || t.competingPreferences?.[0]?.quote || "the earlier request";
+    const aspect2 = t.competingPreferences?.[1]?.aspect || t.competingPreferences?.[1]?.quote || "the subsequent request";
+
+    // If question introduces ungrounded implementation jargon or asks synthetic technical choices
+    if (
+      ungroundedInQuestion.length > 0 ||
+      /do you prefer we focus on|which implementation method|preferred method|tighter|vertical stacking|generous padding|dense grid|tight grid/i.test(question)
+    ) {
+      question = `The client wants to balance ${aspect1.toLowerCase()} with ${aspect2.toLowerCase()}. Could you share a visual reference or example showing the balance you want?`;
+    }
+
+    // If editorial guidance asserts ungrounded technical specifications
+    if (ungroundedInGuidance.length > 0) {
+      guidance = `Balance both preferences through deliberate visual hierarchy and design craft: satisfy "${aspect1}" while harmonizing with "${aspect2}".`;
+    }
+
+    return {
+      ...t,
+      editorialGuidance: guidance,
+      clientQuestion: question,
+    };
+  });
+
+  // 1c. Ensure temporal changes (superseded instructions) are surfaced in conflicts as temporal_change
   // This guarantees zero silent resolution when client changes direction mid-stream.
   for (const chg of result.changedInstructions || []) {
     const isAlreadyRepresented = normalizedConflicts.some(
@@ -201,32 +301,69 @@ export function normalizeReconciliation(
 
   // 3b. Sanitize Requirement Descriptions (TEST 008 fix)
   // Ensure the model does not convert its own ungrounded implementation interpretations into client requirements.
-  const rawLower = rawFeedback.toLowerCase();
   const normalizedRequirements = (result.requirements || []).map((req) => {
-    let desc = req.description;
-    const inventedJargonPhrases = [
-      "tight grid structure",
-      "generous negative space around key elements",
-      "generous negative space",
-      "drop shadows and subtle glows",
-      "css flexbox alignment",
-      "heavy box shadows",
-      "preferred method for increasing cta prominence",
-    ];
-
-    for (const phrase of inventedJargonPhrases) {
-      if (desc.toLowerCase().includes(phrase) && !rawLower.includes(phrase)) {
-        desc = desc.replace(new RegExp(phrase, "gi"), "").replace(/\s+,/g, ",").replace(/\s{2,}/g, " ").trim();
-      }
-    }
+    const desc = stripUngroundedImplementationTerms(req.description, rawFeedback);
 
     return {
       ...req,
-      description: desc.length > 5 ? desc : `Implement ${req.title.toLowerCase()} per client directive.`,
+      description: desc.length > 5 ? desc : `Implement ${req.title.toLowerCase()} per client directive: "${req.evidence[0]?.quote || req.title}".`,
     };
   });
 
-  // 3c. Preserve Temporal Refinement in Conflicts (TEST 012 fix)
+  // 3c. Ensure Atomic Instruction Coverage (TEST 007 fix)
+  // A tension, constraint, or stylistic relationship NEVER erases an atomic requirement.
+  // Every active, non-superseded client directive must be preserved in requirements.
+  const coveredMessageIndices = new Set<number>();
+  for (const req of normalizedRequirements) {
+    for (const ev of req.evidence || []) {
+      coveredMessageIndices.add(ev.messageIndex);
+    }
+  }
+
+  // Check subordinate duplicate occurrences (they are legitimately consolidated)
+  const duplicateSubordinateIndices = new Set<number>();
+  for (const dup of deconflictedDuplicates) {
+    if (dup.occurrences.length > 1) {
+      for (let i = 1; i < dup.occurrences.length; i++) {
+        duplicateSubordinateIndices.add(dup.occurrences[i].messageIndex);
+      }
+    }
+  }
+
+  for (const ins of result.instructions || []) {
+    // Skip explicitly superseded instructions (they are handled in conflicts/changedInstructions)
+    if (ins.status === "superseded") continue;
+    // Skip subordinate duplicate occurrences
+    if (duplicateSubordinateIndices.has(ins.messageIndex)) continue;
+
+    // Check if this instruction is covered in existing requirements
+    const isCovered = coveredMessageIndices.has(ins.messageIndex) ||
+      normalizedRequirements.some((r) =>
+        r.evidence.some((e) => e.quote.trim().toLowerCase() === ins.quote.trim().toLowerCase())
+      );
+
+    if (!isCovered) {
+      // Restore missing atomic requirement
+      normalizedRequirements.push({
+        id: `req-${ins.id || `ins-${ins.messageIndex}`}`,
+        title: ins.normalizedIntent.charAt(0).toUpperCase() + ins.normalizedIntent.slice(1),
+        description: ins.quote,
+        category: ins.category || "General / Other",
+        priority: ins.priority || "medium",
+        complexity: "quick_fix",
+        evidence: [
+          {
+            messageIndex: ins.messageIndex,
+            quote: ins.quote,
+          },
+        ],
+        sourceInstructionId: ins.id,
+      });
+      coveredMessageIndices.add(ins.messageIndex);
+    }
+  }
+
+  // 3d. Preserve Temporal Refinement in Conflicts (TEST 012 fix)
   // Do NOT flatten "large but not overwhelming" into a crude "compact vs large" binary.
   for (const c of normalizedConflicts) {
     if (c.conflictType === "temporal_change") {
@@ -250,16 +387,19 @@ export function normalizeReconciliation(
     let finalOptions = options;
     let finalQuestion = neutralizeQuestion(amb.clarificationQuestion, amb.vaguePhrase);
 
+    const ungroundedInAmb = getUngroundedImplementationTerms(finalQuestion, rawFeedback);
+
     // If question asks for implementation method when client didn't specify HOW, re-ground it (TEST 008 fix)
     if (
+      ungroundedInAmb.length > 0 ||
       finalQuestion.toLowerCase().includes("preferred method for") ||
       finalQuestion.toLowerCase().includes("which implementation method") ||
       !areOptionsGrounded
     ) {
-      if (strategy === "GROUNDED_BINARY" || strategy === "GROUNDED_CHOICE" || options.length > 0 || finalQuestion.toLowerCase().includes("method")) {
+      if (strategy === "GROUNDED_BINARY" || strategy === "GROUNDED_CHOICE" || options.length > 0 || finalQuestion.toLowerCase().includes("method") || ungroundedInAmb.length > 0) {
         strategy = "REFERENCE_REQUEST";
         finalOptions = []; // Clear synthetic ungrounded options
-        finalQuestion = `Could you share 1-2 visual examples or reference links showing the intended direction for "${amb.vaguePhrase}"?`;
+        finalQuestion = `Could you share 1-2 visual examples or reference links showing what you mean by "${amb.vaguePhrase}"?`;
       }
     }
 
@@ -286,7 +426,7 @@ export function normalizeReconciliation(
     });
   }
 
-  // 1c. Retain only valid tensions with >= 2 competing preferences
+  // Retain only valid tensions with >= 2 competing preferences
   const validTensions = normalizedTensions.filter(
     (t) => t.competingPreferences && t.competingPreferences.length >= 2
   );
@@ -314,8 +454,41 @@ export function normalizeReconciliation(
     });
   }
 
-  // 5b. Update Revision Brief Markdown to expose duplicate evidence (TEST 005 fix)
+  // 5b. Update Revision Brief Markdown (TEST 005, 007, 008 fixes)
   let briefMarkdown = result.clientRevisionBriefMarkdown || "# Client Revision Brief\n\n";
+
+  // Sanitize ungrounded implementation terms from markdown brief
+  const briefUngrounded = getUngroundedImplementationTerms(briefMarkdown, rawFeedback);
+  if (briefUngrounded.length > 0) {
+    briefMarkdown = briefMarkdown
+      .replace(/requires\s+careful\s+use\s+of\s+structured\s+grids\s+and\s+strategic\s+negative\s+space\.?/gi, "requires balancing density with openness through visual hierarchy and design craft.")
+      .replace(/requires\s+careful\s+attention\s+to\s+breathing\s+room\s+and\s+component\s+padding\.?/gi, "requires balancing density with openness through visual hierarchy and design craft.")
+      .replace(/focus\s+on\s+tighter\s+vertical\s+stacking\s+with\s+generous\s+padding[^.?\n]*[.?]/gi, "share a visual reference or example showing the balance you want.")
+      .replace(/\b(structured\s+)?grids?\b/gi, "layout structure")
+      .replace(/\bnegative\s+space\b/gi, "spacing")
+      .replace(/\bwhite\s*space\b/gi, "openness")
+      .replace(/\b(component\s+)?paddings?\b/gi, "spacing")
+      .replace(/\bvertical\s+stacking\b/gi, "layout arrangement")
+      .replace(/\bbreathing\s+room\b/gi, "openness");
+  }
+
+  // Synchronize Actionable Requirements in brief markdown to ensure no atomic requirement is missing (TEST 007 fix)
+  if (normalizedRequirements.length > 0) {
+    const reqSectionHeaderRegex = /(##\s+(?:Active\s+Requirements|Actionable\s+Requirements|Key\s+Requirements|Requirements)[\s\S]*?)(?=\n##\s+|$)/i;
+    let newReqSection = "## Actionable Requirements\n";
+    normalizedRequirements.forEach((req, idx) => {
+      const evText = req.evidence?.map((e) => `Msg #${e.messageIndex}`).join(", ") || "";
+      newReqSection += `${idx + 1}. **${req.title}**: ${req.description}${evText ? ` (${evText})` : ""}\n`;
+    });
+
+    if (reqSectionHeaderRegex.test(briefMarkdown)) {
+      briefMarkdown = briefMarkdown.replace(reqSectionHeaderRegex, newReqSection);
+    } else {
+      briefMarkdown = `${briefMarkdown}\n\n${newReqSection}`;
+    }
+  }
+
+  // Expose duplicate evidence in brief markdown (TEST 005 fix)
   if (deconflictedDuplicates.length > 0 && !briefMarkdown.includes("Consolidated Repeated Requests") && !briefMarkdown.includes("Consolidated Duplicate")) {
     let dupSection = "\n\n## Consolidated Duplicate Requests\n";
     deconflictedDuplicates.forEach((dup) => {

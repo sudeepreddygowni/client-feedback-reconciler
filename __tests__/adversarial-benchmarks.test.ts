@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeReconciliation } from "../lib/reconciliation/postProcessing";
+import { normalizeReconciliation, getUngroundedImplementationTerms } from "../lib/reconciliation/postProcessing";
 import { constructPrompt } from "../lib/prompt";
 import { ReconciledFeedback, ReconciledFeedbackSchema } from "../lib/schemas/reconciliation";
 
@@ -527,4 +527,267 @@ test("Adversarial Benchmark H: TEST 012 - 12-message sequence relational archite
       normalized.clientRevisionBriefMarkdown.includes("Message #2"),
     "Markdown export must list source occurrences for duplicates"
   );
+});
+
+test("Adversarial Benchmark I: TEST 007 - Atomic requirements preserved despite stylistic tensions and qualifications", () => {
+  const rawFeedback = [
+    "1. Make the cards feel more energetic.",
+    "2. Add some motion when a workout is completed.",
+    "3. Keep the interface calm and professional.",
+    "4. Nothing too flashy.",
+    "5. Don't make it feel like a game.",
+    "6. The completion animation should still feel noticeable.",
+  ].join("\n");
+
+  // Simulated payload where model only created 2 compound requirements and omitted energetic cards
+  const payload: ReconciledFeedback = {
+    summary: {
+      overallTone: "Mixed",
+      keyTakeaway: "Workout animations desired but keep interface professional",
+      totalMessagesAnalyzed: 6,
+      conflictCount: 0,
+      ambiguityCount: 2,
+      requirementCount: 2,
+      tensionCount: 1,
+      duplicateCount: 0,
+    },
+    instructions: [
+      { id: "ins-1", messageIndex: 1, quote: "Make the cards feel more energetic.", normalizedIntent: "Make the cards feel more energetic", category: "Visual Design & Styling", type: "preference", status: "active", temporalOrder: 1 },
+      { id: "ins-2", messageIndex: 2, quote: "Add some motion when a workout is completed.", normalizedIntent: "Add motion when workout is completed", category: "Functionality & Interaction", type: "requirement", status: "active", temporalOrder: 2 },
+      { id: "ins-3", messageIndex: 3, quote: "Keep the interface calm and professional.", normalizedIntent: "Keep interface calm and professional", category: "Visual Design & Styling", type: "constraint", status: "active", temporalOrder: 3 },
+      { id: "ins-4", messageIndex: 4, quote: "Nothing too flashy.", normalizedIntent: "Avoid overly flashy elements", category: "Visual Design & Styling", type: "constraint", status: "active", temporalOrder: 4 },
+      { id: "ins-5", messageIndex: 5, quote: "Don't make it feel like a game.", normalizedIntent: "Avoid gamified feel", category: "Visual Design & Styling", type: "constraint", status: "active", temporalOrder: 5 },
+      { id: "ins-6", messageIndex: 6, quote: "The completion animation should still feel noticeable.", normalizedIntent: "Ensure completion animation is noticeable", category: "Visual Design & Styling", type: "requirement", status: "active", temporalOrder: 6 },
+    ],
+    relationships: [
+      { id: "rel-1", type: "TENSION", fromInstructionId: "ins-1", toInstructionId: "ins-3", reason: "Energetic cards vs calm professional interface", evidenceQuotes: ["Make the cards feel more energetic.", "Keep the interface calm and professional."], confidence: 1 },
+      { id: "rel-2", type: "QUALIFIES", fromInstructionId: "ins-4", toInstructionId: "ins-2", reason: "Avoid flashy qualifies motion", evidenceQuotes: ["Nothing too flashy.", "Add some motion when a workout is completed."], confidence: 1 },
+    ],
+    requirements: [
+      // Initially, model only bundled 2 items, dropping ins-1 (energetic cards)
+      { id: "req-1", title: "Workout Completion Motion", description: "Add motion when workout completed that is noticeable", category: "Functionality & Interaction", priority: "high", complexity: "moderate", evidence: [{ messageIndex: 2, quote: "Add some motion when a workout is completed." }, { messageIndex: 6, quote: "The completion animation should still feel noticeable." }] },
+      { id: "req-2", title: "Calm and Professional Interface", description: "Keep interface calm and professional, avoiding flashy or gamified elements", category: "Visual Design & Styling", priority: "medium", complexity: "quick_fix", evidence: [{ messageIndex: 3, quote: "Keep the interface calm and professional." }, { messageIndex: 4, quote: "Nothing too flashy." }, { messageIndex: 5, quote: "Don't make it feel like a game." }] },
+    ],
+    conflicts: [],
+    tensions: [
+      {
+        id: "ten-1",
+        topic: "Energetic Cards vs Calm Professional Interface",
+        competingPreferences: [
+          { messageIndex: 1, quote: "Make the cards feel more energetic.", aspect: "Energetic cards" },
+          { messageIndex: 3, quote: "Keep the interface calm and professional.", aspect: "Calm professional interface" },
+        ],
+        editorialGuidance: "Balance subtle card visual interest without breaking overall interface calm.",
+        clientQuestion: "Could you share visual references or examples showing the balance you want between energetic cards and a calm, professional interface?",
+      },
+    ],
+    duplicates: [],
+    changedInstructions: [],
+    ambiguities: [
+      { id: "amb-1", vaguePhrase: "energetic", messageIndex: 1, quote: "Make the cards feel more energetic.", riskExplanation: "Subjective styling", strategy: "REFERENCE_REQUEST", suggestedOptions: [], clarificationQuestion: "Could you share visual references for energetic cards?" },
+    ],
+    clarifications: [],
+    clientRevisionBriefMarkdown: "# Client Revision Brief\n\n## Actionable Requirements\n1. **Workout Completion Motion**: Add motion (Msg #2)\n2. **Calm and Professional Interface**: Keep calm (Msg #3)",
+  };
+
+  const normalized = normalizeReconciliation(payload, rawFeedback);
+
+  // 1. Energetic cards MUST be restored and represented in requirements
+  const energeticReq = normalized.requirements.find((r) => /energetic/i.test(r.title) || /energetic/i.test(r.description));
+  assert.ok(energeticReq, "Energetic cards requirement MUST NOT be lost when participating in tension");
+  assert.equal(energeticReq.evidence[0].messageIndex, 1);
+
+  // 2. All key directives remain represented across requirements
+  const allReqText = normalized.requirements.map((r) => `${r.title} ${r.description}`).join(" ").toLowerCase();
+  assert.ok(allReqText.includes("motion"), "Completion motion must be represented");
+  assert.ok(allReqText.includes("noticeable"), "Noticeable animation must be represented");
+  assert.ok(allReqText.includes("calm") || allReqText.includes("professional"), "Calm/professional must be represented");
+  assert.ok(allReqText.includes("flashy") || allReqText.includes("game"), "Flashy/game-like constraints must be represented");
+
+  // 3. TENSION relationship exists and explains interaction without erasing requirements
+  assert.equal(normalized.tensions.length, 1, "Tension between energetic and calm must exist");
+  assert.ok(normalized.requirements.length >= 3, "Requirements must not be compressed down into just a tension");
+
+  // 4. Brief markdown synchronizes to include the restored requirements
+  assert.ok(normalized.clientRevisionBriefMarkdown.includes("Make the cards feel more energetic"), "Brief markdown must list energetic cards requirement");
+});
+
+test("Adversarial Benchmark J: TEST 008 - Zero ungrounded implementation language in tension clarification and brief", () => {
+  const rawFeedback = [
+    "1. Make the hero larger.",
+    "2. Increase the headline size slightly.",
+    "3. Give the CTA more visual prominence.",
+    "4. Keep the overall layout compact.",
+    "5. The page should still feel spacious.",
+    "6. Keep the navigation simple.",
+  ].join("\n");
+
+  // Simulated payload where model hallucinated "tighter vertical stacking with generous padding" and "structured grids"
+  const payload: ReconciledFeedback = {
+    summary: {
+      overallTone: "Constructive",
+      keyTakeaway: "Enlarge hero and CTA while balancing compact layout with spacious feel",
+      totalMessagesAnalyzed: 6,
+      conflictCount: 0,
+      ambiguityCount: 1,
+      requirementCount: 6,
+      tensionCount: 1,
+      duplicateCount: 0,
+    },
+    instructions: [
+      { id: "ins-1", messageIndex: 1, quote: "Make the hero larger.", normalizedIntent: "Enlarge hero section", category: "Layout & Structure", type: "requirement", status: "active", temporalOrder: 1 },
+      { id: "ins-2", messageIndex: 2, quote: "Increase the headline size slightly.", normalizedIntent: "Increase headline size slightly", category: "Typography", type: "requirement", status: "active", temporalOrder: 2 },
+      { id: "ins-3", messageIndex: 3, quote: "Give the CTA more visual prominence.", normalizedIntent: "Increase CTA prominence", category: "Visual Design & Styling", type: "requirement", status: "active", temporalOrder: 3 },
+      { id: "ins-4", messageIndex: 4, quote: "Keep the overall layout compact.", normalizedIntent: "Keep overall layout compact", category: "Layout & Structure", type: "constraint", status: "active", temporalOrder: 4 },
+      { id: "ins-5", messageIndex: 5, quote: "The page should still feel spacious.", normalizedIntent: "Make page feel spacious", category: "Layout & Structure", type: "preference", status: "active", temporalOrder: 5 },
+      { id: "ins-6", messageIndex: 6, quote: "Keep the navigation simple.", normalizedIntent: "Keep navigation simple", category: "Functionality & Interaction", type: "constraint", status: "active", temporalOrder: 6 },
+    ],
+    relationships: [
+      { id: "rel-1", type: "TENSION", fromInstructionId: "ins-4", toInstructionId: "ins-5", reason: "Compact layout vs spacious feel", evidenceQuotes: ["Keep the overall layout compact.", "The page should still feel spacious."], confidence: 1 },
+    ],
+    requirements: [
+      { id: "req-1", title: "Enlarge Hero Section", description: "Make the hero larger.", category: "Layout & Structure", priority: "high", complexity: "moderate", evidence: [{ messageIndex: 1, quote: "Make the hero larger." }] },
+      { id: "req-2", title: "Increase Headline Size", description: "Increase headline size slightly.", category: "Typography", priority: "medium", complexity: "quick_fix", evidence: [{ messageIndex: 2, quote: "Increase the headline size slightly." }] },
+      { id: "req-3", title: "Enhance CTA Prominence", description: "Give CTA more visual prominence.", category: "Visual Design & Styling", priority: "high", complexity: "quick_fix", evidence: [{ messageIndex: 3, quote: "Give the CTA more visual prominence." }] },
+      { id: "req-4", title: "Compact Layout with Spacious Feel", description: "Keep the overall layout compact while ensuring spaciousness using structured grids and strategic negative space.", category: "Layout & Structure", priority: "medium", complexity: "moderate", evidence: [{ messageIndex: 4, quote: "Keep the overall layout compact." }, { messageIndex: 5, quote: "The page should still feel spacious." }] },
+      { id: "req-6", title: "Simple Navigation", description: "Keep the navigation simple.", category: "Functionality & Interaction", priority: "medium", complexity: "quick_fix", evidence: [{ messageIndex: 6, quote: "Keep the navigation simple." }] },
+    ],
+    conflicts: [],
+    tensions: [
+      {
+        id: "ten-1",
+        topic: "Layout Density vs Spaciousness",
+        competingPreferences: [
+          { messageIndex: 4, quote: "Keep the overall layout compact.", aspect: "Keep the overall layout compact" },
+          { messageIndex: 5, quote: "The page should still feel spacious.", aspect: "The page should still feel spacious" },
+        ],
+        editorialGuidance: "Balance tight structure and controlled element spacing with clean typographic breathing room.",
+        // Invented implementation question:
+        clientQuestion: "To balance a compact layout with a spacious feel, do you prefer we focus on tighter vertical stacking with generous padding around key elements, or keep structural components concise?",
+      },
+    ],
+    duplicates: [],
+    changedInstructions: [],
+    ambiguities: [
+      {
+        id: "amb-1",
+        vaguePhrase: "more visual prominence",
+        messageIndex: 3,
+        quote: "Give the CTA more visual prominence.",
+        riskExplanation: "Subjective prominence",
+        strategy: "OPEN_ENDED",
+        suggestedOptions: ["Option A: CSS flexbox alignment with drop shadows", "Option B: Heavy box shadows"],
+        clarificationQuestion: "Which implementation method should be used: CSS flexbox or heavy box shadows?",
+      },
+    ],
+    clarifications: [],
+    clientRevisionBriefMarkdown: "# Client Revision Brief\n\n## Design Tensions\n- **Layout Density vs Spaciousness:** Balancing a compact layout with a spacious feel requires careful use of structured grids and strategic negative space.\n\n## Actionable Requirements\n1. **Compact Layout with Spacious Feel**: Maintain a compact layout using structured grids.\n",
+  };
+
+  const normalized = normalizeReconciliation(payload, rawFeedback);
+
+  // 1. Compact + spacious is not a hard conflict
+  assert.equal(normalized.conflicts.length, 0, "Compact + spacious must NOT be classified as hard conflict");
+  assert.equal(normalized.tensions.length, 1, "Compact + spacious must be a stylistic tension");
+
+  // 2. Invented implementation language in tension question is neutralized
+  const tension = normalized.tensions[0];
+  assert.ok(!tension.clientQuestion.includes("tighter vertical stacking"), "Must not invent vertical stacking");
+  assert.ok(!tension.clientQuestion.includes("generous padding"), "Must not invent padding");
+  assert.ok(!tension.clientQuestion.includes("structured grids"), "Must not invent structured grids");
+  assert.match(tension.clientQuestion, /visual reference|example/i, "Must ask for visual reference or example");
+
+  // 3. Invented options and methods in ambiguity are neutralized
+  const amb = normalized.ambiguities[0];
+  assert.equal(amb.strategy, "REFERENCE_REQUEST");
+  assert.deepEqual(amb.suggestedOptions, []);
+  assert.ok(!amb.clarificationQuestion.includes("CSS flexbox"));
+
+  // 4. Invented jargon in requirement descriptions stripped
+  const req4 = normalized.requirements.find((r) => r.id === "req-4");
+  assert.ok(!req4?.description.includes("structured grids"));
+  assert.ok(!req4?.description.includes("negative space"));
+
+  // 5. Brief markdown sanitized
+  assert.ok(!normalized.clientRevisionBriefMarkdown.includes("structured grids"));
+  assert.ok(!normalized.clientRevisionBriefMarkdown.includes("strategic negative space"));
+});
+
+test("Adversarial Benchmark K: Generalized grounding validation distinguishes client-introduced terms from model-invented terms", () => {
+  // Case 1: Source does NOT mention "negative space" or "grid"
+  const raw1 = "Keep the layout spacious and simple.";
+  const inventedText = "Balancing spacious feel requires careful use of structured grids and strategic negative space with 24px padding.";
+  const ungrounded1 = getUngroundedImplementationTerms(inventedText, raw1);
+  assert.ok(ungrounded1.includes("grid"), "Grid must be flagged as ungrounded");
+  assert.ok(ungrounded1.includes("negative space"), "Negative space must be flagged as ungrounded");
+  assert.ok(ungrounded1.includes("padding"), "Padding must be flagged as ungrounded");
+
+  // Case 2: Source EXPLICITLY mentions "negative space"
+  const raw2 = "Use more negative space around the hero section and keep the grid clean.";
+  const validText = "The client explicitly requested to use more negative space around the hero section and a clean grid.";
+  const ungrounded2 = getUngroundedImplementationTerms(validText, raw2);
+  assert.equal(ungrounded2.includes("negative space"), false, "Negative space is grounded in raw text and MUST be allowed");
+  assert.equal(ungrounded2.includes("grid"), false, "Grid is grounded in raw text and MUST be allowed");
+});
+
+test("Adversarial Benchmark L: Tension preservation test ensures all source-grounded instructions survive alongside tension relationship", () => {
+  const rawFeedback = [
+    "1. Make the animation noticeable.",
+    "2. Keep it subtle.",
+    "3. Add motion when completed.",
+  ].join("\n");
+
+  const payload: ReconciledFeedback = {
+    summary: {
+      overallTone: "Constructive",
+      keyTakeaway: "Noticeable yet subtle animation",
+      totalMessagesAnalyzed: 3,
+      conflictCount: 0,
+      ambiguityCount: 0,
+      requirementCount: 1, // Model only generated 1 requirement, dropping noticeable and subtle
+      tensionCount: 1,
+      duplicateCount: 0,
+    },
+    instructions: [
+      { id: "ins-1", messageIndex: 1, quote: "Make the animation noticeable.", normalizedIntent: "Make animation noticeable", category: "Visual Design & Styling", type: "requirement", status: "active", temporalOrder: 1 },
+      { id: "ins-2", messageIndex: 2, quote: "Keep it subtle.", normalizedIntent: "Keep animation subtle", category: "Visual Design & Styling", type: "constraint", status: "active", temporalOrder: 2 },
+      { id: "ins-3", messageIndex: 3, quote: "Add motion when completed.", normalizedIntent: "Add motion when completed", category: "Functionality & Interaction", type: "requirement", status: "active", temporalOrder: 3 },
+    ],
+    relationships: [
+      { id: "rel-1", type: "TENSION", fromInstructionId: "ins-1", toInstructionId: "ins-2", reason: "Noticeable vs subtle", evidenceQuotes: ["Make the animation noticeable.", "Keep it subtle."], confidence: 1 },
+    ],
+    requirements: [
+      { id: "req-3", title: "Add Completion Motion", description: "Add motion when completed.", category: "Functionality & Interaction", priority: "medium", complexity: "quick_fix", evidence: [{ messageIndex: 3, quote: "Add motion when completed." }] },
+    ],
+    conflicts: [],
+    tensions: [
+      {
+        id: "ten-1",
+        topic: "Noticeable vs Subtle Animation",
+        competingPreferences: [
+          { messageIndex: 1, quote: "Make the animation noticeable.", aspect: "Noticeable animation" },
+          { messageIndex: 2, quote: "Keep it subtle.", aspect: "Subtle animation" },
+        ],
+        editorialGuidance: "Balance noticeable animation with subtle pacing.",
+        clientQuestion: "Could you share an example of the desired balance between noticeable and subtle motion?",
+      },
+    ],
+    duplicates: [],
+    changedInstructions: [],
+    ambiguities: [],
+    clarifications: [],
+    clientRevisionBriefMarkdown: "# Client Revision Brief\n\n## Actionable Requirements\n1. **Add Completion Motion**: Add motion when completed. (Msg #3)",
+  };
+
+  const normalized = normalizeReconciliation(payload, rawFeedback);
+
+  // All three source-grounded instructions survive in requirements
+  assert.equal(normalized.requirements.length, 3, "All 3 instructions must be present in requirements");
+  assert.ok(normalized.requirements.some((r) => /noticeable/i.test(r.title) || /noticeable/i.test(r.description)));
+  assert.ok(normalized.requirements.some((r) => /subtle/i.test(r.title) || /subtle/i.test(r.description)));
+  assert.ok(normalized.requirements.some((r) => /motion/i.test(r.title) || /motion/i.test(r.description)));
+
+  // Tension exists alongside requirements
+  assert.equal(normalized.tensions.length, 1);
+  assert.equal(normalized.conflicts.length, 0);
 });
