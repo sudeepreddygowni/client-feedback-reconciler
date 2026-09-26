@@ -6,8 +6,17 @@ import { FeedbackInput } from "@/components/FeedbackInput";
 import { AnalysisProgress } from "@/components/AnalysisProgress";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { ResultsContainer } from "@/components/results/ResultsContainer";
+import { HowItWorksModal } from "@/components/HowItWorksModal";
+import { TechText } from "@/components/reactbits/TechText";
+import { DitherVeil } from "@/components/reactbits/DitherVeil";
+import { StaggeredMenu } from "@/components/reactbits/StaggeredMenu";
+import { PRODUCT_CONFIG } from "@/lib/config/product";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 import { storage } from "@/lib/storage/localStorageAdapter";
+import { ShieldCheck, CheckCircle2, Sparkles, FileText } from "lucide-react";
+
+// Self-contained ambient SVG texture for DitherVeil background (0 network dependencies, 100% offline)
+const AMBIENT_DITHER_TEXTURE = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'><rect width='800' height='450' fill='%23090a0c'/><circle cx='400' cy='225' r='180' fill='%2313171e'/><ellipse cx='320' cy='180' rx='160' ry='100' fill='%23181e28'/><path d='M0 450 Q 400 300 800 450 Z' fill='%23111419'/></svg>`;
 
 export default function Home() {
   const [rawFeedback, setRawFeedback] = useState("");
@@ -15,6 +24,7 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reconciliation, setReconciliation] = useState<ReconciledFeedback | null>(null);
+  const [showHowItWorks, setShowHowItWorks] = useState(false);
 
   // Load draft or existing session from storage adapter on initial mount
   useEffect(() => {
@@ -54,6 +64,13 @@ export default function Home() {
   const handleReset = async () => {
     setReconciliation(null);
     setError(null);
+  };
+
+  const scrollToInput = () => {
+    const el = document.getElementById("input-section");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
   const handleSubmit = async () => {
@@ -117,40 +134,151 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#090a0c] text-zinc-100 selection:bg-emerald-500/20 selection:text-emerald-300">
-      <Header hasResults={Boolean(reconciliation)} onReset={handleReset} />
+    <div className="min-h-screen flex flex-col bg-[#090a0c] text-zinc-100 selection:bg-emerald-500/20 selection:text-emerald-300 relative">
+      {/* Top Header */}
+      <Header
+        hasResults={Boolean(reconciliation)}
+        onReset={handleReset}
+        onOpenHowItWorks={() => setShowHowItWorks(true)}
+      />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6 sm:space-y-8">
-        {/* Core Value Proposition Banner (Only shown before analysis) */}
+      {/* Staggered Navigation Drawer (Fixed Overlay with Header Trigger) */}
+      <StaggeredMenu
+        position="right"
+        isFixed={true}
+        displaySocials={true}
+        displayItemNumbering={true}
+        accentColor="#10b981"
+        items={[
+          {
+            label: "Workspace",
+            link: "#workspace",
+            onClick: (e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            },
+          },
+          {
+            label: "Try Examples",
+            link: "#examples",
+            onClick: (e) => {
+              e.preventDefault();
+              scrollToInput();
+            },
+          },
+          {
+            label: "How It Works",
+            link: "#how-it-works",
+            onClick: (e) => {
+              e.preventDefault();
+              setShowHowItWorks(true);
+            },
+          },
+          {
+            label: "Reset Session",
+            link: "#reset",
+            onClick: (e) => {
+              e.preventDefault();
+              handleReset();
+            },
+          },
+        ]}
+        socialItems={[
+          { label: "YIIC 8.0 Scaler", link: "https://scaler.com" },
+          { label: "Gemini 2.5 Flash", link: "https://ai.google.dev" },
+          { label: "Deterministic Relational Engine", link: "https://github.com" },
+        ]}
+      />
+
+      {/* Main Workspace */}
+      <main id="workspace" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6 sm:space-y-8 relative z-10">
+        {/* Editorial Hero (Only shown when not reviewing results and not loading) */}
         {!reconciliation && !isLoading && (
-          <div className="text-center max-w-2xl mx-auto py-3 sm:py-5 space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#101214] border border-white/[0.08] text-[11px] font-mono text-zinc-400 shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span>Deterministic Reconciliation Engine</span>
+          <div className="relative rounded-3xl overflow-hidden py-8 sm:py-12 px-4 sm:px-8 text-center max-w-3xl mx-auto space-y-5">
+            {/* Ambient Background Dither Veil */}
+            <div className="absolute inset-0 pointer-events-none -z-10 opacity-35 overflow-hidden">
+              <DitherVeil
+                src={AMBIENT_DITHER_TEXTURE}
+                pattern="noise"
+                pixelSize={3}
+                inkColor="#090a0c"
+                paperColor="#1f2530"
+                contrast={1.1}
+                revealRadius={140}
+                softness={0.7}
+                className="w-full h-full"
+              />
             </div>
-            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-zinc-100">
+
+            {/* Subtle Pill */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#121417]/80 backdrop-blur-sm border border-white/[0.08] text-[11px] font-mono text-zinc-300 shadow-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span>{PRODUCT_CONFIG.humanInTheLoopLabel}</span>
+            </div>
+
+            {/* TechText Brand Wordmark */}
+            <div className="flex justify-center my-1 select-none">
+              <TechText
+                text={PRODUCT_CONFIG.appName}
+                fontSize={48}
+                fontWeight={800}
+                letterSpacing={0.06}
+                color="#f4f4f6"
+                accentColor="#10b981"
+                reach={140}
+                dashLength={3}
+                dashGap={3}
+                reveal="letter"
+                labels={false}
+                specks={6}
+                sweep={false}
+                speed={0.6}
+                className="h-14 w-60 mx-auto"
+              />
+            </div>
+
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-zinc-100 leading-tight">
               Transform Messy Feedback Into Actionable Revision Briefs
             </h1>
+
             <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl mx-auto">
               Detect contradictory directives, consolidate repeated requests, flag subjective traps, and generate an evidence-backed revision plan in seconds.
             </p>
+
+            {/* Trust Micro-Pills */}
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-xs font-mono text-zinc-400">
+              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#14161a] border border-white/[0.06]">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Zero Ungrounded Guesswork</span>
+              </div>
+              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#14161a] border border-white/[0.06]">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Verbatim Quote Citations</span>
+              </div>
+              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#14161a] border border-white/[0.06]">
+                <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                <span>Design Balance Strategy</span>
+              </div>
+            </div>
           </div>
         )}
 
         {/* Input Form (Collapsible when results exist) */}
         {!reconciliation && (
-          <FeedbackInput
-            rawFeedback={rawFeedback}
-            projectContext={projectContext}
-            isLoading={isLoading}
-            onFeedbackChange={handleFeedbackChange}
-            onContextChange={handleContextChange}
-            onSubmit={handleSubmit}
-            onClear={handleClear}
-          />
+          <div id="input-section">
+            <FeedbackInput
+              rawFeedback={rawFeedback}
+              projectContext={projectContext}
+              isLoading={isLoading}
+              onFeedbackChange={handleFeedbackChange}
+              onContextChange={handleContextChange}
+              onSubmit={handleSubmit}
+              onClear={handleClear}
+            />
+          </div>
         )}
 
-        {/* Multi-step Loading Animation */}
+        {/* Multi-step Loading Telemetry Animation */}
         {isLoading && <AnalysisProgress />}
 
         {/* Error Display */}
@@ -162,13 +290,21 @@ export default function Home() {
         )}
       </main>
 
+      {/* Engine Architecture & How It Works Modal */}
+      <HowItWorksModal
+        isOpen={showHowItWorks}
+        onClose={() => setShowHowItWorks(false)}
+      />
+
       {/* Footer */}
-      <footer className="border-t border-white/[0.06] bg-[#090a0c] py-6 sm:py-8 mt-16 text-center text-xs text-zinc-500">
+      <footer className="border-t border-white/[0.06] bg-[#090a0c] py-6 sm:py-8 mt-16 text-center text-xs text-zinc-500 relative z-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span>Client Feedback Reconciler</span>
+            <span className="font-semibold text-zinc-400">{PRODUCT_CONFIG.appName}</span>
             <span className="text-zinc-600">&bull;</span>
-            <span className="text-zinc-400">YIIC 8.0 Scaler Track MVP</span>
+            <span className="text-zinc-400">{PRODUCT_CONFIG.formalName}</span>
+            <span className="text-zinc-600">&bull;</span>
+            <span className="text-zinc-500">{PRODUCT_CONFIG.competitionTrack}</span>
           </div>
           <div className="flex items-center gap-3 font-mono text-[11px] text-zinc-400">
             <span>Human-in-the-Loop Architecture</span>

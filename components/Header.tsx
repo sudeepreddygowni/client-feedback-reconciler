@@ -1,47 +1,68 @@
+"use client";
+
 import React from "react";
-import { GitCompare, RotateCcw } from "lucide-react";
+import { RotateCcw, Info } from "lucide-react";
+import { PRODUCT_CONFIG } from "@/lib/config/product";
 
 interface HeaderProps {
   hasResults: boolean;
   onReset: () => void;
+  onOpenHowItWorks?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ hasResults, onReset }) => {
+export const Header: React.FC<HeaderProps> = ({
+  hasResults,
+  onReset,
+  onOpenHowItWorks,
+}) => {
   return (
-    <header className="w-full pt-5 sm:pt-6 pb-2 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto transition-colors">
-      <div className="w-full bg-[#101214] border border-white/[0.09] rounded-xl px-4 sm:px-5 py-3 shadow-md flex items-center justify-between gap-4">
-        {/* Left: Brand identity & Workspace designation */}
+    <header className="sticky top-0 z-30 w-full backdrop-blur-md bg-[#090a0c]/90 border-b border-white/[0.07] transition-all">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+        {/* Left: Product Identity Architecture */}
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#16181b] border border-white/[0.12] flex items-center justify-center text-zinc-300 shadow-inner shrink-0">
-            <GitCompare className="w-4 h-4 text-emerald-400" strokeWidth={2} />
-          </div>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span className="font-semibold text-zinc-100 tracking-tight text-xs sm:text-sm font-sans">
-              CLIENT FEEDBACK RECONCILER
+          <div className="flex items-baseline gap-2.5">
+            <span className="font-bold text-zinc-100 tracking-tight text-base sm:text-lg">
+              {PRODUCT_CONFIG.appName}
             </span>
-            <span className="text-zinc-600 hidden sm:inline">&middot;</span>
-            <span className="text-[10px] sm:text-[11px] font-mono tracking-wider px-1.5 py-0.5 rounded bg-[#16181b] text-zinc-300 border border-white/[0.08]">
-              YIIC 8.0
-            </span>
-            <span className="text-zinc-600 hidden md:inline">&middot;</span>
-            <span className="text-[10px] sm:text-[11px] font-mono tracking-wider text-zinc-500 hidden md:inline">
-              LOCAL WORKSPACE
+            <span className="text-zinc-600 hidden sm:inline">&bull;</span>
+            <span className="text-xs sm:text-sm text-zinc-400 font-normal hidden sm:inline tracking-tight">
+              {PRODUCT_CONFIG.formalName}
             </span>
           </div>
         </div>
 
-        {/* Right: Human-in-the-Loop Guard & Actions */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#16181b] border border-white/[0.08] text-[11px] font-mono text-zinc-300">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-subtle" />
-            <span className="tracking-wider">HUMAN-IN-THE-LOOP</span>
+        {/* Right: Actions and Guards (leaving room for StaggeredMenu toggle button at far right) */}
+        <div className="flex items-center gap-2 sm:gap-3 mr-24 sm:mr-28">
+          {/* How It Works Button */}
+          {onOpenHowItWorks && (
+            <button
+              type="button"
+              onClick={onOpenHowItWorks}
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.05] transition-all cursor-pointer"
+              title="Learn how the reconciliation engine operates"
+            >
+              <Info className="w-3.5 h-3.5" />
+              <span>How It Works</span>
+            </button>
+          )}
+
+          {/* Decision Guard Pill */}
+          <div
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#121417] border border-white/[0.08] text-[11px] text-zinc-300"
+            title="The engine isolates uncertainty; all revision decisions remain with the human creative professional."
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            <span className="text-zinc-500 hidden lg:inline">Decision Guard:</span>
+            <span className="font-medium text-zinc-300">{PRODUCT_CONFIG.humanInTheLoopShort}</span>
           </div>
 
+          {/* New Analysis Button if results are active */}
           {hasResults && (
             <button
+              type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-zinc-200 bg-[#1a1e22] hover:bg-[#22272e] border border-white/[0.1] hover:border-white/[0.2] transition-all cursor-pointer shadow-sm active:scale-[0.98]"
-              title="Start a new analysis"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-200 bg-[#16181c] hover:bg-[#1f2228] border border-white/[0.1] hover:border-white/[0.18] transition-all cursor-pointer active:scale-[0.98]"
+              title="Start a new reconciliation batch"
             >
               <RotateCcw className="w-3.5 h-3.5 text-zinc-400" />
               <span>New Analysis</span>
@@ -53,3 +74,4 @@ export const Header: React.FC<HeaderProps> = ({ hasResults, onReset }) => {
   );
 };
 
+export default Header;

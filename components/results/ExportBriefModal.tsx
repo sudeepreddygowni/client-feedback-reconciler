@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useEffect } from "react";
 import { X, Copy, Check, FileText, Mail, Download } from "lucide-react";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
@@ -36,10 +38,10 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
     const ambiguities = reconciliation.ambiguities || [];
     const totalClarifications = conflicts.length + tensions.length + ambiguities.length;
 
-    let email = `Hi Team,\n\nThanks for sending over this batch of revision feedback! We've broken down all requests into actionable tasks and are preparing to begin work.\n\nBefore we dive into implementation, there are ${totalClarifications} quick points we want to clarify to make sure we don't build the wrong thing or create unnecessary rework:\n\n`;
+    let email = `Hi Team,\n\nThanks for sending over this revision feedback! We've broken down all requests into actionable tasks and are preparing to begin implementation.\n\nBefore we dive into development, there are ${totalClarifications} quick points we'd like to clarify to ensure complete alignment and eliminate rework:\n\n`;
 
     if (conflicts.length > 0) {
-      email += `--- CLIENT DECISIONS REQUIRED (CONTRADICTIONS) ---\n`;
+      email += `--- CLIENT DECISIONS REQUIRED (CONTRADICTIONS & CHANGES) ---\n`;
       conflicts.forEach((c, idx) => {
         email += `${idx + 1}. Regarding ${c.topic}:\n   - Earlier you mentioned: "${c.earlierInstruction.quote}"\n   - Subsequently you mentioned: "${c.laterInstruction.quote}"\n   - Question: ${c.recommendedQuestion}\n\n`;
       });
@@ -48,7 +50,7 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
     if (tensions.length > 0) {
       email += `--- STYLISTIC CALIBRATION CHECKS ---\n`;
       tensions.forEach((t, idx) => {
-        email += `${idx + 1}. Regarding ${t.topic}:\n   - Balance: ${t.competingPreferences.map((p) => `"${p.aspect}"`).join(" vs ")}\n   - Question: ${t.clientQuestion}\n\n`;
+        email += `${idx + 1}. Regarding ${t.topic}:\n   - Balance: ${t.competingPreferences.map((p) => `"${p.aspect}"`).join(" vs ")}\n   - Guidance: ${t.editorialGuidance}\n   - Question: ${t.clientQuestion}\n\n`;
       });
     }
 
@@ -97,17 +99,17 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-modal-title"
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="bg-[#101214] border border-white/[0.12] rounded-2xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150 flex flex-col max-h-[90vh] text-zinc-100"
+        className="bg-[#101215] border border-white/[0.12] rounded-2xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl space-y-4 animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh] text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
               <FileText className="w-4 h-4" />
             </div>
             <div>
@@ -124,7 +126,7 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close export dialog"
-            className="text-zinc-400 hover:text-zinc-100 p-1.5 rounded-lg hover:bg-zinc-800/80 transition-colors"
+            className="text-zinc-400 hover:text-zinc-100 p-2 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -132,10 +134,10 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
 
         {/* Tab Selection & Top Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-3">
-          <div className="flex items-center gap-1.5 p-1 bg-[#15181b] rounded-lg border border-white/[0.08] text-xs">
+          <div className="flex items-center gap-1.5 p-1 bg-[#15181c] rounded-xl border border-white/[0.08] text-xs">
             <button
               onClick={() => setActiveTab("markdown")}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md font-medium transition-all ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
                 activeTab === "markdown"
                   ? "bg-[#1f2329] text-zinc-100 shadow-sm border border-white/[0.1]"
                   : "text-zinc-400 hover:text-zinc-200"
@@ -147,7 +149,7 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
 
             <button
               onClick={() => setActiveTab("email")}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md font-medium transition-all ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
                 activeTab === "email"
                   ? "bg-[#1f2329] text-zinc-100 shadow-sm border border-white/[0.1]"
                   : "text-zinc-400 hover:text-zinc-200"
@@ -158,7 +160,7 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 self-start sm:self-center">
             <button
               type="button"
               onClick={handleDownload}
@@ -172,12 +174,12 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium text-xs transition-colors shadow-md shadow-emerald-500/10 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs transition-colors shadow-md shadow-emerald-500/10 cursor-pointer active:scale-[0.98]"
             >
               {copied ? (
                 <>
                   <Check className="w-3.5 h-3.5" />
-                  <span>Copied to Clipboard!</span>
+                  <span>Copied!</span>
                 </>
               ) : (
                 <>
@@ -199,3 +201,5 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
     </div>
   );
 };
+
+export default ExportBriefModal;
