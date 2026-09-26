@@ -4,7 +4,7 @@ import { z } from "zod";
  * Verbatim evidence from raw client feedback
  */
 export const EvidenceRefSchema = z.object({
-  messageIndex: z.number().int().positive().describe("1-based index of the message where this excerpt originates"),
+  messageIndex: z.coerce.number().int().positive().describe("1-based index of the message where this excerpt originates"),
   quote: z.string().min(1).describe("Exact verbatim quote from the original feedback"),
   contextNote: z.string().optional().describe("Brief note explaining how this quote supports the finding"),
 });
@@ -127,13 +127,13 @@ export const ConflictItemSchema = z.object({
   topic: z.string().min(1).describe("Subject of the conflict, e.g. 'Hero Section Size' or 'Color Palette'"),
   earlierInstruction: z.object({
     statement: z.string().describe("What the client requested first"),
-    messageIndex: z.number().int().positive().describe("Message index of earlier request"),
+    messageIndex: z.coerce.number().int().positive().describe("Message index of earlier request"),
     quote: z.string().describe("Verbatim quote of earlier instruction"),
     instructionId: z.string().optional(),
   }),
   laterInstruction: z.object({
     statement: z.string().describe("What the client requested subsequently"),
-    messageIndex: z.number().int().positive().describe("Message index of subsequent request"),
+    messageIndex: z.coerce.number().int().positive().describe("Message index of subsequent request"),
     quote: z.string().describe("Verbatim quote of subsequent instruction"),
     instructionId: z.string().optional(),
   }),
@@ -244,29 +244,32 @@ export const ClarificationItemSchema = z.object({
   topic: z.string(),
   question: z.string(),
   sourceInstructionIds: z.array(z.string()).default([]),
-  groundedOptions: z.array(z.string()).optional(),
-  clientDecisionRequired: z.literal(true).default(true),
+  groundedOptions: z.preprocess((val) => (Array.isArray(val) ? val : undefined), z.array(z.string()).optional()),
+  clientDecisionRequired: z.preprocess(
+    () => true,
+    z.literal(true)
+  ).default(true),
 });
 
 export const ReconciledFeedbackSchema = z.object({
   summary: z.object({
-    overallTone: z.string().describe("Client sentiment, e.g. 'Constructive and urgent'"),
-    keyTakeaway: z.string().describe("2-3 sentence executive summary of the feedback batch"),
-    totalMessagesAnalyzed: z.number().int().nonnegative(),
-    conflictCount: z.number().int().nonnegative(),
-    ambiguityCount: z.number().int().nonnegative(),
-    requirementCount: z.number().int().nonnegative(),
-    tensionCount: z.number().int().nonnegative().default(0),
-    duplicateCount: z.number().int().nonnegative().default(0),
+    overallTone: z.string().default("Constructive").describe("Client sentiment, e.g. 'Constructive and urgent'"),
+    keyTakeaway: z.string().default("Feedback summary.").describe("2-3 sentence executive summary of the feedback batch"),
+    totalMessagesAnalyzed: z.coerce.number().int().nonnegative().default(0),
+    conflictCount: z.coerce.number().int().nonnegative().default(0),
+    ambiguityCount: z.coerce.number().int().nonnegative().default(0),
+    requirementCount: z.coerce.number().int().nonnegative().default(0),
+    tensionCount: z.coerce.number().int().nonnegative().default(0),
+    duplicateCount: z.coerce.number().int().nonnegative().default(0),
   }),
   instructions: z.array(InstructionSchema).default([]),
   relationships: z.array(RelationshipSchema).default([]),
-  requirements: z.array(RequirementItemSchema).describe("Deduplicated, actionable requirements"),
-  conflicts: z.array(ConflictItemSchema).describe("Detected hard contradictions that require client determination"),
+  requirements: z.array(RequirementItemSchema).default([]).describe("Deduplicated, actionable requirements"),
+  conflicts: z.array(ConflictItemSchema).default([]).describe("Detected hard contradictions that require client determination"),
   tensions: z.array(TensionItemSchema).default([]).describe("Stylistic tensions between compatible goals"),
   duplicates: z.array(DuplicateItemSchema).default([]).describe("Repeated instructions collapsed into single items"),
   changedInstructions: z.array(ChangedInstructionItemSchema).default([]).describe("Instructions explicitly updated over time"),
-  ambiguities: z.array(AmbiguityItemSchema).describe("Subjective or dangerous ambiguous requests"),
+  ambiguities: z.array(AmbiguityItemSchema).default([]).describe("Subjective or dangerous ambiguous requests"),
   clarifications: z.array(ClarificationItemSchema).default([]).describe("Grounded questions requiring client input"),
   clientRevisionBriefMarkdown: z.string().describe("Pre-formatted Markdown document ready to send to client"),
 });

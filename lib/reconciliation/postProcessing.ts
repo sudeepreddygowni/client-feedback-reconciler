@@ -593,6 +593,19 @@ export function normalizeReconciliation(
   }
 
   // 6. Recalculate Summary Counts
+  if (!result.summary) {
+    result.summary = {
+      overallTone: "Constructive",
+      keyTakeaway: "Reconciled feedback summary.",
+      totalMessagesAnalyzed: 0,
+      conflictCount: 0,
+      ambiguityCount: 0,
+      requirementCount: 0,
+      tensionCount: 0,
+      duplicateCount: 0,
+    };
+  }
+
   result.conflicts = normalizedConflicts;
   result.tensions = validTensions;
   result.duplicates = deconflictedDuplicates;

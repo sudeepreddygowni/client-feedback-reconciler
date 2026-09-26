@@ -5,32 +5,86 @@ export interface GeminiReconciliationResponse {
   rawText: string;
 }
 
+export type GeminiErrorCategory =
+  | "auth"
+  | "rate_limit"
+  | "timeout"
+  | "model_unavailable"
+  | "server_error"
+  | "client_error"
+  | "output_error";
+
+export class GeminiError extends Error {
+  public readonly code: string;
+  public readonly status: number;
+  public readonly retryable: boolean;
+  public readonly category: GeminiErrorCategory;
+
+  constructor(
+    message: string,
+    options: {
+      code: string;
+      status: number;
+      retryable: boolean;
+      category: GeminiErrorCategory;
+    }
+  ) {
+    super(message);
+    this.name = "GeminiError";
+    this.code = options.code;
+    this.status = options.status;
+    this.retryable = options.retryable;
+    this.category = options.category;
+  }
+}
+
 export async function callGeminiReconciliation(userPrompt: string): Promise<string> {
   const { GEMINI_API_KEY, GEMINI_MODEL } = getServerEnv();
 
+  // Valid, tested candidate models in priority order
   const candidateModels = [
     GEMINI_MODEL,
     "gemini-flash-lite-latest",
     "gemini-3.5-flash-lite",
-    "gemini-3.1-flash-lite",
     "gemini-3.6-flash",
-  ].filter((v, i, a) => a.indexOf(v) === i);
+    "gemini-3.1-flash-lite",
+  ].filter((v, i, a) => Boolean(v) && a.indexOf(v) === i);
 
   const requestStart = performance.now();
-  const TOTAL_BUDGET_MS = 25000;
-  let lastError: Error | null = null;
+  // Vercel serverless maxDuration is 30s. Leave 3.5s for JSON parsing, validation, post-processing, and network serialization.
+  const TOTAL_BUDGET_MS = 26500;
+  // Primary attempt gets up to 21 seconds so large batches (e.g. 40 messages) aren't prematurely killed.
+  const PRIMARY_TIMEOUT_MS = 21000;
+  // Minimum remaining budget required to attempt a fallback model
+  const MIN_FAILOVER_BUDGET_MS = 6000;
+
+  let lastError: GeminiError | null = null;
   let attempt = 0;
 
-  for (const model of candidateModels) {
+  for (let i = 0; i < candidateModels.length; i++) {
+    const model = candidateModels[i];
+    const isLastModel = i === candidateModels.length - 1;
     const elapsedSoFar = performance.now() - requestStart;
     const remainingBudget = TOTAL_BUDGET_MS - elapsedSoFar;
-    if (remainingBudget < 3500) {
+
+    // If budget is depleted, do not start an attempt doomed to timeout
+    if (remainingBudget < MIN_FAILOVER_BUDGET_MS && attempt > 0) {
+      console.log(
+        `[reconcile] budget exhausted (${Math.round(remainingBudget)}ms remaining), skipping further fallbacks`
+      );
       break;
     }
 
     attempt++;
     const attemptStart = performance.now();
-    console.log(`[reconcile] gemini attempt=${attempt} model=${model} start timestamp=${new Date().toISOString()} (remaining=${Math.round(remainingBudget)}ms)`);
+    const attemptTimeout =
+      attempt === 1
+        ? Math.min(PRIMARY_TIMEOUT_MS, remainingBudget - 500)
+        : Math.max(3000, remainingBudget - 500);
+
+    console.log(
+      `[reconcile] gemini attempt=${attempt} model=${model} start timestamp=${new Date().toISOString()} (budget_remaining=${Math.round(remainingBudget)}ms attempt_timeout=${Math.round(attemptTimeout)}ms)`
+    );
 
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
 
@@ -53,9 +107,8 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
       },
     };
 
-    const perAttemptTimeout = Math.min(13000, remainingBudget - 500);
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), perAttemptTimeout);
+    const timeoutId = setTimeout(() => controller.abort(), attemptTimeout);
 
     try {
       const res = await fetch(endpoint, {
@@ -72,54 +125,168 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
 
       if (!res.ok) {
         const errorText = await res.text();
-        let errorMessage = `Gemini API (${model}) returned status ${res.status}`;
+        let apiMessage = "";
         try {
           const errorJson = JSON.parse(errorText);
-          if (errorJson.error?.message) {
-            errorMessage = `${errorMessage}: ${errorJson.error.message}`;
-          }
+          apiMessage = errorJson.error?.message || "";
         } catch {
-          errorMessage = `${errorMessage}: ${errorText.slice(0, 200)}`;
+          apiMessage = errorText.slice(0, 200);
         }
 
-        console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=${res.status} error_category=http_${res.status}`);
+        console.log(
+          `[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=${res.status} error_category=http_${res.status}`
+        );
 
-        // If 404 (model deprecated or unavailable for account) or 503 (demand spike), fail over to next candidate
-        if ((res.status === 404 || res.status === 503) && model !== candidateModels[candidateModels.length - 1]) {
-          console.log(`[reconcile] failover triggered: model=${model} returned ${res.status}, trying next candidate`);
-          lastError = new Error(errorMessage);
+        // 401 / 403: Authentication or permission error -> NON-RETRYABLE
+        if (res.status === 401 || res.status === 403) {
+          throw new GeminiError(
+            "Authentication failed. Please verify that your GEMINI_API_KEY is valid and active.",
+            {
+              code: "UPSTREAM_AUTH_ERROR",
+              status: 401,
+              retryable: false,
+              category: "auth",
+            }
+          );
+        }
+
+        // 400: Bad request -> NON-RETRYABLE
+        if (res.status === 400) {
+          throw new GeminiError(
+            `Invalid request sent to Gemini: ${apiMessage || "Bad Request"}`,
+            {
+              code: "UPSTREAM_BAD_REQUEST",
+              status: 400,
+              retryable: false,
+              category: "client_error",
+            }
+          );
+        }
+
+        // 404: Model not found or deprecated -> Fail over to next candidate
+        if (res.status === 404) {
+          const err = new GeminiError(
+            `Model '${model}' is unavailable (404): ${apiMessage}`,
+            {
+              code: "UPSTREAM_MODEL_NOT_FOUND",
+              status: 502,
+              retryable: true,
+              category: "model_unavailable",
+            }
+          );
+          const remainingNow = TOTAL_BUDGET_MS - (performance.now() - requestStart);
+          if (!isLastModel && remainingNow >= MIN_FAILOVER_BUDGET_MS) {
+            console.log(`[reconcile] failover: model=${model} returned 404, attempting next candidate`);
+            lastError = err;
+            continue;
+          }
+          throw err;
+        }
+
+        // 503: Model overloaded / high demand spike -> Fail over to next candidate
+        if (res.status === 503) {
+          const err = new GeminiError(
+            `Gemini service temporarily overloaded (${model}): ${apiMessage || "High demand spike"}`,
+            {
+              code: "UPSTREAM_SERVICE_UNAVAILABLE",
+              status: 503,
+              retryable: true,
+              category: "server_error",
+            }
+          );
+          const remainingNow = TOTAL_BUDGET_MS - (performance.now() - requestStart);
+          if (!isLastModel && remainingNow >= MIN_FAILOVER_BUDGET_MS) {
+            console.log(`[reconcile] failover: model=${model} returned 503, attempting next candidate`);
+            lastError = err;
+            continue;
+          }
+          throw err;
+        }
+
+        // 429: Rate limit
+        if (res.status === 429) {
+          const err = new GeminiError(
+            "Rate limit exceeded from Gemini API. Please wait a few moments and try again.",
+            {
+              code: "UPSTREAM_RATE_LIMIT",
+              status: 429,
+              retryable: true,
+              category: "rate_limit",
+            }
+          );
+          const remainingNow = TOTAL_BUDGET_MS - (performance.now() - requestStart);
+          if (!isLastModel && remainingNow >= 8000) {
+            console.log(`[reconcile] failover: model=${model} returned 429, waiting 1000ms then attempting next candidate`);
+            await new Promise((r) => setTimeout(r, 1000));
+            lastError = err;
+            continue;
+          }
+          throw err;
+        }
+
+        // Other HTTP error
+        const genericErr = new GeminiError(
+          `Gemini API returned unexpected status ${res.status}: ${apiMessage}`,
+          {
+            code: `UPSTREAM_HTTP_${res.status}`,
+            status: 502,
+            retryable: true,
+            category: "server_error",
+          }
+        );
+        const remainingNow = TOTAL_BUDGET_MS - (performance.now() - requestStart);
+        if (!isLastModel && remainingNow >= MIN_FAILOVER_BUDGET_MS) {
+          console.log(`[reconcile] failover: model=${model} failed with HTTP ${res.status}, trying next candidate`);
+          lastError = genericErr;
           continue;
         }
-
-        if (res.status === 404) {
-          throw new Error(`The requested Gemini model '${model}' is unavailable (404). Please ensure GEMINI_MODEL is set to a supported model (e.g. gemini-flash-lite-latest or gemini-3.5-flash-lite).`);
-        }
-
-        if (res.status === 429) {
-          throw new Error("Rate limit exceeded from Gemini API. Please wait a few moments and try again.");
-        }
-        if (res.status === 400) {
-          throw new Error(`Invalid request parameters sent to Gemini: ${errorMessage}`);
-        }
-        if (res.status === 403 || res.status === 401) {
-          throw new Error("Authentication failed. Please verify that your GEMINI_API_KEY is valid and active.");
-        }
-
-        throw new Error(errorMessage);
+        throw genericErr;
       }
 
       const data = await res.json();
       const candidate = data.candidates?.[0];
 
       if (!candidate) {
-        console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=empty_candidate`);
-        throw new Error(`Gemini (${model}) returned an empty response with no candidates.`);
+        console.log(
+          `[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=empty_candidate`
+        );
+        const emptyErr = new GeminiError(
+          `Gemini (${model}) returned an empty response with no candidates.`,
+          {
+            code: "UPSTREAM_EMPTY_CANDIDATE",
+            status: 502,
+            retryable: true,
+            category: "output_error",
+          }
+        );
+        const remainingNow = TOTAL_BUDGET_MS - (performance.now() - requestStart);
+        if (!isLastModel && remainingNow >= MIN_FAILOVER_BUDGET_MS) {
+          lastError = emptyErr;
+          continue;
+        }
+        throw emptyErr;
       }
 
       const textPart = candidate.content?.parts?.[0]?.text;
       if (!textPart) {
-        console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=empty_text_part`);
-        throw new Error(`Gemini (${model}) candidate did not contain any text output.`);
+        console.log(
+          `[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=empty_text_part`
+        );
+        const emptyTextErr = new GeminiError(
+          `Gemini (${model}) candidate did not contain any text output.`,
+          {
+            code: "UPSTREAM_EMPTY_TEXT",
+            status: 502,
+            retryable: true,
+            category: "output_error",
+          }
+        );
+        const remainingNow = TOTAL_BUDGET_MS - (performance.now() - requestStart);
+        if (!isLastModel && remainingNow >= MIN_FAILOVER_BUDGET_MS) {
+          lastError = emptyTextErr;
+          continue;
+        }
+        throw emptyTextErr;
       }
 
       console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=success`);
@@ -128,31 +295,82 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
       clearTimeout(timeoutId);
       const attemptDuration = Math.round(performance.now() - attemptStart);
 
-      if (err instanceof Error) {
-        if (err.name === "AbortError") {
-          console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=AbortError (timeout)`);
-          const totalElapsed = performance.now() - requestStart;
-          if (totalElapsed < TOTAL_BUDGET_MS - 4000 && model !== candidateModels[candidateModels.length - 1]) {
-            console.log(`[reconcile] failover triggered: attempt timed out after ${attemptDuration}ms, trying next candidate`);
-            lastError = new Error(`Attempt with ${model} timed out after ${attemptDuration}ms`);
-            continue;
-          }
-          throw new Error("Reconciliation request timed out after 25 seconds. Try analyzing a smaller batch of feedback.");
-        }
-        console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=${err.name}`);
-        lastError = err;
-        // If this was a network or transient error and we have another model, try it
-        if (model !== candidateModels[candidateModels.length - 1]) {
-          console.log(`[reconcile] failover triggered: model=${model} failed, trying next candidate`);
-          continue;
-        }
+      if (err instanceof GeminiError) {
         throw err;
       }
-      console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=UnknownError`);
-      throw new Error("Unknown error occurred while contacting Gemini API.");
+
+      if (err instanceof Error) {
+        if (err.name === "AbortError") {
+          console.log(
+            `[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=AbortError (timeout)`
+          );
+          const totalElapsed = performance.now() - requestStart;
+          const remainingAfterTimeout = TOTAL_BUDGET_MS - totalElapsed;
+
+          // If we still have sufficient budget and another candidate, try next
+          if (remainingAfterTimeout >= MIN_FAILOVER_BUDGET_MS && !isLastModel) {
+            console.log(`[reconcile] failover: attempt timed out after ${attemptDuration}ms, trying next candidate`);
+            lastError = new GeminiError(
+              `Attempt with ${model} timed out after ${attemptDuration}ms`,
+              {
+                code: "UPSTREAM_ATTEMPT_TIMEOUT",
+                status: 504,
+                retryable: true,
+                category: "timeout",
+              }
+            );
+            continue;
+          }
+
+          throw new GeminiError(
+            `Reconciliation request timed out after ${Math.round(totalElapsed / 1000)} seconds. Try analyzing a smaller batch of feedback or retry.`,
+            {
+              code: "UPSTREAM_TIMEOUT",
+              status: 504,
+              retryable: true,
+              category: "timeout",
+            }
+          );
+        }
+
+        console.log(
+          `[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=${err.name}: ${err.message}`
+        );
+        const netErr = new GeminiError(
+          `Network error contacting Gemini API (${model}): ${err.message}`,
+          {
+            code: "UPSTREAM_NETWORK_ERROR",
+            status: 502,
+            retryable: true,
+            category: "server_error",
+          }
+        );
+
+        const remainingNow = TOTAL_BUDGET_MS - (performance.now() - requestStart);
+        if (!isLastModel && remainingNow >= MIN_FAILOVER_BUDGET_MS) {
+          console.log(`[reconcile] failover: network error on model=${model}, trying next candidate`);
+          lastError = netErr;
+          continue;
+        }
+        throw netErr;
+      }
+
+      throw new GeminiError("Unknown error occurred while contacting Gemini API.", {
+        code: "UPSTREAM_UNKNOWN_ERROR",
+        status: 502,
+        retryable: true,
+        category: "server_error",
+      });
     }
   }
 
-  throw lastError || new Error("Failed to contact Gemini API across candidate models.");
+  throw (
+    lastError ||
+    new GeminiError("Failed to reach Gemini API across all candidate models.", {
+      code: "UPSTREAM_ALL_MODELS_FAILED",
+      status: 502,
+      retryable: true,
+      category: "server_error",
+    })
+  );
 }
-
