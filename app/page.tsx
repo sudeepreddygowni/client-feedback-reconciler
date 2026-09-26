@@ -13,7 +13,7 @@ import { StaggeredMenu } from "@/components/reactbits/StaggeredMenu";
 import { PRODUCT_CONFIG } from "@/lib/config/product";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 import { storage } from "@/lib/storage/localStorageAdapter";
-import { ShieldCheck, CheckCircle2, Sparkles, FileText } from "lucide-react";
+import { ShieldCheck, CheckCircle2, Sparkles } from "lucide-react";
 
 // Self-contained ambient SVG texture for DitherVeil background (0 network dependencies, 100% offline)
 const AMBIENT_DITHER_TEXTURE = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'><rect width='800' height='450' fill='%23090a0c'/><circle cx='400' cy='225' r='180' fill='%2313171e'/><ellipse cx='320' cy='180' rx='160' ry='100' fill='%23181e28'/><path d='M0 450 Q 400 300 800 450 Z' fill='%23111419'/></svg>`;
@@ -25,6 +25,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [reconciliation, setReconciliation] = useState<ReconciledFeedback | null>(null);
   const [showHowItWorks, setShowHowItWorks] = useState(false);
+  const [modalTab, setModalTab] = useState<"architecture" | "evidence">("architecture");
 
   // Load draft or existing session from storage adapter on initial mount
   useEffect(() => {
@@ -139,7 +140,10 @@ export default function Home() {
       <Header
         hasResults={Boolean(reconciliation)}
         onReset={handleReset}
-        onOpenHowItWorks={() => setShowHowItWorks(true)}
+        onOpenHowItWorks={() => {
+          setModalTab("architecture");
+          setShowHowItWorks(true);
+        }}
       />
 
       {/* Staggered Navigation Drawer (Fixed Overlay with Header Trigger) */}
@@ -159,18 +163,28 @@ export default function Home() {
             },
           },
           {
-            label: "Try Examples",
-            link: "#examples",
+            label: "Evaluation",
+            link: "#evaluation",
             onClick: (e) => {
               e.preventDefault();
               scrollToInput();
             },
           },
           {
-            label: "How It Works",
-            link: "#how-it-works",
+            label: "Evidence",
+            link: "#evidence",
             onClick: (e) => {
               e.preventDefault();
+              setModalTab("evidence");
+              setShowHowItWorks(true);
+            },
+          },
+          {
+            label: "About Product",
+            link: "#about",
+            onClick: (e) => {
+              e.preventDefault();
+              setModalTab("architecture");
               setShowHowItWorks(true);
             },
           },
@@ -241,12 +255,35 @@ export default function Home() {
               Transform Messy Feedback Into Actionable Revision Briefs
             </h1>
 
+            {/* Primary Workflow Stepper (Collect → Understand → Reconcile → Review → Act) */}
+            <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-[11px] font-mono text-zinc-400 py-1">
+              <span className="px-2 py-0.5 rounded bg-[#14161a] border border-white/[0.06] text-zinc-300">
+                01 Collect
+              </span>
+              <span className="text-zinc-600">&rarr;</span>
+              <span className="px-2 py-0.5 rounded bg-[#14161a] border border-white/[0.06] text-zinc-300">
+                02 Understand
+              </span>
+              <span className="text-zinc-600">&rarr;</span>
+              <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-semibold">
+                03 Reconcile
+              </span>
+              <span className="text-zinc-600">&rarr;</span>
+              <span className="px-2 py-0.5 rounded bg-[#14161a] border border-white/[0.06] text-zinc-300">
+                04 Review
+              </span>
+              <span className="text-zinc-600">&rarr;</span>
+              <span className="px-2 py-0.5 rounded bg-[#14161a] border border-white/[0.06] text-zinc-300">
+                05 Act
+              </span>
+            </div>
+
             <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl mx-auto">
               Detect contradictory directives, consolidate repeated requests, flag subjective traps, and generate an evidence-backed revision plan in seconds.
             </p>
 
             {/* Trust Micro-Pills */}
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-xs font-mono text-zinc-400">
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs font-mono text-zinc-400">
               <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#14161a] border border-white/[0.06]">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Zero Ungrounded Guesswork</span>
@@ -290,10 +327,11 @@ export default function Home() {
         )}
       </main>
 
-      {/* Engine Architecture & How It Works Modal */}
+      {/* Engine Architecture & Evidence Modal */}
       <HowItWorksModal
         isOpen={showHowItWorks}
         onClose={() => setShowHowItWorks(false)}
+        initialTab={modalTab}
       />
 
       {/* Footer */}

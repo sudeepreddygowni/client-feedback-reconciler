@@ -42,6 +42,30 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({ reconciliati
 
       {/* 2. Primary Results Workspace */}
       <div className="bg-[#0f1115] border border-white/[0.08] rounded-2xl p-5 sm:p-7 shadow-2xl space-y-6">
+        {/* Needs Your Attention Alert Callout (Section 6) */}
+        {hasConflicts && (
+          <div className="bg-amber-500/[0.06] border border-amber-500/30 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div>
+                <strong className="text-amber-300 font-semibold block mb-0.5">
+                  Needs Your Attention: {reconciliation.conflicts.length} Decision{reconciliation.conflicts.length === 1 ? "" : "s"} Required
+                </strong>
+                <span className="text-zinc-300">
+                  Client directives changed mid-stream or contain opposing instructions. Review the side-by-side evidence before implementation.
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab("conflicts")}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-medium text-xs self-start sm:self-center transition cursor-pointer shrink-0"
+            >
+              <span>Review Conflicts</span>
+            </button>
+          </div>
+        )}
+
         {/* Navigation Tabs + Action Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
