@@ -7,16 +7,13 @@ import { AnalysisProgress } from "@/components/AnalysisProgress";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { ResultsContainer } from "@/components/results/ResultsContainer";
 import { HowItWorksModal } from "@/components/HowItWorksModal";
-import { TechText } from "@/components/reactbits/TechText";
-import { DitherVeil } from "@/components/reactbits/DitherVeil";
+import { Preloader } from "@/components/Preloader";
+import { ScrollReveal } from "@/components/reactbits/ScrollReveal";
 import { StaggeredMenu } from "@/components/reactbits/StaggeredMenu";
 import { PRODUCT_CONFIG } from "@/lib/config/product";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 import { storage } from "@/lib/storage/localStorageAdapter";
-import { ShieldCheck, CheckCircle2, Sparkles } from "lucide-react";
-
-// Self-contained ambient SVG texture for DitherVeil background (0 network dependencies, 100% offline)
-const AMBIENT_DITHER_TEXTURE = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'><rect width='800' height='450' fill='%23090a0c'/><circle cx='400' cy='225' r='180' fill='%2313171e'/><ellipse cx='320' cy='180' rx='160' ry='100' fill='%23181e28'/><path d='M0 450 Q 400 300 800 450 Z' fill='%23111419'/></svg>`;
+import { ShieldCheck, GitCompare, FileText, CheckCircle2 } from "lucide-react";
 
 export default function Home() {
   const [rawFeedback, setRawFeedback] = useState("");
@@ -70,7 +67,7 @@ export default function Home() {
   const scrollToInput = () => {
     const el = document.getElementById("input-section");
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
@@ -136,6 +133,9 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#090a0c] text-zinc-100 selection:bg-emerald-500/20 selection:text-emerald-300 relative">
+      {/* Native Branded Preloader (Restrained, short duration, doesn't block app) */}
+      <Preloader />
+
       {/* Top Header */}
       <Header
         hasResults={Boolean(reconciliation)}
@@ -146,7 +146,7 @@ export default function Home() {
         }}
       />
 
-      {/* Staggered Navigation Drawer (Fixed Overlay with Header Trigger) */}
+      {/* Staggered Navigation Drawer (Fixed Overlay, strictly closed by default) */}
       <StaggeredMenu
         position="right"
         isFixed={true}
@@ -198,109 +198,33 @@ export default function Home() {
           },
         ]}
         socialItems={[
-          { label: "YIIC 8.0 Scaler", link: "https://scaler.com" },
-          { label: "Gemini 2.5 Flash", link: "https://ai.google.dev" },
-          { label: "Deterministic Relational Engine", link: "https://github.com" },
+          { label: "YIIC 8.0 Scaler Track", link: "https://scaler.com" },
+          { label: "Google Gemini 2.5 Flash", link: "https://ai.google.dev" },
+          { label: "Deterministic Relational Core", link: "https://github.com" },
         ]}
       />
 
-      {/* Main Workspace */}
-      <main id="workspace" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6 sm:space-y-8 relative z-10">
-        {/* Editorial Hero (Only shown when not reviewing results and not loading) */}
+      {/* Main Content Area */}
+      <main id="workspace" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5 space-y-6 relative z-10">
+        {/* Compact, Product-First Hero (Section 13 & 46: Workspace appears immediately!) */}
         {!reconciliation && !isLoading && (
-          <div className="relative rounded-3xl overflow-hidden py-8 sm:py-12 px-4 sm:px-8 text-center max-w-3xl mx-auto space-y-5">
-            {/* Ambient Background Dither Veil */}
-            <div className="absolute inset-0 pointer-events-none -z-10 opacity-35 overflow-hidden">
-              <DitherVeil
-                src={AMBIENT_DITHER_TEXTURE}
-                pattern="noise"
-                pixelSize={3}
-                inkColor="#090a0c"
-                paperColor="#1f2530"
-                contrast={1.1}
-                revealRadius={140}
-                softness={0.7}
-                className="w-full h-full"
-              />
-            </div>
-
-            {/* Subtle Pill */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#121417]/80 backdrop-blur-sm border border-white/[0.08] text-[11px] font-mono text-zinc-300 shadow-sm">
+          <div className="pt-2 pb-2 max-w-3xl space-y-2">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[10px] font-mono uppercase tracking-widest text-zinc-400">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               <span>{PRODUCT_CONFIG.humanInTheLoopLabel}</span>
             </div>
 
-            {/* TechText Brand Wordmark */}
-            <div className="flex justify-center my-1 select-none">
-              <TechText
-                text={PRODUCT_CONFIG.appName}
-                fontSize={48}
-                fontWeight={800}
-                letterSpacing={0.06}
-                color="#f4f4f6"
-                accentColor="#10b981"
-                reach={140}
-                dashLength={3}
-                dashGap={3}
-                reveal="letter"
-                labels={false}
-                specks={6}
-                sweep={false}
-                speed={0.6}
-                className="h-14 w-60 mx-auto"
-              />
-            </div>
-
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-zinc-100 leading-tight">
-              Transform Messy Feedback Into Actionable Revision Briefs
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-zinc-100 leading-tight">
+              Turn messy client feedback into a decision-ready revision brief.
             </h1>
 
-            {/* Primary Workflow Stepper (Collect → Understand → Reconcile → Review → Act) */}
-            <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-[11px] font-mono text-zinc-400 py-1">
-              <span className="px-2 py-0.5 rounded bg-[#14161a] border border-white/[0.06] text-zinc-300">
-                01 Collect
-              </span>
-              <span className="text-zinc-600">&rarr;</span>
-              <span className="px-2 py-0.5 rounded bg-[#14161a] border border-white/[0.06] text-zinc-300">
-                02 Understand
-              </span>
-              <span className="text-zinc-600">&rarr;</span>
-              <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-semibold">
-                03 Reconcile
-              </span>
-              <span className="text-zinc-600">&rarr;</span>
-              <span className="px-2 py-0.5 rounded bg-[#14161a] border border-white/[0.06] text-zinc-300">
-                04 Review
-              </span>
-              <span className="text-zinc-600">&rarr;</span>
-              <span className="px-2 py-0.5 rounded bg-[#14161a] border border-white/[0.06] text-zinc-300">
-                05 Act
-              </span>
-            </div>
-
-            <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl mx-auto">
-              Detect contradictory directives, consolidate repeated requests, flag subjective traps, and generate an evidence-backed revision plan in seconds.
+            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-2xl font-normal">
+              Reconcile repeated, conflicting, changing, and ambiguous instructions — without taking the final decision away from you.
             </p>
-
-            {/* Trust Micro-Pills */}
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs font-mono text-zinc-400">
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#14161a] border border-white/[0.06]">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Zero Ungrounded Guesswork</span>
-              </div>
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#14161a] border border-white/[0.06]">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Verbatim Quote Citations</span>
-              </div>
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#14161a] border border-white/[0.06]">
-                <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-                <span>Design Balance Strategy</span>
-              </div>
-            </div>
           </div>
         )}
 
-        {/* Input Form (Collapsible when results exist) */}
+        {/* Input Workspace (Primary element — right above the fold!) */}
         {!reconciliation && (
           <div id="input-section">
             <FeedbackInput
@@ -315,15 +239,77 @@ export default function Home() {
           </div>
         )}
 
-        {/* Multi-step Loading Telemetry Animation */}
+        {/* Multi-step Loading Telemetry (Calm, authentic, no fake AI thinking) */}
         {isLoading && <AnalysisProgress />}
 
         {/* Error Display */}
         {error && <ErrorBanner message={error} onRetry={handleSubmit} />}
 
-        {/* Reconciled Results Workspace */}
+        {/* Reconciled Results Workspace (Un-buried editorial document layout) */}
         {reconciliation && !isLoading && (
           <ResultsContainer reconciliation={reconciliation} />
+        )}
+
+        {/* Below the Fold: Editorial Transition & Methodology (Only shown before analysis) */}
+        {!reconciliation && !isLoading && (
+          <div className="pt-6 space-y-12">
+            {/* ScrollReveal Statement (Section 28) */}
+            <ScrollReveal
+              baseOpacity={0.12}
+              enableBlur={true}
+              baseRotation={1.5}
+              blurStrength={5}
+              containerClassName="my-6 max-w-2xl"
+              textClassName="text-base sm:text-xl font-medium text-zinc-300 leading-relaxed font-sans"
+            >
+              Client feedback rarely arrives as one clean decision. Reconcile what changed, what conflicts, and what still needs your decision.
+            </ScrollReveal>
+
+            {/* Editorial 3-Column Product Core & Methodology */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-white/[0.06]">
+              {/* Column 1: The Core Thesis */}
+              <div className="bg-[#101215] border border-white/[0.06] rounded-xl p-4 sm:p-5 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400 font-semibold">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  <span>The North-Star Principle</span>
+                </div>
+                <h4 className="text-sm font-semibold text-zinc-100">
+                  Uncertainty Made Visible
+                </h4>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  The system does not decide what the client meant. Standard AI tools silently hallucinate a choice between conflicting requests. RESOLV isolates opposing statements so the freelancer can confirm client intent before rework begins.
+                </p>
+              </div>
+
+              {/* Column 2: The Workflow */}
+              <div className="bg-[#101215] border border-white/[0.06] rounded-xl p-4 sm:p-5 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+                  <GitCompare className="w-4 h-4 text-zinc-400" />
+                  <span>5-Stage Architecture</span>
+                </div>
+                <h4 className="text-sm font-semibold text-zinc-100">
+                  Collect &rarr; Reconcile &rarr; Act
+                </h4>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Numbered directives from emails, WhatsApp, or Slack are normalized, cross-checked for temporal supersession, and mapped to verbatim quotation citations. Grounded clarification questions are drafted automatically.
+                </p>
+              </div>
+
+              {/* Column 3: Regression Verified Baseline */}
+              <div className="bg-[#101215] border border-white/[0.06] rounded-xl p-4 sm:p-5 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <span>Verified Test Suite</span>
+                </div>
+                <h4 className="text-sm font-semibold text-zinc-100">
+                  39 Adversarial Benchmarks
+                </h4>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Regression verified across TEST 003 (Exact contradiction), TEST 005 (Duplicate detection), TEST 007 (Soft tensions), TEST 008 (Zero invented language), TEST 012 (12-message stress), and TEST 015 (Realistic client thread).
+                </p>
+              </div>
+            </div>
+          </div>
         )}
       </main>
 
@@ -335,10 +321,10 @@ export default function Home() {
       />
 
       {/* Footer */}
-      <footer className="border-t border-white/[0.06] bg-[#090a0c] py-6 sm:py-8 mt-16 text-center text-xs text-zinc-500 relative z-10">
+      <footer className="border-t border-white/[0.06] bg-[#090a0c] py-6 sm:py-8 mt-12 text-center text-xs text-zinc-500 relative z-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-zinc-400">{PRODUCT_CONFIG.appName}</span>
+            <span className="font-semibold text-zinc-300">{PRODUCT_CONFIG.appName}</span>
             <span className="text-zinc-600">&bull;</span>
             <span className="text-zinc-400">{PRODUCT_CONFIG.formalName}</span>
             <span className="text-zinc-600">&bull;</span>

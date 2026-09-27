@@ -1,0 +1,15 @@
+.scroll-reveal {
+  margin: 2rem 0;
+}
+
+.scroll-reveal-text {
+  font-size: clamp(1.25rem, 2.8vw, 1.875rem);
+  line-height: 1.45;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #e4e4e7;
+}
+
+.word {
+  display: inline-block;
+}

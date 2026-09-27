@@ -49,10 +49,10 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
         <div>
           <h2 className="text-base sm:text-lg font-semibold text-zinc-100 tracking-tight">
-            Client Feedback Input
+            Client Feedback
           </h2>
           <p className="text-xs sm:text-sm text-zinc-400 mt-0.5">
-            Paste raw client emails, Slack messages, WhatsApp threads, or revision comments.
+            Paste the conversation, messages, notes, or revision requests here.
           </p>
         </div>
 

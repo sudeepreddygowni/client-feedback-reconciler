@@ -91,7 +91,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       preLayerElsRef.current = preLayers;
 
       const offscreen = position === "left" ? -100 : 100;
-      gsap.set([panel, ...preLayers], { xPercent: offscreen, opacity: 1 });
+      gsap.set([panel, ...preLayers], { xPercent: offscreen, opacity: 0, visibility: "hidden" });
       if (preContainer) {
         gsap.set(preContainer, { xPercent: 0, opacity: 1 });
       }
@@ -141,6 +141,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     }
 
     const tl = gsap.timeline({ paused: true });
+    tl.set([panel, ...layers], { visibility: "visible", opacity: 1 }, 0);
 
     layerStates.forEach((ls, i) => {
       tl.fromTo(
@@ -269,6 +270,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         const socialLinks = Array.from(panel.querySelectorAll(".sm-socials-link"));
         if (socialTitle) gsap.set(socialTitle, { opacity: 0 });
         if (socialLinks.length) gsap.set(socialLinks, { y: 25, opacity: 0 });
+        gsap.set(all, { visibility: "hidden", opacity: 0 });
         busyRef.current = false;
       },
     } as any);
@@ -413,6 +415,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       data-position={position}
       data-open={open || undefined}
     >
+      <div className="staggered-menu-backdrop" onClick={closeMenu} aria-hidden="true" />
       <div ref={preLayersRef} className="sm-prelayers" aria-hidden="true">
         {(() => {
           const raw = colors && colors.length ? colors.slice(0, 4) : ["#131518", "#181b20"];
