@@ -512,7 +512,7 @@ export default function Home() {
 
                   <div className="space-y-4">
                     <p className="text-zinc-100 font-medium text-lg">
-                      RESOLV isolates opposing statements for human review.
+                      Client Feedback Reconciler isolates opposing statements for human review.
                     </p>
                     <p>
                       The model extracts atomic requirements, maps temporal relationships, and produces verbatim quotation citations. It flags unresolved conflicts so the freelancer can confirm intent with the client before rework begins.
