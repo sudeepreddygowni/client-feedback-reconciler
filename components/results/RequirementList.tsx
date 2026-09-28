@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState } from "react";
 import { Check, Filter, Quote, Tag, Layers } from "lucide-react";
 import { RequirementItem, DuplicateItem } from "@/lib/schemas/reconciliation";
@@ -27,22 +25,22 @@ export const RequirementList: React.FC<RequirementListProps> = ({
   const getPriorityStyle = (priority: RequirementItem["priority"]) => {
     switch (priority) {
       case "high":
-        return "bg-rose-500/10 text-rose-300 border-rose-500/25";
+        return "bg-rose-500/10 text-rose-300 border-rose-500/20";
       case "medium":
-        return "bg-amber-500/10 text-amber-300 border-amber-500/25";
+        return "bg-amber-500/10 text-amber-300 border-amber-500/20";
       case "low":
-        return "bg-zinc-800 text-zinc-300 border-white/[0.08]";
+        return "bg-zinc-800/80 text-zinc-400 border-white/[0.06]";
     }
   };
 
   const getComplexityBadge = (complexity: RequirementItem["complexity"]) => {
     switch (complexity) {
       case "quick_fix":
-        return { label: "Quick Fix", style: "text-emerald-300 bg-emerald-500/10 border-emerald-500/25" };
+        return { label: "Quick Fix", style: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" };
       case "moderate":
-        return { label: "Moderate", style: "text-sky-300 bg-sky-500/10 border-sky-500/25" };
+        return { label: "Moderate", style: "text-sky-300 bg-sky-500/10 border-sky-500/20" };
       case "major_rework":
-        return { label: "Major Rework", style: "text-purple-300 bg-purple-500/10 border-purple-500/25" };
+        return { label: "Major Rework", style: "text-purple-300 bg-purple-500/10 border-purple-500/20" };
     }
   };
 
@@ -56,10 +54,10 @@ export const RequirementList: React.FC<RequirementListProps> = ({
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-lg text-xs transition cursor-pointer font-medium whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-md text-xs transition cursor-pointer font-medium whitespace-nowrap ${
                 selectedCategory === cat
-                  ? "bg-zinc-200 text-zinc-950 font-semibold shadow-sm"
-                  : "bg-[#141619] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] hover:border-white/[0.14]"
+                  ? "bg-zinc-200 text-zinc-950 shadow-sm"
+                  : "bg-[#141619] text-zinc-400 hover:text-zinc-200 border border-white/[0.05] hover:border-white/[0.12]"
               }`}
             >
               {cat === "all" ? `All Tasks (${requirements.length})` : cat}
@@ -69,34 +67,34 @@ export const RequirementList: React.FC<RequirementListProps> = ({
       )}
 
       {/* Actionable Requirement Cards */}
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         {filtered.map((req) => {
           const compBadge = getComplexityBadge(req.complexity);
           return (
             <div
               key={req.id}
-              className="bg-[#101215] border border-white/[0.08] hover:border-white/[0.16] rounded-2xl p-4 sm:p-5 transition shadow-sm space-y-3"
+              className="bg-[#101214] border border-white/[0.09] hover:border-white/[0.16] rounded-xl p-4 sm:p-5 transition shadow-sm space-y-3"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
-                    <Check className="w-3.5 h-3.5" />
+                  <div className="w-5 h-5 rounded bg-[#16181b] border border-white/[0.1] flex items-center justify-center text-zinc-300 shrink-0 mt-0.5">
+                    <Check className="w-3 h-3" />
                   </div>
                   <div className="space-y-1">
-                    <h4 className="text-sm sm:text-base font-semibold text-zinc-100 tracking-tight leading-snug">
+                    <h4 className="text-sm font-medium text-zinc-100 tracking-tight leading-snug">
                       {req.title}
                     </h4>
-                    <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-normal">
+                    <p className="text-xs text-zinc-400 leading-relaxed font-normal">
                       {req.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 self-start shrink-0 font-mono text-[10px]">
-                  <span className={`px-2.5 py-0.5 rounded-full border uppercase tracking-wider font-semibold ${getPriorityStyle(req.priority)}`}>
+                <div className="flex items-center gap-1.5 self-start shrink-0 font-mono text-[10px]">
+                  <span className={`px-2 py-0.5 rounded border uppercase tracking-wider font-medium ${getPriorityStyle(req.priority)}`}>
                     {req.priority}
                   </span>
-                  <span className={`px-2.5 py-0.5 rounded-full border tracking-tight font-medium ${compBadge.style}`}>
+                  <span className={`px-2 py-0.5 rounded border tracking-tight font-medium ${compBadge.style}`}>
                     {compBadge.label}
                   </span>
                 </div>
@@ -108,17 +106,17 @@ export const RequirementList: React.FC<RequirementListProps> = ({
                 if (!linkedDup || linkedDup.occurrences.length <= 1) return null;
                 const occText = linkedDup.occurrences.map((o) => `Msg #${o.messageIndex}`).join(" ↔ ");
                 return (
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#14161a] border border-white/[0.08] text-xs text-zinc-300">
-                    <Layers className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    <span className="font-mono text-[11px] text-zinc-400">Consolidated Repeated Feedback:</span>
-                    <span className="font-mono text-[11px] text-emerald-400 font-semibold">{occText}</span>
-                    <span className="text-[11px] text-zinc-500 hidden md:inline">({linkedDup.consolidatedStatement})</span>
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#15181b] border border-white/[0.08] text-xs text-zinc-300">
+                    <Layers className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                    <span className="font-mono text-[11px] text-zinc-400">Repeated Request:</span>
+                    <span className="font-mono text-[11px] text-emerald-400 font-medium">{occText}</span>
+                    <span className="text-[11px] text-zinc-500 hidden sm:inline">({linkedDup.consolidatedStatement})</span>
                   </div>
                 );
               })()}
 
               {/* Card Footer: Category & Evidence Trigger */}
-              <div className="flex items-center justify-between pt-3 border-t border-white/[0.04] text-xs">
+              <div className="flex items-center justify-between pt-2.5 border-t border-white/[0.04] text-xs">
                 <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 font-mono">
                   <Tag className="w-3 h-3 text-zinc-600" />
                   <span>{req.category}</span>
@@ -127,10 +125,10 @@ export const RequirementList: React.FC<RequirementListProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenEvidence(req)}
-                  className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-100 transition cursor-pointer font-medium px-2.5 py-1 rounded-md hover:bg-white/[0.04]"
+                  className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200 transition cursor-pointer font-medium"
                 >
-                  <Quote className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>View Evidence ({req.evidence.length} {req.evidence.length === 1 ? "source" : "sources"})</span>
+                  <Quote className="w-3 h-3 text-zinc-500" />
+                  <span>View Evidence ({req.evidence.length})</span>
                 </button>
               </div>
             </div>
@@ -140,5 +138,3 @@ export const RequirementList: React.FC<RequirementListProps> = ({
     </div>
   );
 };
-
-export default RequirementList;

@@ -6,14 +6,9 @@ import { FeedbackInput } from "@/components/FeedbackInput";
 import { AnalysisProgress } from "@/components/AnalysisProgress";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { ResultsContainer } from "@/components/results/ResultsContainer";
-import { HowItWorksModal } from "@/components/HowItWorksModal";
-import { Preloader } from "@/components/Preloader";
-import { ScrollReveal } from "@/components/reactbits/ScrollReveal";
-import { StaggeredMenu } from "@/components/reactbits/StaggeredMenu";
-import { PRODUCT_CONFIG } from "@/lib/config/product";
+import { StaggeredMenu } from "@/components/StaggeredMenu";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 import { storage } from "@/lib/storage/localStorageAdapter";
-import { ShieldCheck, GitCompare, FileText, CheckCircle2 } from "lucide-react";
 
 export default function Home() {
   const [rawFeedback, setRawFeedback] = useState("");
@@ -21,8 +16,6 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reconciliation, setReconciliation] = useState<ReconciledFeedback | null>(null);
-  const [showHowItWorks, setShowHowItWorks] = useState(false);
-  const [modalTab, setModalTab] = useState<"architecture" | "evidence">("architecture");
 
   // Load draft or existing session from storage adapter on initial mount
   useEffect(() => {
@@ -62,13 +55,6 @@ export default function Home() {
   const handleReset = async () => {
     setReconciliation(null);
     setError(null);
-  };
-
-  const scrollToInput = () => {
-    const el = document.getElementById("input-section");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
   };
 
   const handleSubmit = async () => {
@@ -131,102 +117,680 @@ export default function Home() {
     }
   };
 
+  const scrollToWorkspace = () => {
+    const el = document.getElementById("workspace");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const menuItems = [
+    {
+      label: "Prologue",
+      ariaLabel: "Go to prologue",
+      link: "#prologue",
+      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+        e.preventDefault();
+        document.getElementById("prologue")?.scrollIntoView({ behavior: "smooth" });
+      },
+    },
+    {
+      label: "The Problem",
+      ariaLabel: "Go to problem breakdown",
+      link: "#problem",
+      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+        e.preventDefault();
+        document.getElementById("problem")?.scrollIntoView({ behavior: "smooth" });
+      },
+    },
+    {
+      label: "The Tension",
+      ariaLabel: "Go to tension analysis",
+      link: "#tension",
+      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+        e.preventDefault();
+        document.getElementById("tension")?.scrollIntoView({ behavior: "smooth" });
+      },
+    },
+    {
+      label: "The Insight",
+      ariaLabel: "Go to core insight",
+      link: "#philosophy",
+      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+        e.preventDefault();
+        document.getElementById("philosophy")?.scrollIntoView({ behavior: "smooth" });
+      },
+    },
+    {
+      label: "The System",
+      ariaLabel: "Go to 5-stage architecture",
+      link: "#system",
+      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+        e.preventDefault();
+        document.getElementById("system")?.scrollIntoView({ behavior: "smooth" });
+      },
+    },
+    {
+      label: "Workspace",
+      ariaLabel: "Go to working workspace",
+      link: "#workspace",
+      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+        e.preventDefault();
+        scrollToWorkspace();
+      },
+    },
+  ];
+
+  const socialItems = [
+    { label: "YIIC 8.0 Scaler Track", link: "https://scaler.com" },
+    { label: "Google Gemini 2.5 Flash", link: "https://ai.google.dev" },
+    { label: "Deterministic Relational Core", link: "https://github.com" },
+  ];
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#090a0c] text-zinc-100 selection:bg-emerald-500/20 selection:text-emerald-300 relative">
-      {/* Native Branded Preloader (Restrained, short duration, doesn't block app) */}
-      <Preloader />
+    <div className="min-h-screen flex flex-col bg-[#090a0c] text-zinc-100 selection:bg-emerald-500/20 selection:text-emerald-300">
+      <Header hasResults={Boolean(reconciliation)} onReset={handleReset} />
 
-      {/* Top Header */}
-      <Header
-        hasResults={Boolean(reconciliation)}
-        onReset={handleReset}
-        onOpenHowItWorks={() => {
-          setModalTab("architecture");
-          setShowHowItWorks(true);
-        }}
-      />
-
-      {/* Staggered Navigation Drawer (Fixed Overlay, strictly closed by default) */}
       <StaggeredMenu
         position="right"
         isFixed={true}
+        items={menuItems}
+        socialItems={socialItems}
         displaySocials={true}
         displayItemNumbering={true}
+        menuButtonColor="#f4f4f6"
+        openMenuButtonColor="#10b981"
+        changeMenuColorOnOpen={true}
+        colors={['#181a20', '#10b981']}
         accentColor="#10b981"
-        items={[
-          {
-            label: "Workspace",
-            link: "#workspace",
-            onClick: (e) => {
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            },
-          },
-          {
-            label: "Evaluation",
-            link: "#evaluation",
-            onClick: (e) => {
-              e.preventDefault();
-              scrollToInput();
-            },
-          },
-          {
-            label: "Evidence",
-            link: "#evidence",
-            onClick: (e) => {
-              e.preventDefault();
-              setModalTab("evidence");
-              setShowHowItWorks(true);
-            },
-          },
-          {
-            label: "About Product",
-            link: "#about",
-            onClick: (e) => {
-              e.preventDefault();
-              setModalTab("architecture");
-              setShowHowItWorks(true);
-            },
-          },
-          {
-            label: "Reset Session",
-            link: "#reset",
-            onClick: (e) => {
-              e.preventDefault();
-              handleReset();
-            },
-          },
-        ]}
-        socialItems={[
-          { label: "YIIC 8.0 Scaler Track", link: "https://scaler.com" },
-          { label: "Google Gemini 2.5 Flash", link: "https://ai.google.dev" },
-          { label: "Deterministic Relational Core", link: "https://github.com" },
-        ]}
       />
 
-      {/* Main Content Area */}
-      <main id="workspace" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5 space-y-6 relative z-10">
-        {/* Compact, Product-First Hero (Section 13 & 46: Workspace appears immediately!) */}
-        {!reconciliation && !isLoading && (
-          <div className="pt-2 pb-2 max-w-3xl space-y-2">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[10px] font-mono uppercase tracking-widest text-zinc-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span>{PRODUCT_CONFIG.humanInTheLoopLabel}</span>
-            </div>
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-12 sm:space-y-16">
+        {/* Active Analysis & Results View */}
+        {(reconciliation || isLoading || error) && (
+          <div className="space-y-6 pt-4">
+            {/* Multi-step Loading Animation */}
+            {isLoading && <AnalysisProgress />}
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-zinc-100 leading-tight">
-              Turn messy client feedback into a decision-ready revision brief.
-            </h1>
+            {/* Error Display */}
+            {error && <ErrorBanner message={error} onRetry={handleSubmit} />}
 
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-2xl font-normal">
-              Reconcile repeated, conflicting, changing, and ambiguous instructions — without taking the final decision away from you.
-            </p>
+            {/* Reconciled Results Workspace */}
+            {reconciliation && !isLoading && (
+              <ResultsContainer reconciliation={reconciliation} />
+            )}
           </div>
         )}
 
-        {/* Input Workspace (Primary element — right above the fold!) */}
+        {/* Narrative Landing Experience (Displayed when no active results) */}
+        {!reconciliation && !isLoading && (
+          <>
+            {/* ======================================================== */}
+            {/* SECTION 01 — OPENING ATMOSPHERE                          */}
+            {/* ======================================================== */}
+            <section id="prologue" className="pt-4 sm:pt-8 pb-16 sm:pb-24 border-b border-white/[0.06] scroll-mt-24">
+              <div className="flex flex-col space-y-8 sm:space-y-12">
+                <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                  <span className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    <span>01 / Prologue</span>
+                  </span>
+                  <span>Authentic Client Threads &bull; Temporal Directives</span>
+                </div>
+
+                <div className="max-w-4xl space-y-4">
+                  <h1 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-zinc-100 leading-[1.08] font-sans">
+                    Client feedback is rarely a single instruction.
+                  </h1>
+                  <p className="text-sm sm:text-base text-zinc-400 max-w-2xl font-normal leading-relaxed">
+                    It arrives across fragmented channels at all hours. Unorganized, overlapping, and constantly revising itself.
+                  </p>
+                </div>
+
+                {/* Static Fine-Art Opening Visual */}
+                <div className="relative rounded-xl overflow-hidden border border-white/[0.08] bg-[#101214] shadow-2xl aspect-[16/9] max-h-[520px]">
+                  <img
+                    src="/images/opening_atmosphere.jpg"
+                    alt="Architectural still life of scattered revision notes, drafts, and typography studies"
+                    className="w-full h-full object-cover object-center filter brightness-[0.92] contrast-[1.05]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#090a0c] via-transparent to-transparent opacity-80" />
+                  <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 flex items-center gap-3 font-mono text-[10px] sm:text-xs text-zinc-300 tracking-wider">
+                    <span className="px-2 py-0.5 rounded bg-black/70 backdrop-blur-md border border-white/10">
+                      FIG. 01 — UNSTRUCTURED DIRECTIVES IN FLUX
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 text-xs font-mono text-zinc-400">
+                  <span>EXPLORE THE ANATOMY OF FEEDBACK BREAKDOWN</span>
+                  <a
+                    href="#problem"
+                    className="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 transition-colors"
+                  >
+                    <span>Read the thesis</span>
+                    <span>&darr;</span>
+                  </a>
+                </div>
+              </div>
+            </section>
+
+            {/* ======================================================== */}
+            {/* SECTION 02 — THE PROBLEM                                 */}
+            {/* ======================================================== */}
+            <section id="problem" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
+              <div className="space-y-10 sm:space-y-14">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span>02 / The Problem</span>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                  <div className="lg:col-span-6 space-y-6">
+                    <h2 className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-zinc-100 leading-tight">
+                      Feedback doesn&rsquo;t arrive as a specification.
+                    </h2>
+                    <div className="space-y-4 text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
+                      <p>
+                        It arrives as quick messages. Corrections sent at midnight. Annotated screenshots. Follow-ups that contradict earlier emails. Changes of mind.
+                      </p>
+                      <p>
+                        A client doesn&rsquo;t maintain a changelog. They think out loud in the communication channel closest at hand.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Composition of Authentic Feedback Snippets */}
+                  <div className="lg:col-span-6 space-y-3">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-2">
+                      Typical client thread &bull; 72 hours of revisions
+                    </div>
+
+                    <div className="space-y-2.5 font-mono text-xs">
+                      <div className="bg-[#121418] border border-white/[0.08] rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
+                        <div className="flex items-center justify-between text-[10px] text-zinc-400">
+                          <span>SLACK #GENERAL &bull; SENDER: SARAH (CLIENT)</span>
+                          <span>MON 10:14 AM</span>
+                        </div>
+                        <p className="text-zinc-200 font-sans text-sm">&ldquo;Make the hero section bigger and minimal.&rdquo;</p>
+                      </div>
+
+                      <div className="bg-[#121418] border border-white/[0.08] rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
+                        <div className="flex items-center justify-between text-[10px] text-zinc-400">
+                          <span>EMAIL THREAD &bull; SENDER: MARK (STAKEHOLDER)</span>
+                          <span>MON 11:20 AM</span>
+                        </div>
+                        <p className="text-zinc-200 font-sans text-sm">&ldquo;Use the old navy blue for the CTA.&rdquo;</p>
+                      </div>
+
+                      <div className="bg-[#14161b] border border-amber-500/20 rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
+                        <div className="flex items-center justify-between text-[10px] text-amber-400">
+                          <span>WHATSAPP VOICE NOTE &bull; SENDER: SARAH</span>
+                          <span>TUE 02:45 PM &bull; CONTRADICTION</span>
+                        </div>
+                        <p className="text-zinc-200 font-sans text-sm">&ldquo;Actually wait, the new electric green CTA looks much punchier. Let&rsquo;s stick with that.&rdquo;</p>
+                      </div>
+
+                      <div className="bg-[#14161b] border border-rose-500/20 rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
+                        <div className="flex items-center justify-between text-[10px] text-rose-400">
+                          <span>SLACK DM &bull; SENDER: FOUNDER</span>
+                          <span>WED 09:12 AM &bull; PARADOX</span>
+                        </div>
+                        <p className="text-zinc-200 font-sans text-sm">&ldquo;Move the button below the hero — wait, don&rsquo;t change the hero at all.&rdquo;</p>
+                      </div>
+
+                      <div className="bg-[#121418] border border-white/[0.08] rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
+                        <div className="flex items-center justify-between text-[10px] text-zinc-400">
+                          <span>EMAIL THREAD &bull; SENDER: SARAH</span>
+                          <span>WED 05:30 PM</span>
+                        </div>
+                        <p className="text-zinc-200 font-sans text-sm">&ldquo;Remove the pricing table, wait scratch that, keep it compact with 2 tiers.&rdquo;</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* ======================================================== */}
+            {/* SECTION 03 — THE TENSION                                 */}
+            {/* ======================================================== */}
+            <section id="tension" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
+              <div className="space-y-12 sm:space-y-16">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span>03 / The Tension</span>
+                </div>
+
+                <div className="max-w-3xl space-y-6">
+                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-zinc-100 leading-[1.08]">
+                    Volume isn&rsquo;t the problem.
+                    <br />
+                    <span className="text-zinc-400">Uncertainty is.</span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
+                    One message is easy. Twenty messages crossing over WhatsApp, Slack, and email threads are not. When feedback diverges, the cost of guessing wrong is hours of unbillable rework.
+                  </p>
+                </div>
+
+                {/* Technical Converging Lines Visual */}
+                <div className="relative rounded-xl overflow-hidden border border-white/[0.08] bg-[#101214] shadow-2xl aspect-[16/9] max-h-[460px]">
+                  <img
+                    src="/images/converging_systems.jpg"
+                    alt="Technical schematic illustrating intersecting feedback coordinate vectors"
+                    className="w-full h-full object-cover object-center filter brightness-[0.88] contrast-[1.05]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#090a0c] via-transparent to-transparent opacity-70" />
+                  <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 flex items-center gap-3 font-mono text-[10px] sm:text-xs text-zinc-300 tracking-wider">
+                    <span className="px-2 py-0.5 rounded bg-black/70 backdrop-blur-md border border-white/10">
+                      FIG. 02 — VECTOR INTERSECTION & CONFLICT RESOLUTION
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* ======================================================== */}
+            {/* SECTION 04 — THE BREAKDOWN                               */}
+            {/* ======================================================== */}
+            <section id="breakdown" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
+              <div className="space-y-12 sm:space-y-16">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span>04 / The Breakdown</span>
+                </div>
+
+                <div className="max-w-3xl space-y-4">
+                  <h2 className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-zinc-100 leading-tight">
+                    When instructions change, the latest message isn&rsquo;t always the clearest one.
+                  </h2>
+                  <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
+                    Repeated requests look like new work. Old instructions stay mixed with fresh ones. Two valid messages point in opposite directions. And subjective traps hide inside otherwise simple sentences.
+                  </p>
+                </div>
+
+                {/* Pure HTML/CSS Relational Diagram */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-[#101215] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between space-y-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
+                        <span>RELATION 01</span>
+                        <span className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">REPEATS</span>
+                      </div>
+                      <h4 className="text-sm font-semibold text-zinc-200">Semantic Duplication</h4>
+                      <p className="text-xs text-zinc-400 leading-relaxed font-mono">
+                        MSG 01 &rarr; &ldquo;Keep layout clean&rdquo;<br />
+                        MSG 04 &rarr; &ldquo;Don&rsquo;t clutter page&rdquo;
+                      </p>
+                    </div>
+                    <div className="text-[11px] text-zinc-400 border-t border-white/[0.06] pt-3">
+                      Collapsed into 1 requirement with multi-source citation.
+                    </div>
+                  </div>
+
+                  <div className="bg-[#101215] border border-amber-500/20 rounded-xl p-5 flex flex-col justify-between space-y-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
+                        <span>RELATION 02</span>
+                        <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">CONTRADICTS</span>
+                      </div>
+                      <h4 className="text-sm font-semibold text-zinc-200">Hard Contradiction</h4>
+                      <p className="text-xs text-zinc-400 leading-relaxed font-mono">
+                        MSG 02 &rarr; &ldquo;Use classic navy blue&rdquo;<br />
+                        MSG 05 &rarr; &ldquo;Electric green looks better&rdquo;
+                      </p>
+                    </div>
+                    <div className="text-[11px] text-zinc-400 border-t border-white/[0.06] pt-3">
+                      Flagged as unresolved. Requires human confirmation before code changes.
+                    </div>
+                  </div>
+
+                  <div className="bg-[#101215] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between space-y-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
+                        <span>RELATION 03</span>
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">SUPERSEDES</span>
+                      </div>
+                      <h4 className="text-sm font-semibold text-zinc-200">Temporal Supersession</h4>
+                      <p className="text-xs text-zinc-400 leading-relaxed font-mono">
+                        MSG 06 &rarr; &ldquo;Remove pricing table&rdquo;<br />
+                        MSG 07 &rarr; &ldquo;Scratch that, keep 2 tiers&rdquo;
+                      </p>
+                    </div>
+                    <div className="text-[11px] text-zinc-400 border-t border-white/[0.06] pt-3">
+                      Earlier directive invalidated by explicit subsequent correction.
+                    </div>
+                  </div>
+
+                  <div className="bg-[#101215] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between space-y-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
+                        <span>RELATION 04</span>
+                        <span className="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20">AMBIGUOUS</span>
+                      </div>
+                      <h4 className="text-sm font-semibold text-zinc-200">Subjective Buzzword</h4>
+                      <p className="text-xs text-zinc-400 leading-relaxed font-mono">
+                        MSG 08 &rarr; &ldquo;Make it pop&rdquo;<br />
+                        MSG 09 &rarr; &ldquo;Feel more corporate&rdquo;
+                      </p>
+                    </div>
+                    <div className="text-[11px] text-zinc-400 border-t border-white/[0.06] pt-3">
+                      Identified as ungrounded aesthetic intent. Formulates clarification prompt.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* ======================================================== */}
+            {/* SECTION 05 — THE INSIGHT                                 */}
+            {/* ======================================================== */}
+            <section id="philosophy" className="py-20 sm:py-32 border-b border-white/[0.06] scroll-mt-24">
+              <div className="max-w-4xl space-y-8 sm:space-y-12">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-emerald-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span>05 / The Insight</span>
+                </div>
+
+                <div className="space-y-4 sm:space-y-6">
+                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-zinc-100 leading-[1.08]">
+                    Don’t make the AI decide.
+                    <br />
+                    <span className="text-emerald-400">Make the uncertainty visible.</span>
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4 border-t border-white/[0.08] text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
+                  <div className="space-y-4">
+                    <p className="text-zinc-100 font-medium text-lg">
+                      Standard generative AI silently hallucinates a choice.
+                    </p>
+                    <p>
+                      When given two conflicting instructions, standard chatbots pick one without telling you, invent an ungrounded middle ground, or guess client intent. That results in wasted engineering hours and awkward client reviews.
+                    </p>
+                  </div>
+
+                  <div className="space-y-4">
+                    <p className="text-zinc-100 font-medium text-lg">
+                      RESOLV isolates opposing statements for human review.
+                    </p>
+                    <p>
+                      The model extracts atomic requirements, maps temporal relationships, and produces verbatim quotation citations. It flags unresolved conflicts so the freelancer can confirm intent with the client before rework begins.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* ======================================================== */}
+            {/* SECTION 06 — THE PRODUCT & 5-STAGE PIPELINE              */}
+            {/* ======================================================== */}
+            <section id="system" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
+              <div className="space-y-12 sm:space-y-16">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span>06 / The System</span>
+                </div>
+
+                <div className="max-w-3xl space-y-4">
+                  <h2 className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-zinc-100 leading-tight">
+                    Turn messy feedback into a revision brief you can actually use.
+                  </h2>
+                  <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
+                    Client Feedback Reconciler brings scattered instructions together, identifies relationships between them, and surfaces what needs your attention.
+                  </p>
+                </div>
+
+                {/* 5-Stage Pipeline */}
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-3 border-t border-b border-white/[0.08] py-8">
+                  <div className="space-y-2 p-3">
+                    <span className="text-[10px] font-mono text-zinc-400 uppercase">Stage 01</span>
+                    <h4 className="text-base font-semibold text-zinc-100">Collect</h4>
+                    <p className="text-xs text-zinc-400 leading-relaxed">
+                      Ingests raw unstructured text from emails, WhatsApp notes, or Slack transcripts.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2 p-3 border-t md:border-t-0 md:border-l border-white/[0.06]">
+                    <span className="text-[10px] font-mono text-zinc-400 uppercase">Stage 02</span>
+                    <h4 className="text-base font-semibold text-zinc-100">Normalize</h4>
+                    <p className="text-xs text-zinc-400 leading-relaxed">
+                      Extracts atomic directives into clean, numbered statements with exact source quotes.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2 p-3 border-t md:border-t-0 md:border-l border-white/[0.06]">
+                    <span className="text-[10px] font-mono text-zinc-400 uppercase">Stage 03</span>
+                    <h4 className="text-base font-semibold text-zinc-100">Reconcile</h4>
+                    <p className="text-xs text-zinc-400 leading-relaxed">
+                      Detects direct contradictions, temporal supersessions, and repeated requests.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2 p-3 border-t md:border-t-0 md:border-l border-white/[0.06]">
+                    <span className="text-[10px] font-mono text-zinc-400 uppercase">Stage 04</span>
+                    <h4 className="text-base font-semibold text-zinc-100">Ground</h4>
+                    <p className="text-xs text-zinc-400 leading-relaxed">
+                      Identifies subjective traps and formulates grounded client clarification options.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2 p-3 border-t md:border-t-0 md:border-l border-white/[0.06]">
+                    <span className="text-[10px] font-mono text-zinc-400 uppercase">Stage 05</span>
+                    <h4 className="text-base font-semibold text-zinc-100">Act</h4>
+                    <p className="text-xs text-zinc-400 leading-relaxed">
+                      Exports a decision-ready revision brief ready to paste into task trackers or client emails.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* ======================================================== */}
+            {/* SECTION 07 — THE DUALITY                                 */}
+            {/* ======================================================== */}
+            <section id="architecture" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
+              <div className="space-y-12 sm:space-y-16">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span>07 / System Duality</span>
+                </div>
+
+                <div className="max-w-3xl space-y-4">
+                  <h2 className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-zinc-100 leading-tight">
+                    AI organizes the uncertainty.
+                    <br />
+                    <span className="text-zinc-400">You make the decision.</span>
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {/* Column 1: What System Finds */}
+                  <div className="bg-[#101215] border border-white/[0.08] rounded-xl p-6 sm:p-8 space-y-6">
+                    <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+                      <span className="text-xs font-mono uppercase tracking-wider text-zinc-400">PIPELINE ANALYSIS</span>
+                      <span className="text-xs font-semibold text-zinc-200">What The System Finds</span>
+                    </div>
+                    <ul className="space-y-4 text-xs sm:text-sm text-zinc-400 font-mono">
+                      <li className="flex items-start gap-3">
+                        <span className="text-emerald-400 mt-0.5">&bull;</span>
+                        <div>
+                          <strong className="text-zinc-100 font-sans block text-sm">Atomic Requirements</strong>
+                          Normalized actionable directives stripped of conversation noise.
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <span className="text-emerald-400 mt-0.5">&bull;</span>
+                        <div>
+                          <strong className="text-zinc-100 font-sans block text-sm">Semantic Duplicates</strong>
+                          Instructions repeated across different messages collapsed into single points.
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <span className="text-amber-400 mt-0.5">&bull;</span>
+                        <div>
+                          <strong className="text-zinc-100 font-sans block text-sm">Hard Contradictions</strong>
+                          Opposing client statements that cannot both be satisfied simultaneously.
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <span className="text-emerald-400 mt-0.5">&bull;</span>
+                        <div>
+                          <strong className="text-zinc-100 font-sans block text-sm">Temporal Supersessions</strong>
+                          Earlier instructions explicitly overridden by subsequent client corrections.
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <span className="text-purple-400 mt-0.5">&bull;</span>
+                        <div>
+                          <strong className="text-zinc-100 font-sans block text-sm">Subjective Ambiguities</strong>
+                          Vague aesthetic requests flagged for client clarification before rework.
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* Column 2: What You Decide */}
+                  <div className="bg-[#101215] border border-white/[0.08] rounded-xl p-6 sm:p-8 space-y-6">
+                    <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+                      <span className="text-xs font-mono uppercase tracking-wider text-emerald-400">HUMAN CONTROL</span>
+                      <span className="text-xs font-semibold text-zinc-200">What You Decide</span>
+                    </div>
+                    <ul className="space-y-4 text-xs sm:text-sm text-zinc-400 font-mono">
+                      <li className="flex items-start gap-3">
+                        <span className="text-emerald-400 mt-0.5">&rarr;</span>
+                        <div>
+                          <strong className="text-zinc-100 font-sans block text-sm">Which Instruction is Current</strong>
+                          Confirm whether temporal supersession applies or if previous version was intentional.
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <span className="text-emerald-400 mt-0.5">&rarr;</span>
+                        <div>
+                          <strong className="text-zinc-100 font-sans block text-sm">Which Conflict to Resolve</strong>
+                          Select the preferred path or prompt the client for final sign-off.
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <span className="text-emerald-400 mt-0.5">&rarr;</span>
+                        <div>
+                          <strong className="text-zinc-100 font-sans block text-sm">What Needs Clarification</strong>
+                          Send back grounded, multi-choice questions instead of guessing intent.
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <span className="text-emerald-400 mt-0.5">&rarr;</span>
+                        <div>
+                          <strong className="text-zinc-100 font-sans block text-sm">Final Scope of Work</strong>
+                          Approve the synthesized revision brief before starting design or code revisions.
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* ======================================================== */}
+            {/* SECTION 08 — TRACEABILITY                                */}
+            {/* ======================================================== */}
+            <section id="evidence" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
+              <div className="space-y-12 sm:space-y-16">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span>08 / Evidence</span>
+                </div>
+
+                <div className="max-w-3xl space-y-4">
+                  <h2 className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-zinc-100 leading-tight">
+                    Don’t just show the answer.
+                    <br />
+                    <span className="text-zinc-400">Show where it came from.</span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
+                    Every reconciled item is backed by verbatim source citations. When a client asks why something was changed, you don’t point to an AI summary — you cite their exact words.
+                  </p>
+                </div>
+
+                {/* Traceability Flow */}
+                <div className="bg-[#101215] border border-white/[0.08] rounded-xl p-6 sm:p-8 space-y-6">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                    VERIFIABLE CITATION CHAIN EXAMPLE
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                    <div className="bg-[#16181c] border border-white/[0.08] rounded-lg p-4 space-y-1">
+                      <span className="text-[10px] font-mono text-zinc-400 block">01 / ATOMIC DIRECTIVE</span>
+                      <p className="text-xs text-zinc-200 font-medium">Revert CTA button to primary navy blue</p>
+                    </div>
+
+                    <div className="flex items-center justify-center font-mono text-zinc-400 text-xs py-2 md:py-0">
+                      <span>&rarr; CITED FROM &rarr;</span>
+                    </div>
+
+                    <div className="bg-[#16181c] border border-white/[0.08] rounded-lg p-4 space-y-1">
+                      <span className="text-[10px] font-mono text-emerald-400 block">02 / VERBATIM QUOTATION</span>
+                      <p className="text-xs text-zinc-300 italic">&ldquo;Can we use the old navy blue for the buttons?&rdquo;</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* ======================================================== */}
+            {/* SECTION 09 & 10 — CALL TO ACTION                         */}
+            {/* ======================================================== */}
+            <section id="try" className="py-20 sm:py-28 text-center space-y-8 border-b border-white/[0.06] scroll-mt-24">
+              <div className="max-w-3xl mx-auto space-y-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#101214] border border-white/[0.08] text-[11px] font-mono text-zinc-300 shadow-sm">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span>Ready To Reconcile</span>
+                </div>
+                <h2 className="text-3xl sm:text-5xl font-medium tracking-tight text-zinc-100 leading-tight">
+                  Ready to reconcile the mess?
+                </h2>
+                <p className="text-sm sm:text-base text-zinc-400 max-w-xl mx-auto leading-relaxed">
+                  Test authentic feedback batches or paste your client thread directly into the reconciliation engine below.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+                <button
+                  type="button"
+                  onClick={scrollToWorkspace}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-all cursor-pointer shadow-lg active:scale-[0.98]"
+                >
+                  <span>Try the Reconciler</span>
+                  <span>&darr;</span>
+                </button>
+                <a
+                  href="#workspace"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium text-zinc-300 bg-[#16181b] hover:bg-[#1f2228] border border-white/[0.1] hover:border-white/[0.2] transition-all cursor-pointer"
+                >
+                  <span>Explore Fixtures</span>
+                </a>
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* ======================================================== */}
+        {/* SECTION 11 — THE RECONCILER WORKSPACE                    */}
+        {/* ======================================================== */}
         {!reconciliation && (
-          <div id="input-section">
+          <section id="workspace" className="pt-4 pb-12 space-y-8 scroll-mt-24">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[10px] font-mono uppercase tracking-widest text-zinc-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span>Working Tool &bull; Local Workspace</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100">
+                Reconciliation Workspace
+              </h3>
+              <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl">
+                Load a pre-configured adversarial test fixture or paste raw messages to run the reconciliation engine.
+              </p>
+            </div>
+
             <FeedbackInput
               rawFeedback={rawFeedback}
               projectContext={projectContext}
@@ -236,99 +800,17 @@ export default function Home() {
               onSubmit={handleSubmit}
               onClear={handleClear}
             />
-          </div>
-        )}
-
-        {/* Multi-step Loading Telemetry (Calm, authentic, no fake AI thinking) */}
-        {isLoading && <AnalysisProgress />}
-
-        {/* Error Display */}
-        {error && <ErrorBanner message={error} onRetry={handleSubmit} />}
-
-        {/* Reconciled Results Workspace (Un-buried editorial document layout) */}
-        {reconciliation && !isLoading && (
-          <ResultsContainer reconciliation={reconciliation} />
-        )}
-
-        {/* Below the Fold: Editorial Transition & Methodology (Only shown before analysis) */}
-        {!reconciliation && !isLoading && (
-          <div className="pt-6 space-y-12">
-            {/* ScrollReveal Statement (Section 28) */}
-            <ScrollReveal
-              baseOpacity={0.12}
-              enableBlur={true}
-              baseRotation={1.5}
-              blurStrength={5}
-              containerClassName="my-6 max-w-2xl"
-              textClassName="text-base sm:text-xl font-medium text-zinc-300 leading-relaxed font-sans"
-            >
-              Client feedback rarely arrives as one clean decision. Reconcile what changed, what conflicts, and what still needs your decision.
-            </ScrollReveal>
-
-            {/* Editorial 3-Column Product Core & Methodology */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-white/[0.06]">
-              {/* Column 1: The Core Thesis */}
-              <div className="bg-[#101215] border border-white/[0.06] rounded-xl p-4 sm:p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400 font-semibold">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                  <span>The North-Star Principle</span>
-                </div>
-                <h4 className="text-sm font-semibold text-zinc-100">
-                  Uncertainty Made Visible
-                </h4>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  The system does not decide what the client meant. Standard AI tools silently hallucinate a choice between conflicting requests. RESOLV isolates opposing statements so the freelancer can confirm client intent before rework begins.
-                </p>
-              </div>
-
-              {/* Column 2: The Workflow */}
-              <div className="bg-[#101215] border border-white/[0.06] rounded-xl p-4 sm:p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 font-semibold">
-                  <GitCompare className="w-4 h-4 text-zinc-400" />
-                  <span>5-Stage Architecture</span>
-                </div>
-                <h4 className="text-sm font-semibold text-zinc-100">
-                  Collect &rarr; Reconcile &rarr; Act
-                </h4>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Numbered directives from emails, WhatsApp, or Slack are normalized, cross-checked for temporal supersession, and mapped to verbatim quotation citations. Grounded clarification questions are drafted automatically.
-                </p>
-              </div>
-
-              {/* Column 3: Regression Verified Baseline */}
-              <div className="bg-[#101215] border border-white/[0.06] rounded-xl p-4 sm:p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 font-semibold">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span>Verified Test Suite</span>
-                </div>
-                <h4 className="text-sm font-semibold text-zinc-100">
-                  39 Adversarial Benchmarks
-                </h4>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Regression verified across TEST 003 (Exact contradiction), TEST 005 (Duplicate detection), TEST 007 (Soft tensions), TEST 008 (Zero invented language), TEST 012 (12-message stress), and TEST 015 (Realistic client thread).
-                </p>
-              </div>
-            </div>
-          </div>
+          </section>
         )}
       </main>
 
-      {/* Engine Architecture & Evidence Modal */}
-      <HowItWorksModal
-        isOpen={showHowItWorks}
-        onClose={() => setShowHowItWorks(false)}
-        initialTab={modalTab}
-      />
-
       {/* Footer */}
-      <footer className="border-t border-white/[0.06] bg-[#090a0c] py-6 sm:py-8 mt-12 text-center text-xs text-zinc-500 relative z-10">
+      <footer className="border-t border-white/[0.06] bg-[#090a0c] py-6 sm:py-8 mt-16 text-center text-xs text-zinc-500">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-zinc-300">{PRODUCT_CONFIG.appName}</span>
+            <span>Client Feedback Reconciler</span>
             <span className="text-zinc-600">&bull;</span>
-            <span className="text-zinc-400">{PRODUCT_CONFIG.formalName}</span>
-            <span className="text-zinc-600">&bull;</span>
-            <span className="text-zinc-500">{PRODUCT_CONFIG.competitionTrack}</span>
+            <span className="text-zinc-400">YIIC 8.0 Scaler Track MVP</span>
           </div>
           <div className="flex items-center gap-3 font-mono text-[11px] text-zinc-400">
             <span>Human-in-the-Loop Architecture</span>
@@ -340,3 +822,4 @@ export default function Home() {
     </div>
   );
 }
+

@@ -1,14 +1,16 @@
-"use client";
+'use client';
 
-import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
-import "./StaggeredMenu.css";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import './StaggeredMenu.css';
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export interface StaggeredMenuItem {
   label: string;
   ariaLabel?: string;
   link: string;
-  onClick?: (e: React.MouseEvent) => void;
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
 export interface StaggeredMenuSocialItem {
@@ -17,7 +19,7 @@ export interface StaggeredMenuSocialItem {
 }
 
 export interface StaggeredMenuProps {
-  position?: "left" | "right";
+  position?: 'left' | 'right';
   colors?: string[];
   items?: StaggeredMenuItem[];
   socialItems?: StaggeredMenuSocialItem[];
@@ -36,45 +38,45 @@ export interface StaggeredMenuProps {
 }
 
 export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
-  position = "right",
-  colors = ["#131518", "#181b20"],
+  position = 'right',
+  colors = ['#1a1d24', '#10b981'],
   items = [],
   socialItems = [],
-  displaySocials = false,
+  displaySocials = true,
   displayItemNumbering = true,
   className,
   logoUrl,
-  menuButtonColor = "#e5e7eb",
-  openMenuButtonColor = "#10b981",
-  accentColor = "#10b981",
+  menuButtonColor = '#f4f4f6',
+  openMenuButtonColor = '#10b981',
+  accentColor = '#10b981',
   changeMenuColorOnOpen = true,
   isFixed = false,
   closeOnClickAway = true,
   onMenuOpen,
-  onMenuClose,
+  onMenuClose
 }) => {
   const [open, setOpen] = useState(false);
   const openRef = useRef(false);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const preLayersRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
+  const preLayersRef = useRef<HTMLDivElement | null>(null);
   const preLayerElsRef = useRef<HTMLElement[]>([]);
-  const plusHRef = useRef<HTMLSpanElement>(null);
-  const plusVRef = useRef<HTMLSpanElement>(null);
-  const iconRef = useRef<HTMLSpanElement>(null);
-  const textInnerRef = useRef<HTMLSpanElement>(null);
-  const textWrapRef = useRef<HTMLSpanElement>(null);
-  const [textLines, setTextLines] = useState(["Menu", "Close"]);
+  const plusHRef = useRef<HTMLSpanElement | null>(null);
+  const plusVRef = useRef<HTMLSpanElement | null>(null);
+  const iconRef = useRef<HTMLSpanElement | null>(null);
+  const textInnerRef = useRef<HTMLSpanElement | null>(null);
+  const textWrapRef = useRef<HTMLSpanElement | null>(null);
+  const [textLines, setTextLines] = useState<string[]>(['Menu', 'Close']);
 
   const openTlRef = useRef<gsap.core.Timeline | null>(null);
   const closeTweenRef = useRef<gsap.core.Tween | null>(null);
   const spinTweenRef = useRef<gsap.core.Tween | null>(null);
   const textCycleAnimRef = useRef<gsap.core.Tween | null>(null);
   const colorTweenRef = useRef<gsap.core.Tween | null>(null);
-  const toggleBtnRef = useRef<HTMLButtonElement>(null);
+  const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
   const busyRef = useRef(false);
   const itemEntranceTweenRef = useRef<gsap.core.Tween | null>(null);
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const ctx = gsap.context(() => {
       const panel = panelRef.current;
       const preContainer = preLayersRef.current;
@@ -86,18 +88,18 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 
       let preLayers: HTMLElement[] = [];
       if (preContainer) {
-        preLayers = Array.from(preContainer.querySelectorAll(".sm-prelayer"));
+        preLayers = Array.from(preContainer.querySelectorAll<HTMLElement>('.sm-prelayer'));
       }
       preLayerElsRef.current = preLayers;
 
-      const offscreen = position === "left" ? -100 : 100;
-      gsap.set([panel, ...preLayers], { xPercent: offscreen, opacity: 0, visibility: "hidden" });
+      const offscreen = position === 'left' ? -100 : 100;
+      gsap.set([panel, ...preLayers], { xPercent: offscreen, opacity: 1, visibility: 'hidden' });
       if (preContainer) {
-        gsap.set(preContainer, { xPercent: 0, opacity: 1 });
+        gsap.set(preContainer, { xPercent: 0, opacity: 1, visibility: 'hidden' });
       }
-      gsap.set(plusH, { transformOrigin: "50% 50%", rotate: 0 });
-      gsap.set(plusV, { transformOrigin: "50% 50%", rotate: 90 });
-      gsap.set(icon, { rotate: 0, transformOrigin: "50% 50%" });
+      gsap.set(plusH, { transformOrigin: '50% 50%', rotate: 0 });
+      gsap.set(plusV, { transformOrigin: '50% 50%', rotate: 90 });
+      gsap.set(icon, { rotate: 0, transformOrigin: '50% 50%' });
       gsap.set(textInner, { yPercent: 0 });
       if (toggleBtnRef.current) gsap.set(toggleBtnRef.current, { color: menuButtonColor });
     });
@@ -107,6 +109,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   const buildOpenTimeline = useCallback(() => {
     const panel = panelRef.current;
     const layers = preLayerElsRef.current;
+    const preContainer = preLayersRef.current;
     if (!panel) return null;
 
     openTlRef.current?.kill();
@@ -116,22 +119,24 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     }
     itemEntranceTweenRef.current?.kill();
 
-    const itemEls = Array.from(panel.querySelectorAll(".sm-panel-itemLabel"));
-    const numberEls = Array.from(
-      panel.querySelectorAll(".sm-panel-list[data-numbering] .sm-panel-item")
-    );
-    const socialTitle = panel.querySelector(".sm-socials-title");
-    const socialLinks = Array.from(panel.querySelectorAll(".sm-socials-link"));
+    const itemEls = Array.from(panel.querySelectorAll<HTMLElement>('.sm-panel-itemLabel'));
+    const numberEls = Array.from(panel.querySelectorAll<HTMLElement>('.sm-panel-list[data-numbering] .sm-panel-item'));
+    const socialTitle = panel.querySelector<HTMLElement>('.sm-socials-title');
+    const socialLinks = Array.from(panel.querySelectorAll<HTMLElement>('.sm-socials-link'));
 
-    const offscreen = position === "left" ? -100 : 100;
-    const layerStates = layers.map((el) => ({ el, start: offscreen }));
+    const offscreen = position === 'left' ? -100 : 100;
+    const layerStates = layers.map(el => ({ el, start: offscreen }));
     const panelStart = offscreen;
+
+    // Ensure elements are visible when timeline begins
+    gsap.set([panel, ...layers], { visibility: 'visible' });
+    if (preContainer) gsap.set(preContainer, { visibility: 'visible' });
 
     if (itemEls.length) {
       gsap.set(itemEls, { yPercent: 140, rotate: 10 });
     }
     if (numberEls.length) {
-      gsap.set(numberEls, { "--sm-num-opacity": 0 } as any);
+      gsap.set(numberEls, { '--sm-num-opacity': 0 });
     }
     if (socialTitle) {
       gsap.set(socialTitle, { opacity: 0 });
@@ -141,15 +146,9 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     }
 
     const tl = gsap.timeline({ paused: true });
-    tl.set([panel, ...layers], { visibility: "visible", opacity: 1 }, 0);
 
     layerStates.forEach((ls, i) => {
-      tl.fromTo(
-        ls.el,
-        { xPercent: ls.start },
-        { xPercent: 0, duration: 0.5, ease: "power4.out" },
-        i * 0.07
-      );
+      tl.fromTo(ls.el, { xPercent: ls.start }, { xPercent: 0, duration: 0.5, ease: 'power4.out' }, i * 0.07);
     });
     const lastTime = layerStates.length ? (layerStates.length - 1) * 0.07 : 0;
     const panelInsertTime = lastTime + (layerStates.length ? 0.08 : 0);
@@ -157,7 +156,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     tl.fromTo(
       panel,
       { xPercent: panelStart },
-      { xPercent: 0, duration: panelDuration, ease: "power4.out" },
+      { xPercent: 0, duration: panelDuration, ease: 'power4.out' },
       panelInsertTime
     );
 
@@ -170,8 +169,8 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
           yPercent: 0,
           rotate: 0,
           duration: 1,
-          ease: "power4.out",
-          stagger: { each: 0.1, from: "start" },
+          ease: 'power4.out',
+          stagger: { each: 0.1, from: 'start' }
         },
         itemsStart
       );
@@ -180,10 +179,10 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
           numberEls,
           {
             duration: 0.6,
-            ease: "power2.out",
-            "--sm-num-opacity": 1,
-            stagger: { each: 0.08, from: "start" },
-          } as any,
+            ease: 'power2.out',
+            '--sm-num-opacity': 1,
+            stagger: { each: 0.08, from: 'start' }
+          },
           itemsStart + 0.1
         );
       }
@@ -197,7 +196,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
           {
             opacity: 1,
             duration: 0.5,
-            ease: "power2.out",
+            ease: 'power2.out'
           },
           socialsStart
         );
@@ -209,11 +208,11 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
             y: 0,
             opacity: 1,
             duration: 0.55,
-            ease: "power3.out",
-            stagger: { each: 0.08, from: "start" },
+            ease: 'power3.out',
+            stagger: { each: 0.08, from: 'start' },
             onComplete: () => {
-              gsap.set(socialLinks, { clearProps: "opacity" });
-            },
+              gsap.set(socialLinks, { clearProps: 'opacity' });
+            }
           },
           socialsStart + 0.04
         );
@@ -229,7 +228,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     busyRef.current = true;
     const tl = buildOpenTimeline();
     if (tl) {
-      tl.eventCallback("onComplete", () => {
+      tl.eventCallback('onComplete', () => {
         busyRef.current = false;
       });
       tl.play(0);
@@ -245,35 +244,36 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 
     const panel = panelRef.current;
     const layers = preLayerElsRef.current;
+    const preContainer = preLayersRef.current;
     if (!panel) return;
 
     const all = [...layers, panel];
     closeTweenRef.current?.kill();
-    const offscreen = position === "left" ? -100 : 100;
+    const offscreen = position === 'left' ? -100 : 100;
     closeTweenRef.current = gsap.to(all, {
       xPercent: offscreen,
       duration: 0.32,
-      ease: "power3.in",
-      overwrite: "auto",
+      ease: 'power3.in',
+      overwrite: 'auto',
       onComplete: () => {
-        const itemEls = Array.from(panel.querySelectorAll(".sm-panel-itemLabel"));
+        gsap.set(all, { visibility: 'hidden' });
+        if (preContainer) gsap.set(preContainer, { visibility: 'hidden' });
+
+        const itemEls = Array.from(panel.querySelectorAll<HTMLElement>('.sm-panel-itemLabel'));
         if (itemEls.length) {
           gsap.set(itemEls, { yPercent: 140, rotate: 10 });
         }
-        const numberEls = Array.from(
-          panel.querySelectorAll(".sm-panel-list[data-numbering] .sm-panel-item")
-        );
+        const numberEls = Array.from(panel.querySelectorAll<HTMLElement>('.sm-panel-list[data-numbering] .sm-panel-item'));
         if (numberEls.length) {
-          gsap.set(numberEls, { "--sm-num-opacity": 0 } as any);
+          gsap.set(numberEls, { '--sm-num-opacity': 0 });
         }
-        const socialTitle = panel.querySelector(".sm-socials-title");
-        const socialLinks = Array.from(panel.querySelectorAll(".sm-socials-link"));
+        const socialTitle = panel.querySelector<HTMLElement>('.sm-socials-title');
+        const socialLinks = Array.from(panel.querySelectorAll<HTMLElement>('.sm-socials-link'));
         if (socialTitle) gsap.set(socialTitle, { opacity: 0 });
         if (socialLinks.length) gsap.set(socialLinks, { y: 25, opacity: 0 });
-        gsap.set(all, { visibility: "hidden", opacity: 0 });
         busyRef.current = false;
-      },
-    } as any);
+      }
+    });
   }, [position]);
 
   const animateIcon = useCallback((opening: boolean) => {
@@ -281,19 +281,9 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     if (!icon) return;
     spinTweenRef.current?.kill();
     if (opening) {
-      spinTweenRef.current = gsap.to(icon, {
-        rotate: 225,
-        duration: 0.8,
-        ease: "power4.out",
-        overwrite: "auto",
-      });
+      spinTweenRef.current = gsap.to(icon, { rotate: 225, duration: 0.8, ease: 'power4.out', overwrite: 'auto' });
     } else {
-      spinTweenRef.current = gsap.to(icon, {
-        rotate: 0,
-        duration: 0.35,
-        ease: "power3.inOut",
-        overwrite: "auto",
-      });
+      spinTweenRef.current = gsap.to(icon, { rotate: 0, duration: 0.35, ease: 'power3.inOut', overwrite: 'auto' });
     }
   }, []);
 
@@ -308,7 +298,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
           color: targetColor,
           delay: 0.18,
           duration: 0.3,
-          ease: "power2.out",
+          ease: 'power2.out'
         });
       } else {
         gsap.set(btn, { color: menuButtonColor });
@@ -317,7 +307,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     [openMenuButtonColor, menuButtonColor, changeMenuColorOnOpen]
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (toggleBtnRef.current) {
       if (changeMenuColorOnOpen) {
         const targetColor = openRef.current ? openMenuButtonColor : menuButtonColor;
@@ -333,13 +323,13 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     if (!inner) return;
     textCycleAnimRef.current?.kill();
 
-    const currentLabel = opening ? "Menu" : "Close";
-    const targetLabel = opening ? "Close" : "Menu";
-    const cycles = 2;
+    const currentLabel = opening ? 'Menu' : 'Close';
+    const targetLabel = opening ? 'Close' : 'Menu';
+    const cycles = 3;
     const seq = [currentLabel];
     let last = currentLabel;
     for (let i = 0; i < cycles; i++) {
-      last = last === "Menu" ? "Close" : "Menu";
+      last = last === 'Menu' ? 'Close' : 'Menu';
       seq.push(last);
     }
     if (last !== targetLabel) seq.push(targetLabel);
@@ -351,8 +341,8 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     const finalShift = ((lineCount - 1) / lineCount) * 100;
     textCycleAnimRef.current = gsap.to(inner, {
       yPercent: -finalShift,
-      duration: 0.4 + lineCount * 0.05,
-      ease: "power4.out",
+      duration: 0.5 + lineCount * 0.07,
+      ease: 'power4.out'
     });
   }, []);
 
@@ -384,7 +374,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     }
   }, [playClose, animateIcon, animateColor, animateText, onMenuClose]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!closeOnClickAway || !open) return;
 
     const handleClickOutside = (event: MouseEvent) => {
@@ -398,40 +388,34 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [closeOnClickAway, open, closeMenu]);
 
   return (
     <div
-      className={
-        (className ? className + " " : "") +
-        "staggered-menu-wrapper" +
-        (isFixed ? " fixed-wrapper" : "")
-      }
-      style={accentColor ? ({ "--sm-accent": accentColor } as any) : undefined}
+      className={(className ? className + ' ' : '') + 'staggered-menu-wrapper' + (isFixed ? ' fixed-wrapper' : '')}
+      style={accentColor ? ({ ['--sm-accent']: accentColor } as React.CSSProperties) : undefined}
       data-position={position}
       data-open={open || undefined}
     >
-      <div className="staggered-menu-backdrop" onClick={closeMenu} aria-hidden="true" />
       <div ref={preLayersRef} className="sm-prelayers" aria-hidden="true">
         {(() => {
-          const raw = colors && colors.length ? colors.slice(0, 4) : ["#131518", "#181b20"];
-          let arr = [...raw];
+          const raw = colors && colors.length ? colors.slice(0, 4) : ['#181a20', '#10b981'];
+          const arr = [...raw];
           if (arr.length >= 3) {
             const mid = Math.floor(arr.length / 2);
             arr.splice(mid, 1);
           }
-          return arr.map((c, i) => (
-            <div key={i} className="sm-prelayer" style={{ background: c }} />
-          ));
+          return arr.map((c, i) => <div key={i} className="sm-prelayer" style={{ background: c }} />);
         })()}
       </div>
+
       <header className="staggered-menu-header" aria-label="Main navigation header">
-        <div className="sm-logo" aria-label="Logo">
-          {logoUrl ? (
+        {logoUrl ? (
+          <div className="sm-logo" aria-label="Logo">
             <img
               src={logoUrl}
               alt="Logo"
@@ -439,13 +423,20 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
               draggable={false}
               width={110}
               height={24}
+              onError={(e) => {
+                const parent = (e.currentTarget as HTMLElement).parentElement;
+                if (parent) parent.style.display = 'none';
+              }}
             />
-          ) : null}
-        </div>
+          </div>
+        ) : (
+          <div className="sm-logo-spacer" />
+        )}
+
         <button
           ref={toggleBtnRef}
           className="sm-toggle"
-          aria-label={open ? "Close menu" : "Open menu"}
+          aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
           aria-controls="staggered-menu-panel"
           onClick={toggleMenu}
@@ -467,18 +458,9 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         </button>
       </header>
 
-      <aside
-        id="staggered-menu-panel"
-        ref={panelRef}
-        className="staggered-menu-panel"
-        aria-hidden={!open}
-      >
+      <aside id="staggered-menu-panel" ref={panelRef} className="staggered-menu-panel" aria-hidden={!open}>
         <div className="sm-panel-inner">
-          <ul
-            className="sm-panel-list"
-            role="list"
-            data-numbering={displayItemNumbering || undefined}
-          >
+          <ul className="sm-panel-list" role="list" data-numbering={displayItemNumbering || undefined}>
             {items && items.length ? (
               items.map((it, idx) => (
                 <li className="sm-panel-itemWrap" key={it.label + idx}>
@@ -506,18 +488,14 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
               </li>
             )}
           </ul>
+
           {displaySocials && socialItems && socialItems.length > 0 && (
             <div className="sm-socials" aria-label="Social links">
-              <h3 className="sm-socials-title">References</h3>
+              <h3 className="sm-socials-title">Socials</h3>
               <ul className="sm-socials-list" role="list">
                 {socialItems.map((s, i) => (
                   <li key={s.label + i} className="sm-socials-item">
-                    <a
-                      href={s.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="sm-socials-link"
-                    >
+                    <a href={s.link} target="_blank" rel="noopener noreferrer" className="sm-socials-link">
                       {s.label}
                     </a>
                   </li>
