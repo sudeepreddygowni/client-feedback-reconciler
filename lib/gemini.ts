@@ -44,10 +44,11 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
   // Valid, tested candidate models in priority order
   const candidateModels = [
     GEMINI_MODEL,
-    "gemini-flash-lite-latest",
-    "gemini-3.5-flash-lite",
     "gemini-3.6-flash",
     "gemini-3.1-flash-lite",
+    "gemini-3.1-flash-lite-preview",
+    "gemini-flash-lite-latest",
+    "gemini-flash-latest",
   ].filter((v, i, a) => Boolean(v) && a.indexOf(v) === i);
 
   const requestStart = performance.now();
@@ -86,7 +87,7 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
       `[reconcile] gemini attempt=${attempt} model=${model} start timestamp=${new Date().toISOString()} (budget_remaining=${Math.round(remainingBudget)}ms attempt_timeout=${Math.round(attemptTimeout)}ms)`
     );
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
     const payload = {
       system_instruction: {
@@ -101,9 +102,6 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
       generationConfig: {
         temperature: 0.1,
         responseMimeType: "application/json",
-        thinkingConfig: {
-          thinkingBudget: 1,
-        },
       },
     };
 
@@ -115,6 +113,7 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "x-goog-api-key": GEMINI_API_KEY,
         },
         body: JSON.stringify(payload),
         signal: controller.signal,
@@ -205,8 +204,14 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
 
         // 429: Rate limit
         if (res.status === 429) {
+          const retryMatch = apiMessage.match(/retry in ([0-9.]+)s/i);
+          const retrySec = retryMatch ? Math.ceil(parseFloat(retryMatch[1])) : undefined;
+          const retryNotice = retrySec
+            ? ` Please retry in ${retrySec} seconds.`
+            : " Please wait a few moments and try again.";
+
           const err = new GeminiError(
-            "Rate limit exceeded from Gemini API. Please wait a few moments and try again.",
+            `Gemini API rate limit reached (${model}).${retryNotice}`,
             {
               code: "UPSTREAM_RATE_LIMIT",
               status: 429,

@@ -3,6 +3,7 @@ import { ReconcileRequestSchema, ReconciledFeedbackSchema } from "@/lib/schemas/
 import { constructPrompt } from "@/lib/prompt";
 import { callGeminiReconciliation, GeminiError } from "@/lib/gemini";
 import { normalizeReconciliation } from "@/lib/reconciliation/postProcessing";
+import { checkRateLimit } from "@/lib/rateLimit";
 
 export const maxDuration = 30; // Max serverless function duration (Vercel)
 export const dynamic = "force-dynamic";
@@ -13,6 +14,35 @@ export async function POST(req: NextRequest) {
   console.log(`[reconcile] requestId=${requestId} request start timestamp=${new Date().toISOString()}`);
 
   try {
+    // 0. Enforce client-side rate limiting to prevent quota exhaustion
+    const clientIp =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "127.0.0.1";
+    const rateLimit = checkRateLimit(clientIp);
+    if (!rateLimit.allowed) {
+      console.log(
+        `[reconcile] requestId=${requestId} status=429 rate limit reached for ip=${clientIp} retryAfter=${rateLimit.retryAfter}s`
+      );
+      return NextResponse.json(
+        {
+          error: `Too many reconciliation requests. Please wait ${rateLimit.retryAfter} seconds before trying again.`,
+          code: "RATE_LIMIT_EXCEEDED",
+          category: "rate_limit",
+          retryable: true,
+          retryAfter: rateLimit.retryAfter,
+          requestId,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rateLimit.retryAfter),
+            "Cache-Control": "no-store",
+          },
+        }
+      );
+    }
+
     const parseStart = performance.now();
     let body;
     try {
@@ -134,6 +164,7 @@ export async function POST(req: NextRequest) {
           code: err.code,
           category: err.category,
           retryable: err.retryable,
+          requestId,
         },
         { status: err.status }
       );
@@ -147,6 +178,7 @@ export async function POST(req: NextRequest) {
         code: "INTERNAL_SERVER_ERROR",
         category: "server_error",
         retryable: false,
+        requestId,
       },
       { status: 500 }
     );

@@ -198,3 +198,22 @@ test("normalizeReconciliation: guarantees clientDecisionRequired: true on all po
     );
   }
 });
+
+test("checkRateLimit: allows requests within quota and enforces limit when exceeded", async () => {
+  const { checkRateLimit } = await import("../lib/rateLimit");
+  const testIp = `test-ip-${Date.now()}`;
+
+  // First 15 requests should be allowed
+  for (let i = 0; i < 15; i++) {
+    const res = checkRateLimit(testIp);
+    assert.equal(res.allowed, true, `Request ${i + 1} should be allowed`);
+    assert.equal(res.remaining, 14 - i);
+  }
+
+  // 16th request must be blocked
+  const blockedRes = checkRateLimit(testIp);
+  assert.equal(blockedRes.allowed, false, "16th request must be blocked");
+  assert.equal(blockedRes.remaining, 0);
+  assert.ok(blockedRes.retryAfter > 0, "retryAfter must be positive");
+});
+

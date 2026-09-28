@@ -28,8 +28,9 @@ The application is architected so contradictory instructions are not silently re
 
 - **Framework**: Next.js 15 (App Router) + React 19 + TypeScript 5 (Strict)
 - **Styling**: Tailwind CSS v3 + Lucide Icons (Minimal, accessible, high-contrast)
-- **AI Integration**: Google Gemini Flash API via server-side REST interface with low-temperature (0.1) inference and JSON mode.
-- **Resilient Multi-Model Failover**: If a model endpoint experiences temporary capacity spikes (HTTP 503), the server sequentially attempts configured fallback models (`gemini-flash-lite-latest`, `gemini-3.5-flash-lite`, `gemini-3.8-flash`). If all attempts fail, the client receives a structured error message rather than a crash.
+- **AI Integration**: Google Gemini Flash API via server-side REST interface with header-based authentication, low-temperature (0.1) inference, and JSON mode.
+- **Resilient Multi-Model Failover**: If a model endpoint experiences temporary capacity spikes (HTTP 503) or rate limits (HTTP 429), the server sequentially attempts verified fallback models (`gemini-3.6-flash`, `gemini-3.1-flash-lite`, `gemini-3.1-flash-lite-preview`, `gemini-flash-lite-latest`). If all attempts fail, the client receives a structured error message rather than a crash.
+- **Rate Limiting Protection**: In-memory sliding-window IP rate limiter (`lib/rateLimit.ts`) protects Gemini API quotas against runaway client bursts without external infrastructure dependencies.
 - **Schema & Validation**: Zod runtime validation (`safeParse`) on both incoming client requests and outgoing LLM responses.
 - **Persistence & Storage**: **Zero-Database MVP** using React state and browser `localStorage`, decoupled behind a `StorageAdapter` interface for future database upgrades.
 - **Deployment**: Vercel Serverless Architecture with environment variables isolated server-side.
@@ -66,7 +67,7 @@ npm install
 cp .env.example .env.local
 # Add your GEMINI_API_KEY to .env.local:
 # GEMINI_API_KEY="AIzaSy..."
-# GEMINI_MODEL="gemini-flash-lite-latest"
+# GEMINI_MODEL="gemini-3.6-flash"
 
 # Run development server
 npm run dev
