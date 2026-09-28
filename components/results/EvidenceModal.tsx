@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { X, Quote, CheckCircle2, ShieldCheck, Layers } from "lucide-react";
 import { RequirementItem, DuplicateItem } from "@/lib/schemas/reconciliation";
 
@@ -9,15 +9,45 @@ interface EvidenceModalProps {
 }
 
 export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, duplicate, onClose }) => {
-  // Close on Escape key press
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  // Focus management & Escape key
   useEffect(() => {
+    if (!requirement) return;
+
+    const previousActiveElement = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+
+      // Simple focus trap
+      if (e.key === "Tab" && modalRef.current) {
+        const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        const first = focusableElements[0];
+        const last = focusableElements[focusableElements.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
     };
-    if (requirement) {
-      window.addEventListener("keydown", handleKeyDown);
-    }
-    return () => window.removeEventListener("keydown", handleKeyDown);
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      previousActiveElement?.focus();
+    };
   }, [requirement, onClose]);
 
   if (!requirement) return null;
@@ -31,6 +61,7 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
       onClick={onClose}
     >
       <div
+        ref={modalRef}
         className="bg-[#101214] border border-white/[0.12] rounded-2xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 animate-in zoom-in-95 duration-150 text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
@@ -51,10 +82,11 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
-            className="text-zinc-400 hover:text-zinc-100 p-1.5 rounded-lg hover:bg-zinc-800/80 transition-colors"
+            aria-label="Close evidence audit modal"
+            className="text-zinc-400 hover:text-zinc-100 p-1.5 rounded-lg hover:bg-zinc-800/80 transition-colors focus-ring"
           >
             <X className="w-5 h-5" />
           </button>
@@ -88,7 +120,7 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
         )}
 
         {/* Evidence Citations */}
-        <div className="space-y-3 max-h-[50vh] overflow-y-auto pr-1">
+        <div className="space-y-3 max-h-[50vh] overflow-y-auto pr-1 focus-ring" tabIndex={0}>
           <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-zinc-400 font-medium">
             <span className="flex items-center gap-1.5">
               <Quote className="w-3.5 h-3.5 text-emerald-400" />
@@ -128,7 +160,7 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-[#16181b] hover:bg-[#1f2329] text-xs font-medium text-zinc-200 border border-white/[0.08] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[#16181b] hover:bg-[#1f2329] text-xs font-medium text-zinc-200 border border-white/[0.08] transition-colors cursor-pointer focus-ring"
           >
             Close Audit
           </button>

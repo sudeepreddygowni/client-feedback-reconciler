@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { HelpCircle, AlertOctagon, Copy, Check, Compass, Image as ImageIcon } from "lucide-react";
+import { HelpCircle, AlertOctagon, Copy, Check, Compass } from "lucide-react";
 import { AmbiguityItem, ClarificationStrategy } from "@/lib/schemas/reconciliation";
 
 interface AmbiguitySectionProps {
@@ -9,10 +9,14 @@ interface AmbiguitySectionProps {
 export const AmbiguitySection: React.FC<AmbiguitySectionProps> = ({ ambiguities }) => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const handleCopyQuestion = (id: string, text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+  const handleCopyQuestion = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch (err) {
+      console.warn("Clipboard copy failed:", err);
+    }
   };
 
   const getStrategyBadge = (strategy?: ClarificationStrategy) => {
@@ -43,7 +47,7 @@ export const AmbiguitySection: React.FC<AmbiguitySectionProps> = ({ ambiguities 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-3.5">
               <div className="flex items-center gap-2.5">
                 <span className="w-6 h-6 rounded-md bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-400 shrink-0">
-                  <HelpCircle className="w-3.5 h-3.5" />
+                  <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
                 </span>
                 <div>
                   <div className="flex items-center gap-2 mb-0.5">
@@ -72,7 +76,7 @@ export const AmbiguitySection: React.FC<AmbiguitySectionProps> = ({ ambiguities 
 
             {/* Scope Creep Risk Analysis */}
             <div className="bg-amber-500/[0.04] border border-amber-500/20 rounded-lg p-3 sm:p-3.5 text-xs text-zinc-300 flex items-start gap-2.5">
-              <AlertOctagon className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <AlertOctagon className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
               <div className="leading-relaxed">
                 <strong className="font-semibold text-amber-300">Rework Risk: </strong>
                 <span>{item.riskExplanation}</span>
@@ -86,7 +90,7 @@ export const AmbiguitySection: React.FC<AmbiguitySectionProps> = ({ ambiguities 
                   <span className="text-[11px] font-mono font-medium text-zinc-400 uppercase tracking-wider">
                     Grounded Interpretations to Confirm:
                   </span>
-                  <span className="text-[10px] text-zinc-500 font-mono">
+                  <span className="text-[10px] text-zinc-400 font-mono">
                     {item.suggestedOptions.length} text-grounded choices
                   </span>
                 </div>
@@ -107,7 +111,7 @@ export const AmbiguitySection: React.FC<AmbiguitySectionProps> = ({ ambiguities 
               </div>
             ) : (
               <div className="bg-[#15181b] border border-white/[0.06] rounded-lg p-3.5 text-xs text-zinc-300 flex items-start gap-2.5">
-                <Compass className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
+                <Compass className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="leading-relaxed">
                   <strong className="font-medium text-indigo-300">Grounded Inquiry: </strong>
                   <span>
@@ -131,17 +135,18 @@ export const AmbiguitySection: React.FC<AmbiguitySectionProps> = ({ ambiguities 
               <button
                 type="button"
                 onClick={() => handleCopyQuestion(item.id, item.clarificationQuestion)}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-xs shrink-0 transition-colors font-medium cursor-pointer"
-                title="Copy clarification question to clipboard"
+                aria-label={`Copy clarification question for ${item.vaguePhrase}`}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-xs shrink-0 transition-colors font-medium cursor-pointer focus-ring"
               >
                 {copiedId === item.id ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
                     <span className="text-emerald-400">Copied</span>
+                    <span className="sr-only" role="status">Question copied to clipboard</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5 text-zinc-400" />
+                    <Copy className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
                     <span>Copy Question</span>
                   </>
                 )}

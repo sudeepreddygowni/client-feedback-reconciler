@@ -9,10 +9,14 @@ interface TensionCardProps {
 export const TensionCard: React.FC<TensionCardProps> = ({ tension }) => {
   const [copied, setCopied] = useState(false);
 
-  const handleCopyQuestion = () => {
-    navigator.clipboard.writeText(tension.clientQuestion);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopyQuestion = async () => {
+    try {
+      await navigator.clipboard.writeText(tension.clientQuestion);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.warn("Clipboard copy failed:", err);
+    }
   };
 
   return (
@@ -34,7 +38,7 @@ export const TensionCard: React.FC<TensionCardProps> = ({ tension }) => {
         </div>
 
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#16181b] border border-white/[0.08] text-[11px] text-purple-300/80 self-start sm:self-center font-mono">
-          <Sliders className="w-3.5 h-3.5 text-purple-400" />
+          <Sliders className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
           <span>Design Hierarchy • Reconcilable Direction</span>
         </div>
       </div>
@@ -54,8 +58,8 @@ export const TensionCard: React.FC<TensionCardProps> = ({ tension }) => {
                 Msg #{pref.messageIndex}
               </span>
             </div>
-            <div className="text-[11px] text-zinc-400 italic bg-[#0c0d0f] p-2.5 rounded border border-white/[0.04] leading-relaxed">
-              "{pref.quote}"
+            <div className="text-[11px] text-zinc-300 italic bg-[#0c0d0f] p-2.5 rounded border border-white/[0.04] leading-relaxed">
+              &ldquo;{pref.quote}&rdquo;
             </div>
           </div>
         ))}
@@ -63,7 +67,7 @@ export const TensionCard: React.FC<TensionCardProps> = ({ tension }) => {
 
       {/* Editorial Balancing Guidance */}
       <div className="bg-purple-500/[0.04] border border-purple-500/20 rounded-lg p-3 sm:p-3.5 text-xs text-zinc-300 flex items-start gap-2.5">
-        <Sparkles className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
+        <Sparkles className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" aria-hidden="true" />
         <div className="leading-relaxed">
           <strong className="text-purple-300 font-medium">Design Reconciliation Strategy: </strong>
           <span>{tension.editorialGuidance}</span>
@@ -77,23 +81,25 @@ export const TensionCard: React.FC<TensionCardProps> = ({ tension }) => {
             Question for Client
           </span>
           <p className="text-zinc-200 italic leading-relaxed">
-            "{tension.clientQuestion}"
+            &ldquo;{tension.clientQuestion}&rdquo;
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleCopyQuestion}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-white/[0.1] hover:border-white/[0.2] text-xs font-medium shrink-0 transition cursor-pointer active:scale-[0.98]"
+          aria-label={`Copy calibration question for ${tension.topic}`}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-white/[0.1] hover:border-white/[0.2] text-xs font-medium shrink-0 transition cursor-pointer active:scale-[0.98] focus-ring"
         >
           {copied ? (
             <>
-              <Check className="w-3.5 h-3.5 text-emerald-400" />
+              <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
               <span className="text-emerald-400">Copied</span>
+              <span className="sr-only" role="status">Question copied to clipboard</span>
             </>
           ) : (
             <>
-              <Copy className="w-3.5 h-3.5 text-zinc-400" />
+              <Copy className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
               <span>Copy Question</span>
             </>
           )}

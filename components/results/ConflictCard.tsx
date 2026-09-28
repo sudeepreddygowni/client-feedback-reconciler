@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowDown, ArrowRight, Check, Copy, HelpCircle, ShieldAlert, Split } from "lucide-react";
+import { Check, Copy, ShieldAlert, Split } from "lucide-react";
 import { ConflictItem } from "@/lib/schemas/reconciliation";
 
 interface ConflictCardProps {
@@ -9,10 +9,14 @@ interface ConflictCardProps {
 export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
   const [copied, setCopied] = useState(false);
 
-  const handleCopyQuestion = () => {
-    navigator.clipboard.writeText(conflict.recommendedQuestion);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopyQuestion = async () => {
+    try {
+      await navigator.clipboard.writeText(conflict.recommendedQuestion);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.warn("Clipboard copy failed:", err);
+    }
   };
 
   const getConflictTypeBadge = (type: ConflictItem["conflictType"]) => {
@@ -51,7 +55,7 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
         </div>
 
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#16181b] border border-white/[0.08] text-[11px] text-zinc-400 self-start sm:self-center font-mono">
-          <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+          <ShieldAlert className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
           <span>Preserved for Human Review</span>
         </div>
       </div>
@@ -61,7 +65,7 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
         {/* Earlier Instruction */}
         <div className="bg-[#15181b] border border-white/[0.06] rounded-lg p-4 space-y-2">
           <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 font-semibold">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
               Earlier Directive
             </span>
             <span className="font-mono text-[10px] bg-[#101214] px-1.5 py-0.5 rounded text-zinc-300 border border-white/[0.08]">
@@ -71,8 +75,8 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
           <p className="text-xs text-zinc-200 font-medium leading-snug">
             {conflict.earlierInstruction.statement}
           </p>
-          <div className="text-[11px] text-zinc-400 italic bg-[#0c0d0f] p-2.5 rounded border border-white/[0.04] leading-relaxed">
-            "{conflict.earlierInstruction.quote}"
+          <div className="text-[11px] text-zinc-300 italic bg-[#0c0d0f] p-2.5 rounded border border-white/[0.04] leading-relaxed">
+            &ldquo;{conflict.earlierInstruction.quote}&rdquo;
           </div>
         </div>
 
@@ -89,17 +93,17 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
           <p className="text-xs text-zinc-200 font-medium leading-snug">
             {conflict.laterInstruction.statement}
           </p>
-          <div className="text-[11px] text-zinc-400 italic bg-[#0c0d0f] p-2.5 rounded border border-white/[0.04] leading-relaxed">
-            "{conflict.laterInstruction.quote}"
+          <div className="text-[11px] text-zinc-300 italic bg-[#0c0d0f] p-2.5 rounded border border-white/[0.04] leading-relaxed">
+            &ldquo;{conflict.laterInstruction.quote}&rdquo;
           </div>
         </div>
       </div>
 
       {/* Why This Is Flagged Callout */}
       <div className="bg-[#15181b] border border-white/[0.06] rounded-lg p-3 text-xs text-zinc-400 flex items-start gap-2.5">
-        <Split className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
+        <Split className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" aria-hidden="true" />
         <div className="leading-relaxed">
-          <strong className="text-zinc-300 font-medium">Why this is flagged: </strong>
+          <strong className="text-zinc-200 font-medium">Why this is flagged: </strong>
           <span>
             {badge.detail}. Because client directives changed mid-stream, the AI intentionally preserves both instructions so you can confirm client intent before rework occurs.
           </span>
@@ -113,23 +117,25 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
             Question for Client
           </span>
           <p className="text-zinc-200 italic leading-relaxed">
-            "{conflict.recommendedQuestion}"
+            &ldquo;{conflict.recommendedQuestion}&rdquo;
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleCopyQuestion}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-white/[0.1] hover:border-white/[0.2] text-xs font-medium shrink-0 transition cursor-pointer active:scale-[0.98]"
+          aria-label={`Copy clarification question for ${conflict.topic}`}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-white/[0.1] hover:border-white/[0.2] text-xs font-medium shrink-0 transition cursor-pointer active:scale-[0.98] focus-ring"
         >
           {copied ? (
             <>
-              <Check className="w-3.5 h-3.5 text-emerald-400" />
+              <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
               <span className="text-emerald-400">Copied</span>
+              <span className="sr-only" role="status">Question copied to clipboard</span>
             </>
           ) : (
             <>
-              <Copy className="w-3.5 h-3.5 text-zinc-400" />
+              <Copy className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
               <span>Copy Question</span>
             </>
           )}

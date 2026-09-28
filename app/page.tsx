@@ -9,6 +9,7 @@ import { ResultsContainer } from "@/components/results/ResultsContainer";
 import { StaggeredMenu } from "@/components/StaggeredMenu";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 import { storage } from "@/lib/storage/localStorageAdapter";
+import { ArrowLeft, RotateCcw } from "lucide-react";
 
 export default function Home() {
   const [rawFeedback, setRawFeedback] = useState("");
@@ -57,14 +58,26 @@ export default function Home() {
     setError(null);
   };
 
+  const handleEditFeedback = () => {
+    setReconciliation(null);
+    setError(null);
+    setTimeout(() => {
+      document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" });
+    }, 60);
+  };
+
   const handleSubmit = async () => {
     if (!rawFeedback || rawFeedback.trim().length < 10) {
       setError("Please provide at least 10 characters of feedback to reconcile.");
+      document.getElementById("workspace-error")?.scrollIntoView({ behavior: "smooth" });
       return;
     }
 
     setIsLoading(true);
     setError(null);
+
+    // Keep viewport anchored to workspace during processing
+    document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" });
 
     try {
       const response = await fetch("/api/reconcile", {
@@ -95,6 +108,7 @@ export default function Home() {
       }
 
       setReconciliation(data);
+      window.scrollTo({ top: 0, behavior: "smooth" });
 
       // Persist session through storage adapter
       await storage.saveSession({
@@ -112,16 +126,27 @@ export default function Home() {
           ? err.message
           : "An unexpected error occurred while analyzing the feedback. Please try again.";
       setError(msg);
+      setTimeout(() => {
+        document.getElementById("workspace-error")?.scrollIntoView({ behavior: "smooth" });
+      }, 60);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const scrollToWorkspace = () => {
-    const el = document.getElementById("workspace");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+  const navigateToSection = (sectionId: string) => {
+    if (reconciliation) {
+      setReconciliation(null);
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+      }, 60);
+    } else {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
     }
+  };
+
+  const scrollToWorkspace = () => {
+    navigateToSection("workspace");
   };
 
   const menuItems = [
@@ -131,7 +156,7 @@ export default function Home() {
       link: "#prologue",
       onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
         e.preventDefault();
-        document.getElementById("prologue")?.scrollIntoView({ behavior: "smooth" });
+        navigateToSection("prologue");
       },
     },
     {
@@ -140,7 +165,7 @@ export default function Home() {
       link: "#problem",
       onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
         e.preventDefault();
-        document.getElementById("problem")?.scrollIntoView({ behavior: "smooth" });
+        navigateToSection("problem");
       },
     },
     {
@@ -149,7 +174,7 @@ export default function Home() {
       link: "#tension",
       onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
         e.preventDefault();
-        document.getElementById("tension")?.scrollIntoView({ behavior: "smooth" });
+        navigateToSection("tension");
       },
     },
     {
@@ -158,7 +183,7 @@ export default function Home() {
       link: "#philosophy",
       onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
         e.preventDefault();
-        document.getElementById("philosophy")?.scrollIntoView({ behavior: "smooth" });
+        navigateToSection("philosophy");
       },
     },
     {
@@ -167,7 +192,7 @@ export default function Home() {
       link: "#system",
       onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
         e.preventDefault();
-        document.getElementById("system")?.scrollIntoView({ behavior: "smooth" });
+        navigateToSection("system");
       },
     },
     {
@@ -206,24 +231,44 @@ export default function Home() {
       />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-12 sm:space-y-16">
-        {/* Active Analysis & Results View */}
-        {(reconciliation || isLoading || error) && (
-          <div className="space-y-6 pt-4">
-            {/* Multi-step Loading Animation */}
-            {isLoading && <AnalysisProgress />}
+        {/* Results View (when reconciliation is active) */}
+        {reconciliation ? (
+          <div id="results-view" className="space-y-6 pt-2">
+            {/* Top Results Navigation Bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#101214] border border-white/[0.08] rounded-xl px-4 sm:px-5 py-3 shadow-md">
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleEditFeedback}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 bg-[#16181b] hover:bg-[#1f2228] border border-white/[0.08] hover:border-white/[0.16] transition-colors cursor-pointer focus-ring"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Edit Raw Feedback</span>
+                </button>
+                <span className="text-zinc-600 hidden sm:inline">&bull;</span>
+                <span className="text-xs font-mono text-zinc-400 truncate max-w-xs">
+                  {projectContext || "Feedback Batch Analysis"}
+                </span>
+              </div>
 
-            {/* Error Display */}
-            {error && <ErrorBanner message={error} onRetry={handleSubmit} />}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 bg-transparent hover:bg-zinc-800/60 border border-white/[0.06] transition-colors cursor-pointer focus-ring"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Start New Batch</span>
+                </button>
+              </div>
+            </div>
 
-            {/* Reconciled Results Workspace */}
-            {reconciliation && !isLoading && (
-              <ResultsContainer reconciliation={reconciliation} />
-            )}
+            <ResultsContainer
+              reconciliation={reconciliation}
+              onEditFeedback={handleEditFeedback}
+            />
           </div>
-        )}
-
-        {/* Narrative Landing Experience (Displayed when no active results) */}
-        {!reconciliation && !isLoading && (
+        ) : (
           <>
             {/* ======================================================== */}
             {/* SECTION 01 — OPENING ATMOSPHERE                          */}
@@ -770,37 +815,52 @@ export default function Home() {
                 </a>
               </div>
             </section>
-          </>
-        )}
-
-        {/* ======================================================== */}
-        {/* SECTION 11 — THE RECONCILER WORKSPACE                    */}
-        {/* ======================================================== */}
-        {!reconciliation && (
-          <section id="workspace" className="pt-4 pb-12 space-y-8 scroll-mt-24">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[10px] font-mono uppercase tracking-widest text-zinc-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                <span>Working Tool &bull; Local Workspace</span>
+            {/* ======================================================== */}
+            {/* SECTION 11 — THE RECONCILER WORKSPACE                    */}
+            {/* ======================================================== */}
+            <section id="workspace" className="pt-4 pb-12 space-y-8 scroll-mt-24">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[10px] font-mono uppercase tracking-widest text-zinc-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span>Working Tool &bull; Local Workspace</span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100">
+                  Reconciliation Workspace
+                </h3>
+                <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl">
+                  Load a pre-configured adversarial test fixture or paste raw messages to run the reconciliation engine.
+                </p>
               </div>
-              <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100">
-                Reconciliation Workspace
-              </h3>
-              <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl">
-                Load a pre-configured adversarial test fixture or paste raw messages to run the reconciliation engine.
-              </p>
-            </div>
 
-            <FeedbackInput
-              rawFeedback={rawFeedback}
-              projectContext={projectContext}
-              isLoading={isLoading}
-              onFeedbackChange={handleFeedbackChange}
-              onContextChange={handleContextChange}
-              onSubmit={handleSubmit}
-              onClear={handleClear}
-            />
-          </section>
+              {/* In-Context Error Notification */}
+              {error && (
+                <div id="workspace-error">
+                  <ErrorBanner
+                    message={error}
+                    onRetry={handleSubmit}
+                    onDismiss={() => setError(null)}
+                  />
+                </div>
+              )}
+
+              {/* In-Context Active Pipeline Progress */}
+              {isLoading && (
+                <div id="workspace-loading">
+                  <AnalysisProgress />
+                </div>
+              )}
+
+              <FeedbackInput
+                rawFeedback={rawFeedback}
+                projectContext={projectContext}
+                isLoading={isLoading}
+                onFeedbackChange={handleFeedbackChange}
+                onContextChange={handleContextChange}
+                onSubmit={handleSubmit}
+                onClear={handleClear}
+              />
+            </section>
+          </>
         )}
       </main>
 
