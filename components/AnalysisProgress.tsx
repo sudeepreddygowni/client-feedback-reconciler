@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Activity, Cpu, Layers } from "lucide-react";
+import { Activity, Layers } from "lucide-react";
+import { ThoughtLine } from "@/components/ThoughtLine";
 
 export const AnalysisProgress: React.FC = () => {
   const [elapsed, setElapsed] = useState(0.0);
@@ -44,8 +45,8 @@ export const AnalysisProgress: React.FC = () => {
 
   return (
     <div
-      role="status"
-      aria-live="polite"
+      role="region"
+      aria-label="Reconciliation Progress"
       aria-busy="true"
       className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-xl my-6 space-y-6"
     >
@@ -53,7 +54,7 @@ export const AnalysisProgress: React.FC = () => {
         Reconciliation analysis in progress. Elapsed time: {elapsed.toFixed(1)} seconds.
       </span>
 
-      {/* 1. Header Bar: Engine Status & Real Elapsed Time */}
+      {/* 1. Header Bar: Engine Status & Overall Elapsed Metric */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-[#15181e] border border-white/[0.1] flex items-center justify-center text-emerald-400">
@@ -84,15 +85,30 @@ export const AnalysisProgress: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Honest Indeterminate Progress Bar */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-[11px] font-mono">
-          <span className="text-zinc-300 flex items-center gap-1.5">
-            <Cpu className="w-3.5 h-3.5 text-emerald-400 animate-spin" aria-hidden="true" />
-            <span>Analyzing text directives, identifying contradictions, and grounding citations...</span>
-          </span>
-          <span className="text-zinc-500 text-[10px]">Indeterminate</span>
+      {/* 2. React Bits ThoughtLine & Honest Progress Bar */}
+      <div className="space-y-3">
+        <div className="bg-[#14161a] border border-white/[0.07] rounded-lg p-3.5 sm:p-4">
+          <ThoughtLine
+            working={true}
+            label="Reconciling feedback batch…"
+            doneLabel="Reconciliation analyzed in"
+            glyph="sparkle"
+            glyphColor="#10b981"
+            color="#f4f4f6"
+            fontSize={13}
+            showTimer={true}
+            collapsible={true}
+            collapseOnSettle={false}
+            steps={[
+              "Extracting discrete directives & sequence order",
+              "Auditing opposing instructions & temporal shifts",
+              "Deduplicating repeated requests & isolating tensions",
+              "Grounding verbatim quotes & formatting revision brief",
+            ]}
+          />
         </div>
+
+        {/* Indeterminate sweep bar */}
         <div className="w-full h-1.5 bg-[#090a0d] rounded-full overflow-hidden border border-white/[0.05] relative">
           <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-emerald-400 to-transparent rounded-full animate-indeterminate" />
         </div>
