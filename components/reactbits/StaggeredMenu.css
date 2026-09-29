@@ -356,7 +356,7 @@
   top: 0.15em;
   right: 1.5em;
   font-size: 14px;
-  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
   font-weight: 500;
   color: var(--sm-accent, #10b981);
   letter-spacing: 0;

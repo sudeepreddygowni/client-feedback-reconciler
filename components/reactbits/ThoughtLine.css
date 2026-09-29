@@ -121,7 +121,7 @@
 }
 
 .thought-line__timer {
-  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
   font-variant-numeric: tabular-nums;
   opacity: var(--tl-timer);
   margin-left: 0.2em;

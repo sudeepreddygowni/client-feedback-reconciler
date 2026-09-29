@@ -257,7 +257,7 @@ export function WebPreload({
                     duration: 0.28,
                     ease: [0.23, 1, 0.32, 1],
                   }}
-                  className="font-mono text-xs sm:text-sm md:text-base font-medium tracking-tight text-zinc-400 text-center"
+                  className="font-sans text-xs sm:text-sm md:text-base font-normal tracking-tight text-zinc-400 text-center"
                   data-testid="preloader-tagline"
                 >
                   {currentTagline}
