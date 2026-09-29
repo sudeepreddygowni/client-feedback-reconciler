@@ -5,12 +5,24 @@ import { ReconciliationThoughtLine } from "@/components/ReconciliationThoughtLin
 import { ReconciliationWorkspaceBar } from "@/components/ReconciliationWorkspaceBar";
 import { ReconciliationLifecycleStatus } from "@/lib/reconciliationTrace";
 
+import { AttachmentItem } from "@/lib/media/types";
+
 interface FeedbackInputProps {
   rawFeedback: string;
   projectContext: string;
   isLoading: boolean;
   lifecycleStatus?: ReconciliationLifecycleStatus;
   lastAnalysisDuration?: number | null;
+  selectedModelId?: string;
+  onModelChange?: (modelId: string) => void;
+  attachments?: AttachmentItem[];
+  onAttachmentsChange?: (attachments: AttachmentItem[]) => void;
+  lastMeta?: any;
+  sessionUsage?: {
+    requestCount: number;
+    totalCharsProcessed: number;
+    totalAttachments: number;
+  };
   onFeedbackChange: (val: string) => void;
   onContextChange: (val: string) => void;
   onSubmit: () => void;
@@ -23,6 +35,12 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
   isLoading,
   lifecycleStatus = "idle",
   lastAnalysisDuration = null,
+  selectedModelId,
+  onModelChange,
+  attachments,
+  onAttachmentsChange,
+  lastMeta,
+  sessionUsage,
   onFeedbackChange,
   onContextChange,
   onSubmit,
@@ -197,9 +215,15 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
             isLoading={isLoading}
             lifecycleStatus={lifecycleStatus}
             lastAnalysisDuration={lastAnalysisDuration}
+            selectedModelId={selectedModelId}
+            onModelChange={onModelChange}
+            attachments={attachments}
+            onAttachmentsChange={onAttachmentsChange}
+            lastMeta={lastMeta}
+            sessionUsage={sessionUsage}
             minChars={10}
             maxChars={25000}
-            placeholder="Paste client feedback…"
+            placeholder="Paste client conversation or upload supporting material…"
           />
         </div>
 

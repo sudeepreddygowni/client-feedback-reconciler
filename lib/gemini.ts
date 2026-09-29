@@ -1,8 +1,23 @@
 import { getServerEnv } from "./env";
 import { SYSTEM_INSTRUCTION } from "./prompt";
+import { isValidModelId } from "./models";
 
 export interface GeminiReconciliationResponse {
   rawText: string;
+}
+
+export interface GeminiReconciliationResult {
+  rawText: string;
+  modelRequested: string;
+  modelUsed: string;
+  fallbackUsed: boolean;
+  attempt: number;
+  durationMs: number;
+  usageMetadata?: {
+    promptTokenCount?: number;
+    candidatesTokenCount?: number;
+    totalTokenCount?: number;
+  };
 }
 
 export type GeminiErrorCategory =
@@ -38,16 +53,23 @@ export class GeminiError extends Error {
   }
 }
 
-export async function callGeminiReconciliation(userPrompt: string): Promise<string> {
+export async function callGeminiReconciliationDetailed(
+  userPrompt: string,
+  requestedModel?: string
+): Promise<GeminiReconciliationResult> {
   const { GEMINI_API_KEY, GEMINI_MODEL } = getServerEnv();
+
+  const defaultModel = GEMINI_MODEL || "gemini-flash-lite-latest";
+  const primaryModel =
+    requestedModel && isValidModelId(requestedModel) ? requestedModel : defaultModel;
 
   // Valid, tested candidate models in priority order
   const candidateModels = [
-    GEMINI_MODEL,
-    "gemini-3.6-flash",
-    "gemini-3.1-flash-lite",
-    "gemini-3.1-flash-lite-preview",
+    primaryModel,
+    defaultModel,
     "gemini-flash-lite-latest",
+    "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
     "gemini-flash-latest",
   ].filter((v, i, a) => Boolean(v) && a.indexOf(v) === i);
 
@@ -295,7 +317,23 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
       }
 
       console.log(`[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=success`);
-      return textPart;
+      const usageMetadata = data.usageMetadata
+        ? {
+            promptTokenCount: typeof data.usageMetadata.promptTokenCount === "number" ? data.usageMetadata.promptTokenCount : undefined,
+            candidatesTokenCount: typeof data.usageMetadata.candidatesTokenCount === "number" ? data.usageMetadata.candidatesTokenCount : undefined,
+            totalTokenCount: typeof data.usageMetadata.totalTokenCount === "number" ? data.usageMetadata.totalTokenCount : undefined,
+          }
+        : undefined;
+
+      return {
+        rawText: textPart,
+        modelRequested: primaryModel,
+        modelUsed: model,
+        fallbackUsed: model !== primaryModel,
+        attempt,
+        durationMs: Math.round(performance.now() - requestStart),
+        usageMetadata,
+      };
     } catch (err: unknown) {
       clearTimeout(timeoutId);
       const attemptDuration = Math.round(performance.now() - attemptStart);
@@ -379,3 +417,15 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
     })
   );
 }
+
+/**
+ * Backward-compatible helper returning raw text string
+ */
+export async function callGeminiReconciliation(
+  userPrompt: string,
+  requestedModel?: string
+): Promise<string> {
+  const result = await callGeminiReconciliationDetailed(userPrompt, requestedModel);
+  return result.rawText;
+}
+

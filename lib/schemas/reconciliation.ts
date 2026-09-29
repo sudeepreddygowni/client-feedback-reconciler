@@ -290,6 +290,33 @@ export type ClarificationItem = z.infer<typeof ClarificationItemSchema>;
 export type ReconciledFeedback = z.infer<typeof ReconciledFeedbackSchema>;
 
 /**
+ * Validation schema for client attachments
+ */
+export const AttachmentItemSchema = z.object({
+  id: z.string(),
+  name: z.string().max(255),
+  size: z.number().int().nonnegative(),
+  type: z.string().max(100),
+  status: z.enum(["processed", "context_only", "unsupported"]),
+  kind: z.enum(["text", "image", "audio", "video", "document", "other"]),
+  statusMessage: z.string().optional(),
+  extractedContent: z.string().max(25000).optional(),
+  mediaMetadata: z
+    .object({
+      durationSeconds: z.number().optional(),
+      format: z.string().optional(),
+      codec: z.string().optional(),
+      channels: z.number().optional(),
+      sampleRate: z.number().optional(),
+      bitrate: z.number().optional(),
+      width: z.number().optional(),
+      height: z.number().optional(),
+      ffmpegAvailable: z.boolean().optional(),
+    })
+    .optional(),
+});
+
+/**
  * Validation schema for the incoming POST /api/reconcile request
  */
 export const ReconcileRequestSchema = z.object({
@@ -298,6 +325,9 @@ export const ReconcileRequestSchema = z.object({
     .min(10, "Please provide at least 10 characters of feedback.")
     .max(25000, "Feedback exceeds maximum character limit of 25,000 characters."),
   projectContext: z.string().max(500).optional(),
+  model: z.string().optional(),
+  attachments: z.array(AttachmentItemSchema).max(10).optional(),
 });
 
 export type ReconcileRequest = z.infer<typeof ReconcileRequestSchema>;
+

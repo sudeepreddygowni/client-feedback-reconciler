@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Check, Copy, ShieldAlert, Split } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Check, Copy, ShieldAlert, Split, Volume2, VolumeX } from "lucide-react";
 import { ConflictItem } from "@/lib/schemas/reconciliation";
 
 interface ConflictCardProps {
@@ -8,6 +8,32 @@ interface ConflictCardProps {
 
 export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
   const [copied, setCopied] = useState(false);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const toggleReadConflict = () => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (isPlayingAudio) {
+      window.speechSynthesis.cancel();
+      setIsPlayingAudio(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const text = `Conflict on topic: ${conflict.topic}. Earlier directive from message ${conflict.earlierInstruction.messageIndex}: ${conflict.earlierInstruction.statement}. Subsequent directive from message ${conflict.laterInstruction.messageIndex}: ${conflict.laterInstruction.statement}. Clarification question: ${conflict.recommendedQuestion}`;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.95;
+    utterance.onstart = () => setIsPlayingAudio(true);
+    utterance.onend = () => setIsPlayingAudio(false);
+    utterance.onerror = () => setIsPlayingAudio(false);
+    window.speechSynthesis.speak(utterance);
+  };
 
   const handleCopyQuestion = async () => {
     try {
@@ -121,25 +147,46 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleCopyQuestion}
-          aria-label={`Copy clarification question for ${conflict.topic}`}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#16181e] hover:bg-[#20242c] text-zinc-200 border border-white/[0.08] hover:border-white/[0.16] text-xs font-medium shrink-0 transition cursor-pointer active:scale-[0.98] focus-ring"
-        >
-          {copied ? (
-            <>
-              <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-              <span className="text-emerald-400">Copied</span>
-              <span className="sr-only" role="status">Question copied to clipboard</span>
-            </>
-          ) : (
-            <>
-              <Copy className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
-              <span>Copy Question</span>
-            </>
-          )}
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={toggleReadConflict}
+            aria-label={isPlayingAudio ? `Stop reading conflict for ${conflict.topic}` : `Read conflict aloud for ${conflict.topic}`}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#16181e] hover:bg-[#20242c] text-zinc-300 border border-white/[0.08] hover:border-white/[0.16] text-xs font-medium transition cursor-pointer active:scale-[0.98] focus-ring"
+          >
+            {isPlayingAudio ? (
+              <>
+                <VolumeX className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                <span className="text-emerald-400">Stop</span>
+              </>
+            ) : (
+              <>
+                <Volume2 className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
+                <span>Read Conflict</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopyQuestion}
+            aria-label={`Copy clarification question for ${conflict.topic}`}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#16181e] hover:bg-[#20242c] text-zinc-200 border border-white/[0.08] hover:border-white/[0.16] text-xs font-medium transition cursor-pointer active:scale-[0.98] focus-ring"
+          >
+            {copied ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                <span className="text-emerald-400">Copied</span>
+                <span className="sr-only" role="status">Question copied to clipboard</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
+                <span>Copy Question</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );

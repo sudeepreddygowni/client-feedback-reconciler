@@ -10,11 +10,21 @@ import { StaggeredMenu } from "@/components/StaggeredMenu";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 import { ReconciliationLifecycleStatus } from "@/lib/reconciliationTrace";
 import { storage } from "@/lib/storage/localStorageAdapter";
+import { AttachmentItem } from "@/lib/media/types";
+import { DEFAULT_MODEL_ID } from "@/lib/models";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 
 export default function Home() {
   const [rawFeedback, setRawFeedback] = useState("");
   const [projectContext, setProjectContext] = useState("");
+  const [selectedModelId, setSelectedModelId] = useState<string>(DEFAULT_MODEL_ID);
+  const [attachments, setAttachments] = useState<AttachmentItem[]>([]);
+  const [lastMeta, setLastMeta] = useState<any>(null);
+  const [sessionUsage, setSessionUsage] = useState({
+    requestCount: 0,
+    totalCharsProcessed: 0,
+    totalAttachments: 0,
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reconciliation, setReconciliation] = useState<ReconciledFeedback | null>(null);
@@ -98,6 +108,8 @@ export default function Home() {
         body: JSON.stringify({
           rawFeedback: rawFeedback.trim(),
           projectContext: projectContext.trim() || undefined,
+          model: selectedModelId,
+          attachments: attachments.length > 0 ? attachments : undefined,
         }),
       });
 
@@ -126,6 +138,14 @@ export default function Home() {
       const duration = +((performance.now() - startTime) / 1000).toFixed(1);
       setAnalysisDuration(duration);
       setReconciliation(data);
+      if (data.meta) {
+        setLastMeta(data.meta);
+      }
+      setSessionUsage((prev) => ({
+        requestCount: prev.requestCount + 1,
+        totalCharsProcessed: prev.totalCharsProcessed + rawFeedback.length,
+        totalAttachments: prev.totalAttachments + attachments.length,
+      }));
       setLifecycleStatus("success");
       window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -271,6 +291,17 @@ export default function Home() {
                 <span className="text-xs font-mono text-zinc-400 truncate max-w-xs">
                   {projectContext || "Feedback Batch Analysis"}
                 </span>
+                {lastMeta?.modelUsed && (
+                  <>
+                    <span className="text-zinc-600 hidden md:inline" aria-hidden="true">&bull;</span>
+                    <span className="text-xs font-mono text-emerald-400 hidden md:inline">
+                      Model: {lastMeta.modelUsed}
+                      {lastMeta.fallbackUsed && (
+                        <span className="text-amber-400 ml-1.5">(Fallback from {lastMeta.modelRequested})</span>
+                      )}
+                    </span>
+                  </>
+                )}
               </div>
 
               <div className="flex items-center gap-2">
@@ -881,6 +912,12 @@ export default function Home() {
                 isLoading={isLoading}
                 lifecycleStatus={lifecycleStatus}
                 lastAnalysisDuration={analysisDuration}
+                selectedModelId={selectedModelId}
+                onModelChange={setSelectedModelId}
+                attachments={attachments}
+                onAttachmentsChange={setAttachments}
+                lastMeta={lastMeta}
+                sessionUsage={sessionUsage}
                 onFeedbackChange={handleFeedbackChange}
                 onContextChange={handleContextChange}
                 onSubmit={handleSubmit}

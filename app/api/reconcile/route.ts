@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ReconcileRequestSchema, ReconciledFeedbackSchema } from "@/lib/schemas/reconciliation";
 import { constructPrompt } from "@/lib/prompt";
-import { callGeminiReconciliation, GeminiError } from "@/lib/gemini";
+import { callGeminiReconciliationDetailed, GeminiError } from "@/lib/gemini";
 import { normalizeReconciliation } from "@/lib/reconciliation/postProcessing";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { isValidModelId, ALLOWED_MODEL_IDS } from "@/lib/models";
 
 export const maxDuration = 30; // Max serverless function duration (Vercel)
 export const dynamic = "force-dynamic";
@@ -77,10 +78,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { rawFeedback, projectContext } = parsedRequest.data;
+    const { rawFeedback, projectContext, model: requestedModel, attachments } = parsedRequest.data;
+
+    // Validate requested model against server allowlist if provided
+    if (requestedModel && !isValidModelId(requestedModel)) {
+      console.log(`[reconcile] requestId=${requestId} invalid model rejected: ${requestedModel}`);
+      return NextResponse.json(
+        {
+          error: `Model '${requestedModel}' is not in the allowed models list. Allowed: ${ALLOWED_MODEL_IDS.join(", ")}`,
+          code: "INVALID_MODEL_ID",
+          category: "client_error",
+          retryable: false,
+        },
+        { status: 400 }
+      );
+    }
+
     const inputParseDuration = Math.round(performance.now() - parseStart);
     const estMessages = rawFeedback.split(/\n+/).filter((l) => l.trim().length > 0).length;
-    console.log(`[reconcile] requestId=${requestId} input parsed duration=${inputParseDuration}ms est_messages=${estMessages} chars=${rawFeedback.length}`);
+    console.log(`[reconcile] requestId=${requestId} input parsed duration=${inputParseDuration}ms est_messages=${estMessages} chars=${rawFeedback.length} model=${requestedModel || "default"}`);
 
     // 2. Build injection-safe prompt
     const promptStart = performance.now();
@@ -88,11 +104,14 @@ export async function POST(req: NextRequest) {
     const promptDuration = Math.round(performance.now() - promptStart);
     console.log(`[reconcile] requestId=${requestId} prompt built duration=${promptDuration}ms prompt_chars=${prompt.length}`);
 
-    // 3. Call Gemini
+    // 3. Call Gemini with validated model and failover tracking
     const geminiStart = performance.now();
-    const rawAiOutput = await callGeminiReconciliation(prompt);
+    const geminiResult = await callGeminiReconciliationDetailed(prompt, requestedModel);
+    const rawAiOutput = geminiResult.rawText;
     const geminiTotalDuration = Math.round(performance.now() - geminiStart);
-    console.log(`[reconcile] requestId=${requestId} gemini total duration=${geminiTotalDuration}ms raw_output_chars=${rawAiOutput.length}`);
+    console.log(
+      `[reconcile] requestId=${requestId} modelRequested=${geminiResult.modelRequested} modelUsed=${geminiResult.modelUsed} fallbackUsed=${geminiResult.fallbackUsed} gemini total duration=${geminiTotalDuration}ms raw_output_chars=${rawAiOutput.length}`
+    );
 
     // 4. Parse AI output
     const jsonStart = performance.now();
@@ -146,8 +165,35 @@ export async function POST(req: NextRequest) {
     const totalDuration = Math.round(performance.now() - reqStart);
     console.log(`[reconcile] requestId=${requestId} request total=${totalDuration}ms status=200`);
 
-    // 7. Return strictly typed, validated, and normalized reconciliation payload
-    return NextResponse.json(normalizedData, {
+    // 7. Return strictly typed, validated, and normalized reconciliation payload with real operational metadata
+    const responsePayload = {
+      ...normalizedData,
+      meta: {
+        modelRequested: geminiResult.modelRequested,
+        modelUsed: geminiResult.modelUsed,
+        fallbackUsed: geminiResult.fallbackUsed,
+        durationMs: totalDuration,
+        inputChars: rawFeedback.length,
+        outputChars: rawAiOutput.length,
+        requestId,
+        rateLimit: {
+          remaining: rateLimit.remaining,
+          limit: 15,
+          windowMs: 60000,
+        },
+        tokens: geminiResult.usageMetadata
+          ? {
+              promptTokens: geminiResult.usageMetadata.promptTokenCount,
+              candidateTokens: geminiResult.usageMetadata.candidatesTokenCount,
+              totalTokens: geminiResult.usageMetadata.totalTokenCount,
+            }
+          : undefined,
+        attachmentsProcessed: attachments?.filter((a) => a.status === "processed").length || 0,
+        attachmentsContext: attachments?.filter((a) => a.status === "context_only").length || 0,
+      },
+    };
+
+    return NextResponse.json(responsePayload, {
       status: 200,
       headers: {
         "Cache-Control": "no-store, max-age=0",
