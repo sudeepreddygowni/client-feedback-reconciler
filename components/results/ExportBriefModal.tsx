@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { X, Copy, Check, FileText, Mail, Download } from "lucide-react";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
+import { useToast } from "@/lib/toastContext";
 
 interface ExportBriefModalProps {
   reconciliation: ReconciledFeedback;
@@ -95,6 +96,8 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
     return email;
   };
 
+  const { showToast } = useToast();
+
   const currentContent =
     activeTab === "markdown"
       ? reconciliation.clientRevisionBriefMarkdown
@@ -105,24 +108,42 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
       await navigator.clipboard.writeText(currentContent);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+      showToast({
+        title: activeTab === "markdown" ? "Revision brief copied" : "Clarification draft copied",
+        description: activeTab === "markdown" ? "Full structured brief copied to clipboard." : "Client email draft copied to clipboard.",
+        variant: "success",
+        icon: <Check className="w-4 h-4 text-emerald-400" />,
+      });
     } catch (err) {
       console.warn("Clipboard write failed:", err);
+      showToast({
+        title: "Copy failed",
+        description: "Could not access clipboard. Please copy manually.",
+        variant: "error",
+      });
     }
   };
 
   const handleDownload = () => {
+    const fileName =
+      activeTab === "markdown"
+        ? "revision-brief.md"
+        : "client-clarification-email.txt";
     const blob = new Blob([currentContent], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download =
-      activeTab === "markdown"
-        ? "revision-brief.md"
-        : "client-clarification-email.txt";
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    showToast({
+      title: "File downloaded",
+      description: `${fileName} saved to your downloads.`,
+      variant: "success",
+      icon: <Download className="w-4 h-4 text-emerald-400" />,
+    });
   };
 
   return (

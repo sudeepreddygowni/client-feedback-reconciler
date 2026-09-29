@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { Check, Copy, ShieldAlert, Split, Volume2, VolumeX } from "lucide-react";
 import { ConflictItem } from "@/lib/schemas/reconciliation";
+import { useToast } from "@/lib/toastContext";
 
 interface ConflictCardProps {
   conflict: ConflictItem;
 }
 
 export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
+  const { showToast } = useToast();
   const [copied, setCopied] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
@@ -40,8 +42,19 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
       await navigator.clipboard.writeText(conflict.recommendedQuestion);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+      showToast({
+        title: "Question copied",
+        description: "Conflict resolution question copied to clipboard.",
+        variant: "success",
+        icon: <Check className="w-4 h-4 text-emerald-400" />,
+      });
     } catch (err) {
       console.warn("Clipboard copy failed:", err);
+      showToast({
+        title: "Copy failed",
+        description: "Could not access clipboard. Please copy manually.",
+        variant: "error",
+      });
     }
   };
 

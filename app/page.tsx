@@ -13,9 +13,11 @@ import { storage } from "@/lib/storage/localStorageAdapter";
 import { AttachmentItem } from "@/lib/media/types";
 import { DEFAULT_MODEL_ID } from "@/lib/models";
 import { createRequestContext, RequestContext } from "@/lib/requestContext";
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { ArrowLeft, RotateCcw, CheckCircle2 } from "lucide-react";
+import { useToast } from "@/lib/toastContext";
 
 export default function Home() {
+  const { showToast } = useToast();
   const [rawFeedback, setRawFeedback] = useState("");
   const [projectContext, setProjectContext] = useState("");
   const [selectedModelId, setSelectedModelId] = useState<string>(DEFAULT_MODEL_ID);
@@ -66,6 +68,8 @@ export default function Home() {
   };
 
   const handleClear = async () => {
+    const prevFeedback = rawFeedback;
+    const prevContext = projectContext;
     setRawFeedback("");
     setProjectContext("");
     setError(null);
@@ -75,6 +79,26 @@ export default function Home() {
     setStreamChars(0);
     setStreamChunks(0);
     await storage.clearDraft();
+
+    if (prevFeedback.trim().length > 0) {
+      showToast({
+        title: "Feedback cleared",
+        description: "Workspace draft cleared.",
+        actionLabel: "Undo",
+        duration: 5000,
+        onAction: () => {
+          setRawFeedback(prevFeedback);
+          setProjectContext(prevContext);
+          storage.saveDraft(prevFeedback, prevContext).catch(() => {});
+          showToast({
+            title: "Feedback restored",
+            description: "Previous input and project context have been restored.",
+            variant: "success",
+            icon: <RotateCcw className="w-4 h-4 text-emerald-400" />,
+          });
+        },
+      });
+    }
   };
 
   const handleReset = async () => {
@@ -257,6 +281,13 @@ export default function Home() {
         setLifecycleStatus("success");
         window.scrollTo({ top: 0, behavior: "smooth" });
 
+        showToast({
+          title: "Reconciliation complete",
+          description: `${finalData.summary.requirementCount} requirement${finalData.summary.requirementCount === 1 ? "" : "s"} and ${finalData.summary.conflictCount} conflict${finalData.summary.conflictCount === 1 ? "" : "s"} surfaced.`,
+          variant: "success",
+          icon: <CheckCircle2 className="w-4 h-4 text-emerald-400" />,
+        });
+
         await storage.saveSession({
           id: `session_${Date.now()}`,
           createdAt: new Date().toISOString(),
@@ -298,6 +329,13 @@ export default function Home() {
         }));
         setLifecycleStatus("success");
         window.scrollTo({ top: 0, behavior: "smooth" });
+
+        showToast({
+          title: "Reconciliation complete",
+          description: `${data.summary.requirementCount} requirement${data.summary.requirementCount === 1 ? "" : "s"} and ${data.summary.conflictCount} conflict${data.summary.conflictCount === 1 ? "" : "s"} surfaced.`,
+          variant: "success",
+          icon: <CheckCircle2 className="w-4 h-4 text-emerald-400" />,
+        });
 
         // Persist session through storage adapter
         await storage.saveSession({

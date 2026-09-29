@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import { Sliders, Copy, Check, Sparkles } from "lucide-react";
 import { TensionItem } from "@/lib/schemas/reconciliation";
+import { useToast } from "@/lib/toastContext";
 
 interface TensionCardProps {
   tension: TensionItem;
 }
 
 export const TensionCard: React.FC<TensionCardProps> = ({ tension }) => {
+  const { showToast } = useToast();
   const [copied, setCopied] = useState(false);
 
   const handleCopyQuestion = async () => {
@@ -14,8 +16,19 @@ export const TensionCard: React.FC<TensionCardProps> = ({ tension }) => {
       await navigator.clipboard.writeText(tension.clientQuestion);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+      showToast({
+        title: "Question copied",
+        description: "Design tension calibration question copied to clipboard.",
+        variant: "success",
+        icon: <Check className="w-4 h-4 text-emerald-400" />,
+      });
     } catch (err) {
       console.warn("Clipboard copy failed:", err);
+      showToast({
+        title: "Copy failed",
+        description: "Could not access clipboard. Please copy manually.",
+        variant: "error",
+      });
     }
   };
 

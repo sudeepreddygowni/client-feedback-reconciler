@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import { HelpCircle, AlertOctagon, Copy, Check, Compass } from "lucide-react";
 import { AmbiguityItem, ClarificationStrategy } from "@/lib/schemas/reconciliation";
+import { useToast } from "@/lib/toastContext";
 
 interface AmbiguitySectionProps {
   ambiguities: AmbiguityItem[];
 }
 
 export const AmbiguitySection: React.FC<AmbiguitySectionProps> = ({ ambiguities }) => {
+  const { showToast } = useToast();
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleCopyQuestion = async (id: string, text: string) => {
@@ -14,8 +16,19 @@ export const AmbiguitySection: React.FC<AmbiguitySectionProps> = ({ ambiguities 
       await navigator.clipboard.writeText(text);
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 2000);
+      showToast({
+        title: "Question copied",
+        description: "Clarification question copied to clipboard.",
+        variant: "success",
+        icon: <Check className="w-4 h-4 text-emerald-400" />,
+      });
     } catch (err) {
       console.warn("Clipboard copy failed:", err);
+      showToast({
+        title: "Copy failed",
+        description: "Could not access clipboard. Please copy manually.",
+        variant: "error",
+      });
     }
   };
 
