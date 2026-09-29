@@ -21,6 +21,8 @@ export interface AnalysisProgressProps {
   fallbackUsed?: boolean;
   summary?: ReconciledFeedback["summary"] | null;
   analysisDuration?: number | null;
+  streamChars?: number;
+  streamChunks?: number;
   charCount?: number;
   attachmentCount?: number;
   onCancel?: () => void;
@@ -34,6 +36,8 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
   fallbackUsed,
   summary,
   analysisDuration,
+  streamChars,
+  streamChunks,
   charCount,
   attachmentCount,
   onCancel,
@@ -64,6 +68,8 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
     context,
     modelUsed,
     fallbackUsed,
+    streamChars,
+    streamChunks,
   });
 
   const isCancelling = status === "cancelling";
@@ -261,6 +267,8 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
             fallbackUsed={fallbackUsed}
             summary={summary}
             elapsed={displayElapsed}
+            streamChars={streamChars}
+            streamChunks={streamChunks}
             fontSize={14}
           />
         </div>

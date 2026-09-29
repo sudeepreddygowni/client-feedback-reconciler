@@ -243,13 +243,17 @@ export function getProcessingLifecycle(status: ReconciliationLifecycleStatus): P
 /**
  * Builds rich, contextual, content-aware lifecycle information incorporating RequestContext.
  */
-export function getContextualLifecycle(params: {
+export interface ContextualLifecycleParams {
   status: ReconciliationLifecycleStatus;
   context?: RequestContext | null;
   modelUsed?: string;
   fallbackUsed?: boolean;
-}): ContextualLifecycleInfo {
-  const { status, context, modelUsed, fallbackUsed } = params;
+  streamChars?: number;
+  streamChunks?: number;
+}
+
+export function getContextualLifecycle(params: ContextualLifecycleParams): ContextualLifecycleInfo {
+  const { status, context, modelUsed, fallbackUsed, streamChars, streamChunks } = params;
   const base = getProcessingLifecycle(status);
   const activeStage = base.stageNumber;
   const stageDef = RECONCILIATION_WORKFLOW_STAGES[activeStage - 1];
@@ -269,7 +273,7 @@ export function getContextualLifecycle(params: {
     headline = taskDesc.headline;
   }
 
-  // 2. Primary ThoughtLine label: becomes the content-aware task headline during in-flight!
+  // 2. Primary ThoughtLine label: becomes the content-aware task headline or streaming progress
   let label = base.label;
   if (status === "cancelling") {
     label = "Cancelling analysis…";
@@ -279,14 +283,20 @@ export function getContextualLifecycle(params: {
     label = "Reconciliation interrupted";
   } else if (status === "success") {
     label = "Reconciliation complete";
+  } else if (status === "response_received" && streamChars && streamChars > 0) {
+    label = `Receiving structured output (${streamChars.toLocaleString()} chars)…`;
   } else if (taskDesc) {
     label = taskDesc.headline;
   }
 
   // 3. Supporting lines & metadata
   const supportingLine = taskDesc?.supportingLine || "Your submission is ready for reconciliation.";
-  const statusLine = taskDesc?.statusLine || `Waiting for Google Gemini to return the structured analysis.`;
-  const metadataLine = taskDesc?.metadataLine || "";
+  const statusLine = streamChars && streamChars > 0
+    ? `Stream in progress: ${streamChars.toLocaleString()} characters received over network.`
+    : taskDesc?.statusLine || `Waiting for Google Gemini to return the structured analysis.`;
+  const metadataLine = streamChunks && streamChunks > 0
+    ? `${streamChunks} chunks received • ${streamChars?.toLocaleString() || 0} characters`
+    : taskDesc?.metadataLine || "";
 
   // 4. Derive contextual stage subtitle
   let stageSubtitle = base.stageDescription;
@@ -296,6 +306,8 @@ export function getContextualLifecycle(params: {
     stageSubtitle = "Request cancelled by user. No changes applied to workspace.";
   } else if (status === "error") {
     stageSubtitle = "Reconciliation interrupted. Diagnostic details and retry options below.";
+  } else if (status === "response_received" && streamChars && streamChars > 0) {
+    stageSubtitle = `Receiving structured output stream (${streamChars.toLocaleString()} characters received from ${modelUsed || "Gemini"}).`;
   } else if (taskDesc) {
     const stepDescs = taskDesc.stepDescriptions;
     switch (activeStage) {
@@ -329,6 +341,8 @@ export function getContextualLifecycle(params: {
     badgeText = "REQUEST FAILED";
   } else if (status === "success") {
     badgeText = "STAGE 5/5 • RESULTS READY";
+  } else if (status === "response_received" && streamChars && streamChars > 0) {
+    badgeText = "STAGE 3/5 • RECEIVING OUTPUT";
   }
 
   // 6. Enrich workflow steps with task description and context
@@ -351,6 +365,12 @@ export function getContextualLifecycle(params: {
     }
 
     if (step.stageNumber === 3) {
+      if (streamChars && streamChars > 0) {
+        return {
+          ...step,
+          text: `Receiving structured output (${streamChars.toLocaleString()} chars)`,
+        };
+      }
       if (fallbackUsed && modelUsed) {
         return {
           ...step,

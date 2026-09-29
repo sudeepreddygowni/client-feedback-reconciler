@@ -22,6 +22,8 @@ export interface ReconciliationThoughtLineProps {
   elapsed?: number | null;
   summary?: ReconciledFeedback["summary"] | null;
   errorMessage?: string | null;
+  streamChars?: number;
+  streamChunks?: number;
   fontSize?: number;
   className?: string;
   showAllStages?: boolean;
@@ -35,6 +37,8 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
   elapsed,
   summary,
   errorMessage,
+  streamChars,
+  streamChunks,
   fontSize,
   className = "",
   showAllStages = true,
@@ -74,6 +78,8 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
       context,
       modelUsed,
       fallbackUsed,
+      streamChars,
+      streamChunks,
     });
     const traceSteps: ThoughtLineStep[] = showAllStages
       ? contextual.workflowSteps

@@ -34,6 +34,8 @@ export default function Home() {
   const [reconciliation, setReconciliation] = useState<ReconciledFeedback | null>(null);
   const [analysisDuration, setAnalysisDuration] = useState<number | null>(null);
   const [lifecycleStatus, setLifecycleStatus] = useState<ReconciliationLifecycleStatus>("idle");
+  const [streamChars, setStreamChars] = useState(0);
+  const [streamChunks, setStreamChunks] = useState(0);
 
   // Load draft or existing session from storage adapter on initial mount
   useEffect(() => {
@@ -68,7 +70,10 @@ export default function Home() {
     setProjectContext("");
     setError(null);
     setCurrentRequestContext(null);
+    setAnalysisDuration(null);
     setLifecycleStatus("idle");
+    setStreamChars(0);
+    setStreamChunks(0);
     await storage.clearDraft();
   };
 
@@ -78,6 +83,8 @@ export default function Home() {
     setCurrentRequestContext(null);
     setAnalysisDuration(null);
     setLifecycleStatus("idle");
+    setStreamChars(0);
+    setStreamChunks(0);
   };
 
   const handleEditFeedback = () => {
@@ -86,6 +93,8 @@ export default function Home() {
     setCurrentRequestContext(null);
     setAnalysisDuration(null);
     setLifecycleStatus("idle");
+    setStreamChars(0);
+    setStreamChunks(0);
     setTimeout(() => {
       document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" });
     }, 60);
@@ -127,65 +136,179 @@ export default function Home() {
         signal: abortController.signal,
         headers: {
           "Content-Type": "application/json",
+          Accept: "text/event-stream",
         },
         body: JSON.stringify({
           rawFeedback: rawFeedback.trim(),
           projectContext: projectContext.trim() || undefined,
           model: selectedModelId,
           attachments: attachments.length > 0 ? attachments : undefined,
+          stream: true,
         }),
       });
 
       // Ignore if a newer request superseded this one
       if (activeRequestIdRef.current !== reqContext.requestId) return;
 
-      // Real frontend lifecycle event: HTTP response arrived
-      setLifecycleStatus("response_received");
-
-      let data;
-      const text = await response.text();
-      try {
-        data = JSON.parse(text);
-      } catch {
-        throw new Error(
-          response.status === 413
-            ? "Feedback payload exceeds the server size limit."
-            : `Server returned unexpected response format (Status ${response.status}).`
-        );
-      }
-
-      if (activeRequestIdRef.current !== reqContext.requestId) return;
+      const contentType = response.headers.get("content-type") || "";
 
       if (!response.ok) {
-        throw new Error(data.error || `Server returned status ${response.status}`);
+        let errorMsg = `Server returned status ${response.status}`;
+        try {
+          const errData = await response.json();
+          if (errData && errData.error) errorMsg = errData.error;
+        } catch {}
+        throw new Error(errorMsg);
       }
 
-      // Real frontend lifecycle event: payload parsed & validated, preparing revision brief
-      setLifecycleStatus("preparing_results");
+      if (contentType.includes("text/event-stream") && response.body) {
+        // Genuine SSE Streaming Path
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let receivedComplete = false;
+        let finalData: ReconciledFeedback | null = null;
+        let finalMetaPayload: any = null;
 
-      const duration = +((performance.now() - startTime) / 1000).toFixed(1);
-      setAnalysisDuration(duration);
-      setReconciliation(data);
-      if (data.meta) {
-        setLastMeta(data.meta);
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (activeRequestIdRef.current !== reqContext.requestId) {
+            reader.cancel().catch(() => {});
+            return;
+          }
+
+          buffer += decoder.decode(value, { stream: true });
+          let boundaryIndex: number;
+          while ((boundaryIndex = buffer.indexOf("\n\n")) !== -1) {
+            const rawMessage = buffer.slice(0, boundaryIndex);
+            buffer = buffer.slice(boundaryIndex + 2);
+
+            if (!rawMessage.trim()) continue;
+
+            let eventType = "message";
+            let dataStr = "";
+
+            for (const line of rawMessage.split("\n")) {
+              const trimmedLine = line.trim();
+              if (trimmedLine.startsWith("event:")) {
+                eventType = trimmedLine.slice(6).trim();
+              } else if (trimmedLine.startsWith("data:")) {
+                dataStr += (dataStr ? "\n" : "") + trimmedLine.slice(5).trim();
+              }
+            }
+
+            if (!dataStr) continue;
+
+            let eventPayload: any;
+            try {
+              eventPayload = JSON.parse(dataStr);
+            } catch {
+              continue;
+            }
+
+            if (eventType === "start") {
+              if (eventPayload.modelUsed) {
+                setLastMeta((prev: any) => ({
+                  ...(prev || {}),
+                  modelRequested: eventPayload.modelRequested,
+                  modelUsed: eventPayload.modelUsed,
+                  fallbackUsed: eventPayload.fallbackUsed,
+                }));
+              }
+            } else if (eventType === "chunk") {
+              // Real observable event: first chunk & progressive streaming output
+              setLifecycleStatus("response_received");
+              setStreamChars(eventPayload.totalChars || 0);
+              setStreamChunks(eventPayload.chunkIndex || 0);
+            } else if (eventType === "validating") {
+              // Real observable event: model finished generating, server is parsing & validating schema
+              setLifecycleStatus("preparing_results");
+              if (eventPayload.totalChars) {
+                setStreamChars(eventPayload.totalChars);
+              }
+            } else if (eventType === "complete") {
+              receivedComplete = true;
+              finalData = eventPayload.result;
+              finalMetaPayload = eventPayload.meta;
+              if (finalMetaPayload) {
+                setLastMeta(finalMetaPayload);
+              }
+            } else if (eventType === "error") {
+              throw new Error(eventPayload.error || "Reconciliation error occurred during stream.");
+            }
+          }
+        }
+
+        if (activeRequestIdRef.current !== reqContext.requestId) return;
+
+        if (!receivedComplete || !finalData) {
+          throw new Error("Stream disconnected before reconciliation completed. Please retry.");
+        }
+
+        const duration = +((performance.now() - startTime) / 1000).toFixed(1);
+        setAnalysisDuration(duration);
+        setReconciliation(finalData);
+        setSessionUsage((prev) => ({
+          requestCount: prev.requestCount + 1,
+          totalCharsProcessed: prev.totalCharsProcessed + rawFeedback.length,
+          totalAttachments: prev.totalAttachments + attachments.length,
+        }));
+        setLifecycleStatus("success");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        await storage.saveSession({
+          id: `session_${Date.now()}`,
+          createdAt: new Date().toISOString(),
+          title: projectContext || "Client Feedback Batch",
+          rawFeedback,
+          projectContext,
+          result: finalData,
+        });
+      } else {
+        // Fallback Non-Streaming JSON Path (Backwards Compatibility)
+        setLifecycleStatus("response_received");
+
+        let data;
+        const text = await response.text();
+        try {
+          data = JSON.parse(text);
+        } catch {
+          throw new Error(
+            response.status === 413
+              ? "Feedback payload exceeds the server size limit."
+              : `Server returned unexpected response format (Status ${response.status}).`
+          );
+        }
+
+        if (activeRequestIdRef.current !== reqContext.requestId) return;
+
+        setLifecycleStatus("preparing_results");
+
+        const duration = +((performance.now() - startTime) / 1000).toFixed(1);
+        setAnalysisDuration(duration);
+        setReconciliation(data);
+        if (data.meta) {
+          setLastMeta(data.meta);
+        }
+        setSessionUsage((prev) => ({
+          requestCount: prev.requestCount + 1,
+          totalCharsProcessed: prev.totalCharsProcessed + rawFeedback.length,
+          totalAttachments: prev.totalAttachments + attachments.length,
+        }));
+        setLifecycleStatus("success");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        // Persist session through storage adapter
+        await storage.saveSession({
+          id: `session_${Date.now()}`,
+          createdAt: new Date().toISOString(),
+          title: projectContext || "Client Feedback Batch",
+          rawFeedback,
+          projectContext,
+          result: data,
+        });
       }
-      setSessionUsage((prev) => ({
-        requestCount: prev.requestCount + 1,
-        totalCharsProcessed: prev.totalCharsProcessed + rawFeedback.length,
-        totalAttachments: prev.totalAttachments + attachments.length,
-      }));
-      setLifecycleStatus("success");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-
-      // Persist session through storage adapter
-      await storage.saveSession({
-        id: `session_${Date.now()}`,
-        createdAt: new Date().toISOString(),
-        title: projectContext || "Client Feedback Batch",
-        rawFeedback,
-        projectContext,
-        result: data,
-      });
     } catch (err: unknown) {
       if (err instanceof Error && err.name === "AbortError") {
         if (activeRequestIdRef.current === reqContext.requestId) {
@@ -376,6 +499,8 @@ export default function Home() {
               analysisDuration={analysisDuration}
               charCount={rawFeedback.length}
               attachmentCount={attachments.length}
+              streamChars={streamChars}
+              streamChunks={streamChunks}
             />
 
             <ResultsContainer
@@ -972,6 +1097,8 @@ export default function Home() {
                     fallbackUsed={lastMeta?.fallbackUsed}
                     charCount={rawFeedback.length}
                     attachmentCount={attachments.length}
+                    streamChars={streamChars}
+                    streamChunks={streamChunks}
                     onCancel={handleCancelAnalysis}
                   />
                 </div>

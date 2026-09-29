@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ReconcileRequestSchema, ReconciledFeedbackSchema } from "@/lib/schemas/reconciliation";
 import { constructPrompt } from "@/lib/prompt";
-import { callGeminiReconciliationDetailed, GeminiError } from "@/lib/gemini";
+import {
+  callGeminiReconciliationDetailed,
+  callGeminiReconciliationStream,
+  GeminiError,
+  GeminiStreamStartInfo,
+} from "@/lib/gemini";
 import { normalizeReconciliation } from "@/lib/reconciliation/postProcessing";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { isValidModelId, ALLOWED_MODEL_IDS } from "@/lib/models";
@@ -79,6 +84,9 @@ export async function POST(req: NextRequest) {
     }
 
     const { rawFeedback, projectContext, model: requestedModel, attachments } = parsedRequest.data;
+    const isStreamingRequested =
+      Boolean((body as Record<string, unknown>)?.stream) ||
+      Boolean(req.headers.get("accept")?.includes("text/event-stream"));
 
     // Validate requested model against server allowlist if provided
     if (requestedModel && !isValidModelId(requestedModel)) {
@@ -96,7 +104,7 @@ export async function POST(req: NextRequest) {
 
     const inputParseDuration = Math.round(performance.now() - parseStart);
     const estMessages = rawFeedback.split(/\n+/).filter((l) => l.trim().length > 0).length;
-    console.log(`[reconcile] requestId=${requestId} input parsed duration=${inputParseDuration}ms est_messages=${estMessages} chars=${rawFeedback.length} model=${requestedModel || "default"}`);
+    console.log(`[reconcile] requestId=${requestId} input parsed duration=${inputParseDuration}ms est_messages=${estMessages} chars=${rawFeedback.length} model=${requestedModel || "default"} streaming=${isStreamingRequested}`);
 
     // 2. Build injection-safe prompt
     const promptStart = performance.now();
@@ -104,7 +112,159 @@ export async function POST(req: NextRequest) {
     const promptDuration = Math.round(performance.now() - promptStart);
     console.log(`[reconcile] requestId=${requestId} prompt built duration=${promptDuration}ms prompt_chars=${prompt.length}`);
 
-    // 3. Call Gemini with validated model and failover tracking
+    // =========================================================================
+    // STREAMING BRANCH: Genuine SSE streaming directly to client
+    // =========================================================================
+    if (isStreamingRequested) {
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        async start(controller) {
+          function sendEvent(type: string, data: Record<string, unknown>) {
+            const payload = `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
+            controller.enqueue(encoder.encode(payload));
+          }
+
+          try {
+            const geminiResult = await callGeminiReconciliationStream({
+              userPrompt: prompt,
+              requestedModel,
+              signal: req.signal,
+              onStart: (info: GeminiStreamStartInfo) => {
+                sendEvent("start", {
+                  requestId,
+                  modelRequested: info.modelRequested,
+                  modelUsed: info.modelUsed,
+                  fallbackUsed: info.fallbackUsed,
+                  attempt: info.attempt,
+                });
+              },
+              onChunk: (chunk) => {
+                sendEvent("chunk", {
+                  text: chunk.text,
+                  chunkIndex: chunk.chunkIndex,
+                  totalChars: chunk.totalChars,
+                });
+              },
+            });
+
+            // Stage 4 transition: Stream completed, assembling & validating response
+            sendEvent("validating", {
+              totalChars: geminiResult.rawText.length,
+              chunkCount: geminiResult.chunkCount,
+            });
+
+            // Parse AI output
+            let parsedJson;
+            try {
+              parsedJson = JSON.parse(geminiResult.rawText);
+            } catch (parseError) {
+              sendEvent("error", {
+                error: "AI model returned a non-JSON output format.",
+                code: "UPSTREAM_INVALID_JSON",
+                category: "output_error",
+                retryable: true,
+                details: parseError instanceof Error ? parseError.message : "JSON syntax error",
+                requestId,
+              });
+              controller.close();
+              return;
+            }
+
+            // Schema validation with Zod
+            const schemaValidation = ReconciledFeedbackSchema.safeParse(parsedJson);
+            if (!schemaValidation.success) {
+              sendEvent("error", {
+                error: "AI response did not conform to the expected reconciliation structure.",
+                code: "UPSTREAM_SCHEMA_VIOLATION",
+                category: "output_error",
+                retryable: true,
+                validationErrors: schemaValidation.error.errors,
+                requestId,
+              });
+              controller.close();
+              return;
+            }
+
+            // Deterministic post-processing
+            const normalizedData = normalizeReconciliation(schemaValidation.data, rawFeedback);
+            const totalDuration = Math.round(performance.now() - reqStart);
+
+            const finalMeta = {
+              modelRequested: geminiResult.modelRequested,
+              modelUsed: geminiResult.modelUsed,
+              fallbackUsed: geminiResult.fallbackUsed,
+              durationMs: totalDuration,
+              inputChars: rawFeedback.length,
+              outputChars: geminiResult.rawText.length,
+              requestId,
+              rateLimit: {
+                remaining: rateLimit.remaining,
+                limit: 15,
+                windowMs: 60000,
+              },
+              tokens: geminiResult.usageMetadata
+                ? {
+                    promptTokens: geminiResult.usageMetadata.promptTokenCount,
+                    candidateTokens: geminiResult.usageMetadata.candidatesTokenCount,
+                    totalTokens: geminiResult.usageMetadata.totalTokenCount,
+                  }
+                : undefined,
+              attachmentsProcessed: attachments?.filter((a) => a.status === "processed").length || 0,
+              attachmentsContext: attachments?.filter((a) => a.status === "context_only").length || 0,
+            };
+
+            // Stage 5 transition payload: completed results ready
+            sendEvent("complete", {
+              result: {
+                ...normalizedData,
+                meta: finalMeta,
+              },
+              meta: finalMeta,
+            });
+
+            controller.close();
+          } catch (streamErr: unknown) {
+            if (req.signal.aborted) {
+              try { controller.close(); } catch {}
+              return;
+            }
+
+            if (streamErr instanceof GeminiError) {
+              sendEvent("error", {
+                error: streamErr.message,
+                code: streamErr.code,
+                category: streamErr.category,
+                retryable: streamErr.retryable,
+                requestId,
+              });
+            } else {
+              const message = streamErr instanceof Error ? streamErr.message : "Internal streaming error.";
+              sendEvent("error", {
+                error: message,
+                code: "INTERNAL_STREAM_ERROR",
+                category: "server_error",
+                retryable: false,
+                requestId,
+              });
+            }
+            try { controller.close(); } catch {}
+          }
+        },
+      });
+
+      return new Response(stream, {
+        headers: {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          "Connection": "keep-alive",
+          "X-Accel-Buffering": "no",
+        },
+      });
+    }
+
+    // =========================================================================
+    // STANDARD NON-STREAMING BRANCH: Preserves 100% backward compatibility
+    // =========================================================================
     const geminiStart = performance.now();
     const geminiResult = await callGeminiReconciliationDetailed(prompt, requestedModel);
     const rawAiOutput = geminiResult.rawText;
