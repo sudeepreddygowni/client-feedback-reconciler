@@ -10,7 +10,9 @@ export interface ScrollRevealProps {
   blurStrength?: number;
   containerClassName?: string;
   textClassName?: string;
+  rotationStart?: string;
   rotationEnd?: string;
+  wordAnimationStart?: string;
   wordAnimationEnd?: string;
   as?: React.ElementType;
   textAs?: React.ElementType;

@@ -57,8 +57,10 @@ export default function ScrollReveal({
   blurStrength = 4,
   containerClassName = '',
   textClassName = '',
-  rotationEnd = 'bottom bottom',
-  wordAnimationEnd = 'bottom bottom',
+  rotationStart = 'top 90%',
+  rotationEnd = 'bottom 50%',
+  wordAnimationStart = 'top 85%',
+  wordAnimationEnd = 'bottom 50%',
   as: Component = 'h2',
   textAs: TextComponent = 'span',
 }) {
@@ -94,7 +96,7 @@ export default function ScrollReveal({
             scrollTrigger: {
               trigger: el,
               scroller,
-              start: 'top bottom',
+              start: rotationStart,
               end: rotationEnd,
               scrub: true,
             },
@@ -119,16 +121,28 @@ export default function ScrollReveal({
             scrollTrigger: {
               trigger: el,
               scroller,
-              start: 'top bottom+=20%',
+              start: wordAnimationStart,
               end: wordAnimationEnd,
               scrub: true,
             },
           }
         );
       }
+
+      // Refresh measurements after initial render
+      ScrollTrigger.refresh();
     }, containerRef);
 
+    const handleRefresh = () => {
+      ScrollTrigger.refresh();
+    };
+
+    window.addEventListener('resize', handleRefresh);
+    window.addEventListener('load', handleRefresh);
+
     return () => {
+      window.removeEventListener('resize', handleRefresh);
+      window.removeEventListener('load', handleRefresh);
       ctx.revert();
     };
   }, [
@@ -137,9 +151,10 @@ export default function ScrollReveal({
     baseOpacity,
     baseRotation,
     blurStrength,
+    rotationStart,
     rotationEnd,
+    wordAnimationStart,
     wordAnimationEnd,
-    children,
   ]);
 
   const containerClasses = `scroll-reveal ${containerClassName}`.trim();
