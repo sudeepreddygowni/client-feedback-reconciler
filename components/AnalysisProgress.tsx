@@ -1,38 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Activity, Layers } from "lucide-react";
+import { Activity } from "lucide-react";
 import { ReconciliationThoughtLine } from "@/components/ReconciliationThoughtLine";
 
 export const AnalysisProgress: React.FC = () => {
   const [elapsed, setElapsed] = useState(0.0);
 
-  const stages = [
-    {
-      code: "COLLECT",
-      number: "01",
-      title: "Segmentation",
-      description: "Extracting discrete feedback requests and establishing baseline sequence.",
-    },
-    {
-      code: "UNDERSTAND",
-      number: "02",
-      title: "Normalization",
-      description: "Classifying design elements, categories, and client directives.",
-    },
-    {
-      code: "RECONCILE",
-      number: "03",
-      title: "Contradiction Audit",
-      description: "Detecting opposing instructions, temporal changes, and deduplicating repetitive requests.",
-    },
-    {
-      code: "SYNTHESIZE",
-      number: "04",
-      title: "Grounded Review",
-      description: "Validating verbatim client citations and generating structured revision brief.",
-    },
-  ];
-
-  // Accurate real elapsed time counter
+  // Accurate real elapsed time counter based on performance.now()
   useEffect(() => {
     const start = performance.now();
     const interval = setInterval(() => {
@@ -48,7 +21,7 @@ export const AnalysisProgress: React.FC = () => {
       role="region"
       aria-label="Reconciliation Progress"
       aria-busy="true"
-      className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-xl my-6 space-y-6"
+      className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-xl my-6 space-y-5"
     >
       <span className="sr-only">
         Reconciliation analysis in progress. Elapsed time: {elapsed.toFixed(1)} seconds.
@@ -63,14 +36,14 @@ export const AnalysisProgress: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-xs font-semibold text-zinc-100 uppercase tracking-wider font-mono">
-                Reconciliation Pipeline Active
+                Reconciliation Request In Flight
               </h3>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 font-medium">
                 PROCESSING
               </span>
             </div>
             <p className="text-[11px] text-zinc-400 mt-0.5">
-              Evaluating client feedback batch through Gemini model and relational post-processors
+              Evaluating feedback batch through Gemini model and relational post-processors
             </p>
           </div>
         </div>
@@ -88,7 +61,7 @@ export const AnalysisProgress: React.FC = () => {
       {/* 2. React Bits ThoughtLine & Honest Progress Bar */}
       <div className="space-y-3">
         <div className="bg-[#14161a] border border-white/[0.07] rounded-lg p-3.5 sm:p-4">
-          <ReconciliationThoughtLine status="processing" />
+          <ReconciliationThoughtLine status="request_in_flight" />
         </div>
 
         {/* Indeterminate sweep bar */}
@@ -97,38 +70,9 @@ export const AnalysisProgress: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. The 4 Analytical Pipeline Stages (Architectural Overview) */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-medium">
-          <Layers className="w-3 h-3 text-zinc-500" aria-hidden="true" />
-          <span>Analytical Pipeline Architecture</span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {stages.map((stage, idx) => (
-            <div
-              key={idx}
-              className="p-3.5 rounded-lg border bg-[#13161a] border-white/[0.07] text-zinc-300 text-left transition-colors"
-            >
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-mono tracking-wider text-zinc-400 uppercase font-semibold">
-                  {stage.number} / {stage.code}
-                </span>
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400/80" aria-hidden="true" />
-              </div>
-              <h4 className="text-xs font-semibold text-zinc-100 leading-tight">
-                {stage.title}
-              </h4>
-              <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">
-                {stage.description}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 4. Product Truth Guidance Callout */}
-      <div className="bg-[#090a0d] border border-white/[0.06] rounded-lg p-3 text-[11px] text-zinc-400 flex items-center justify-between font-mono">
-        <span>AI analysis is bounded by deterministic Zod schemas and human review gates.</span>
+      {/* 3. Product Truth Guidance Callout */}
+      <div className="bg-[#090a0d] border border-white/[0.06] rounded-lg p-3 text-[11px] text-zinc-400 flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-mono">
+        <span>Awaiting upstream Gemini response and deterministic Zod schema validation.</span>
         <span className="text-zinc-600 hidden md:inline">NO SILENT WINNERS CHOSEN</span>
       </div>
     </div>

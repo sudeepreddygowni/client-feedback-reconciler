@@ -4,7 +4,13 @@ import React from "react";
 import ThoughtLine from "./reactbits/ThoughtLine";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 
-export type ReconciliationLifecycleStatus = "idle" | "processing" | "success" | "error";
+import {
+  getDynamicTraceSteps,
+  ReconciliationLifecycleStatus,
+} from "@/lib/reconciliationTrace";
+
+export type { ReconciliationLifecycleStatus };
+export { getDynamicTraceSteps };
 
 export interface ReconciliationThoughtLineProps {
   status: ReconciliationLifecycleStatus;
@@ -21,6 +27,7 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
   errorMessage,
   className = "",
 }) => {
+  // 1. IDLE: Standing by for input
   if (status === "idle") {
     return (
       <ThoughtLine
@@ -38,32 +45,31 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
     );
   }
 
-  if (status === "processing") {
+  // 2. REQUEST STARTED / IN FLIGHT: Real in-flight request, minimal and truthful
+  if (status === "processing" || status === "request_started" || status === "request_in_flight") {
     return (
       <ThoughtLine
         working={true}
-        label="Evaluating feedback batch with Gemini…"
-        doneLabel="Reconciliation analyzed in"
+        label="Analyzing client feedback…"
+        doneLabel="Reconciliation complete"
         glyph="sparkle"
         glyphColor="#10b981"
         color="#f4f4f6"
         fontSize={13}
         showTimer={true}
-        collapsible={true}
-        collapseOnSettle={false}
-        steps={[
-          "Evaluating feedback batch with Gemini model & relational schema",
-        ]}
+        collapsible={false}
+        steps={[]}
         className={className}
       />
     );
   }
 
+  // 3. ERROR: Real failure state without pretending analysis completed
   if (status === "error") {
     return (
       <ThoughtLine
         working={false}
-        label="Reconciling feedback batch…"
+        label="Analyzing client feedback…"
         doneLabel="Analysis interrupted after"
         elapsed={elapsed ?? undefined}
         glyph="dot"
@@ -71,73 +77,28 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
         color="#f4f4f6"
         fontSize={12}
         showTimer={true}
-        collapsible={true}
-        collapseOnSettle={false}
-        steps={[errorMessage || "Reconciliation request halted"]}
+        collapsible={false}
+        steps={[]}
         className={className}
       />
     );
   }
 
-  // status === "success"
-  const dynamicSteps: string[] = [];
-
-  if (summary) {
-    // 1. Requirements
-    dynamicSteps.push(
-      `${summary.requirementCount} actionable task${summary.requirementCount === 1 ? "" : "s"} extracted & categorized`
-    );
-
-    // 2. Conflicts
-    if (summary.conflictCount > 0) {
-      dynamicSteps.push(
-        `${summary.conflictCount} client decision${summary.conflictCount === 1 ? "" : "s"} required (unresolved contradictions)`
-      );
-    } else {
-      dynamicSteps.push("No contradictions detected (directives sequential or compatible)");
-    }
-
-    // 3. Stylistic Tensions
-    if (summary.tensionCount && summary.tensionCount > 0) {
-      dynamicSteps.push(
-        `${summary.tensionCount} stylistic tension${summary.tensionCount === 1 ? "" : "s"} calibrated for aesthetic balance`
-      );
-    }
-
-    // 4. Ambiguities
-    if (summary.ambiguityCount > 0) {
-      dynamicSteps.push(
-        `${summary.ambiguityCount} subjective buzzword${summary.ambiguityCount === 1 ? "" : "s"} flagged for clarification`
-      );
-    } else {
-      dynamicSteps.push("No ambiguous buzzwords requiring clarification");
-    }
-
-    // 5. Duplicates
-    if (summary.duplicateCount > 0) {
-      dynamicSteps.push(
-        `${summary.duplicateCount} duplicate mention${summary.duplicateCount === 1 ? "" : "s"} consolidated into canonical items`
-      );
-    }
-
-    // 6. Messages parsed
-    dynamicSteps.push(
-      `${summary.totalMessagesAnalyzed} discrete message${summary.totalMessagesAnalyzed === 1 ? "" : "s"} parsed across thread`
-    );
-  }
+  // 4. RESPONSE RECEIVED / RESULTS READY: Completed state driven entirely by real result data
+  const dynamicSteps = summary ? getDynamicTraceSteps(summary) : [];
 
   return (
     <ThoughtLine
       working={false}
-      label="Reconciling feedback batch…"
-      doneLabel="Reconciliation analyzed in"
+      label="Analyzing client feedback…"
+      doneLabel="Reconciliation complete"
       elapsed={elapsed ?? undefined}
       glyph="sparkle"
       glyphColor="#10b981"
       color="#f4f4f6"
       fontSize={13}
       showTimer={true}
-      collapsible={true}
+      collapsible={dynamicSteps.length > 0}
       collapseOnSettle={false}
       steps={dynamicSteps}
       className={className}
