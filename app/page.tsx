@@ -8,6 +8,7 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { ResultsContainer } from "@/components/results/ResultsContainer";
 import { StaggeredMenu } from "@/components/StaggeredMenu";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
+import { ReconciliationLifecycleStatus } from "@/lib/reconciliationTrace";
 import { storage } from "@/lib/storage/localStorageAdapter";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 
@@ -18,6 +19,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [reconciliation, setReconciliation] = useState<ReconciledFeedback | null>(null);
   const [analysisDuration, setAnalysisDuration] = useState<number | null>(null);
+  const [lifecycleStatus, setLifecycleStatus] = useState<ReconciliationLifecycleStatus>("idle");
 
   // Load draft or existing session from storage adapter on initial mount
   useEffect(() => {
@@ -51,6 +53,7 @@ export default function Home() {
     setRawFeedback("");
     setProjectContext("");
     setError(null);
+    setLifecycleStatus("idle");
     await storage.clearDraft();
   };
 
@@ -58,12 +61,14 @@ export default function Home() {
     setReconciliation(null);
     setError(null);
     setAnalysisDuration(null);
+    setLifecycleStatus("idle");
   };
 
   const handleEditFeedback = () => {
     setReconciliation(null);
     setError(null);
     setAnalysisDuration(null);
+    setLifecycleStatus("idle");
     setTimeout(() => {
       document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" });
     }, 60);
@@ -77,6 +82,7 @@ export default function Home() {
     }
 
     setIsLoading(true);
+    setLifecycleStatus("analyzing");
     setError(null);
     const startTime = performance.now();
 
@@ -95,6 +101,9 @@ export default function Home() {
         }),
       });
 
+      // Real frontend lifecycle event: HTTP response arrived
+      setLifecycleStatus("processing");
+
       let data;
       const text = await response.text();
       try {
@@ -111,9 +120,13 @@ export default function Home() {
         throw new Error(data.error || `Server returned status ${response.status}`);
       }
 
+      // Real frontend lifecycle event: payload parsed & validated, preparing results
+      setLifecycleStatus("preparing");
+
       const duration = +((performance.now() - startTime) / 1000).toFixed(1);
       setAnalysisDuration(duration);
       setReconciliation(data);
+      setLifecycleStatus("success");
       window.scrollTo({ top: 0, behavior: "smooth" });
 
       // Persist session through storage adapter
@@ -129,6 +142,7 @@ export default function Home() {
       console.error("Reconciliation execution error:", err);
       const duration = +((performance.now() - startTime) / 1000).toFixed(1);
       setAnalysisDuration(duration);
+      setLifecycleStatus("error");
       const msg =
         err instanceof Error
           ? err.message
@@ -857,7 +871,7 @@ export default function Home() {
               {/* In-Context Active Pipeline Progress */}
               {isLoading && (
                 <div id="workspace-loading">
-                  <AnalysisProgress />
+                  <AnalysisProgress status={lifecycleStatus} />
                 </div>
               )}
 

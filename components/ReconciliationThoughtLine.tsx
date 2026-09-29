@@ -6,17 +6,19 @@ import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 
 import {
   getDynamicTraceSteps,
+  getProcessingLifecycle,
   ReconciliationLifecycleStatus,
 } from "@/lib/reconciliationTrace";
 
 export type { ReconciliationLifecycleStatus };
-export { getDynamicTraceSteps };
+export { getDynamicTraceSteps, getProcessingLifecycle };
 
 export interface ReconciliationThoughtLineProps {
   status: ReconciliationLifecycleStatus;
   elapsed?: number | null;
   summary?: ReconciledFeedback["summary"] | null;
   errorMessage?: string | null;
+  fontSize?: number;
   className?: string;
 }
 
@@ -25,9 +27,10 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
   elapsed,
   summary,
   errorMessage,
+  fontSize,
   className = "",
 }) => {
-  // 1. IDLE: Standing by for input
+  // 1. IDLE: Standing by for input in toolbar or workspace
   if (status === "idle") {
     return (
       <ThoughtLine
@@ -37,7 +40,7 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
         glyph="dot"
         glyphColor="#10b981"
         color="#9ca3af"
-        fontSize={12}
+        fontSize={fontSize ?? 12}
         collapsible={false}
         steps={[]}
         className={className}
@@ -45,20 +48,32 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
     );
   }
 
-  // 2. REQUEST STARTED / IN FLIGHT: Real in-flight request, minimal and truthful
-  if (status === "processing" || status === "request_started" || status === "request_in_flight") {
+  // 2. PROCESSING: Real in-flight request, rich expandable trace driven by real frontend lifecycle events
+  const isProcessing =
+    status === "analyzing" ||
+    status === "request_started" ||
+    status === "request_in_flight" ||
+    status === "processing" ||
+    status === "response_received" ||
+    status === "preparing" ||
+    status === "preparing_results";
+
+  if (isProcessing) {
+    const { label, steps } = getProcessingLifecycle(status);
+
     return (
       <ThoughtLine
         working={true}
-        label="Analyzing client feedback…"
+        label={label}
         doneLabel="Reconciliation complete"
         glyph="sparkle"
         glyphColor="#10b981"
         color="#f4f4f6"
-        fontSize={13}
+        fontSize={fontSize ?? 14}
         showTimer={true}
-        collapsible={false}
-        steps={[]}
+        collapsible={true}
+        collapseOnSettle={false}
+        steps={steps}
         className={className}
       />
     );
@@ -66,6 +81,8 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
 
   // 3. ERROR: Real failure state without pretending analysis completed
   if (status === "error") {
+    const errorSteps = errorMessage ? [errorMessage] : ["Reconciliation request interrupted"];
+
     return (
       <ThoughtLine
         working={false}
@@ -75,16 +92,17 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
         glyph="dot"
         glyphColor="#f43f5e"
         color="#f4f4f6"
-        fontSize={12}
+        fontSize={fontSize ?? 13}
         showTimer={true}
-        collapsible={false}
-        steps={[]}
+        collapsible={true}
+        collapseOnSettle={false}
+        steps={errorSteps}
         className={className}
       />
     );
   }
 
-  // 4. RESPONSE RECEIVED / RESULTS READY: Completed state driven entirely by real result data
+  // 4. RESPONSE RECEIVED / RESULTS READY: Completed state driven entirely by real result counts
   const dynamicSteps = summary ? getDynamicTraceSteps(summary) : [];
 
   return (
@@ -96,7 +114,7 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
       glyph="sparkle"
       glyphColor="#10b981"
       color="#f4f4f6"
-      fontSize={13}
+      fontSize={fontSize ?? 14}
       showTimer={true}
       collapsible={dynamicSteps.length > 0}
       collapseOnSettle={false}
