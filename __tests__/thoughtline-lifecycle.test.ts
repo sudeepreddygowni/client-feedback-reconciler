@@ -182,6 +182,20 @@ describe("ThoughtLine Dynamic Lifecycle & Grounded Steps", () => {
     assert.strictEqual(info.workflowSteps[4].status, "pending");
   });
 
+  test("getProcessingLifecycle: transitions to Stage 5 upon completion (success)", () => {
+    const info = getProcessingLifecycle("success");
+    assert.strictEqual(info.stageNumber, 5);
+    assert.strictEqual(info.stageName, "Results ready");
+    assert.strictEqual(info.label, "Reconciliation complete");
+    assert.strictEqual(info.steps.length, 5);
+
+    // All 5 workflow steps must be marked as done in the completed timeline
+    assert.strictEqual(info.workflowSteps.length, 5);
+    for (let i = 0; i < 5; i++) {
+      assert.strictEqual(info.workflowSteps[i].status, "done", `Step ${i + 1} should be done at stage 5`);
+    }
+  });
+
   test("Product truth: in-flight stages NEVER fabricate detected category counts before results ready", () => {
     const statuses = ["request_started", "request_in_flight", "analyzing", "response_received", "processing", "preparing", "preparing_results"] as const;
     for (const status of statuses) {

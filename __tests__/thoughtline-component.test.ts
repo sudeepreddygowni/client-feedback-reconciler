@@ -169,4 +169,57 @@ describe("ReconciliationThoughtLine & AnalysisProgress Component Integration", (
     assert.ok(errorHtml.includes("Reconciliation interrupted"));
     assert.ok(errorHtml.includes("Error: Network connection lost"));
   });
+
+  test("AnalysisProgress completed state preserves 5-stage timeline with checkmarks, grounded ThoughtLine findings, and solid completion bar", () => {
+    const context = createRequestContext({
+      rawFeedback: "Change the hero heading to Build Better. Move the CTA underneath the heading. Keep the existing dark background.",
+      selectedModelId: "gemini-flash-lite-latest",
+    });
+
+    const summary = {
+      keyTakeaway: "Client confirmed heading change but requested retaining dark background.",
+      overallTone: "Constructive",
+      requirementCount: 3,
+      conflictCount: 1,
+      tensionCount: 1,
+      duplicateCount: 0,
+      ambiguityCount: 1,
+      totalMessagesAnalyzed: 2,
+    };
+
+    const html = ReactDOMServer.renderToStaticMarkup(
+      React.createElement(AnalysisProgress, {
+        status: "success",
+        context,
+        summary,
+        analysisDuration: 2.4,
+      })
+    );
+
+    // 1. Badge must reflect Stage 5 Results Ready
+    assert.ok(html.includes("STAGE 5/5 • RESULTS READY"), "Should show Stage 5 Results Ready badge");
+
+    // 2. Elapsed time must display the passed analysisDuration
+    assert.ok(html.includes("2.4s"), "Should display real analysisDuration");
+
+    // 3. Cancel button must NOT be present
+    assert.ok(!html.includes("Cancel active reconciliation"), "Cancel button should be hidden in completed state");
+
+    // 4. Solid completed progress bar instead of indeterminate sweep
+    assert.ok(html.includes("bg-emerald-500 rounded-full shadow-"), "Should render solid complete bar");
+    assert.ok(!html.includes("animate-indeterminate"), "Should not show animate-indeterminate in completed state");
+
+    // 5. ThoughtLine grounded findings rendered from summary
+    assert.ok(html.includes("Reconciliation complete"), "ThoughtLine should be marked complete");
+    assert.ok(html.includes("3 requirements identified"), "Should include grounded requirement count");
+    assert.ok(html.includes("1 conflict surfaced"), "Should include grounded conflict count");
+    assert.ok(html.includes("Client confirmed heading change but requested retaining dark background."), "Should include keyTakeaway");
+
+    // 6. Stepper: all 5 stages should have checkmark icon (not numbers 1..5)
+    assert.ok(!html.includes("<span>1</span>"), "Stage 1 should render checkmark, not number");
+    assert.ok(!html.includes("<span>2</span>"), "Stage 2 should render checkmark, not number");
+    assert.ok(!html.includes("<span>3</span>"), "Stage 3 should render checkmark, not number");
+    assert.ok(!html.includes("<span>4</span>"), "Stage 4 should render checkmark, not number");
+    assert.ok(!html.includes("<span>5</span>"), "Stage 5 should render checkmark, not number");
+  });
 });

@@ -125,10 +125,10 @@ export function getProcessingLifecycle(status: ReconciliationLifecycleStatus): P
   const stageNum = getActiveStageNumber(status);
   const currentStage = RECONCILIATION_WORKFLOW_STAGES[stageNum - 1];
 
-  const buildWorkflowSteps = (activeNum: number): WorkflowTraceStep[] => {
+  const buildWorkflowSteps = (activeNum: number, allDone = false): WorkflowTraceStep[] => {
     return RECONCILIATION_WORKFLOW_STAGES.map((s) => {
       let stepStatus: "done" | "active" | "pending";
-      if (s.stageNumber < activeNum) {
+      if (allDone || s.stageNumber < activeNum) {
         stepStatus = "done";
       } else if (s.stageNumber === activeNum) {
         stepStatus = "active";
@@ -144,6 +144,22 @@ export function getProcessingLifecycle(status: ReconciliationLifecycleStatus): P
   };
 
   switch (status) {
+    case "success":
+      return {
+        label: "Reconciliation complete",
+        stageNumber: 5,
+        stageName: currentStage.name,
+        stageDescription: currentStage.description,
+        steps: [
+          "Feedback received & validated",
+          "Upstream model analysis received",
+          "AI response payload verified",
+          "Revision brief prepared",
+          "Results ready for human-in-the-loop review",
+        ],
+        workflowSteps: buildWorkflowSteps(5, true),
+      };
+
     case "preparing":
     case "preparing_results":
       return {
@@ -190,11 +206,11 @@ export function getProcessingLifecycle(status: ReconciliationLifecycleStatus): P
     case "cancelling":
       return {
         label: "Cancelling analysis…",
-        stageNumber: 2,
+        stageNumber: 1,
         stageName: currentStage.name,
         stageDescription: "Aborting in-flight request",
         steps: ["Feedback received & validated", "Cancelling request…"],
-        workflowSteps: buildWorkflowSteps(2),
+        workflowSteps: buildWorkflowSteps(1),
       };
 
     case "cancelled":

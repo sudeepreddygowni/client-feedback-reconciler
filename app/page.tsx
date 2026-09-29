@@ -365,6 +365,19 @@ export default function Home() {
               </div>
             </div>
 
+            {/* Preserved Completed Pipeline Progress */}
+            <AnalysisProgress
+              status={lifecycleStatus}
+              context={currentRequestContext}
+              selectedModelId={selectedModelId}
+              modelUsed={lastMeta?.modelUsed}
+              fallbackUsed={lastMeta?.fallbackUsed}
+              summary={reconciliation.summary}
+              analysisDuration={analysisDuration}
+              charCount={rawFeedback.length}
+              attachmentCount={attachments.length}
+            />
+
             <ResultsContainer
               reconciliation={reconciliation}
               onEditFeedback={handleEditFeedback}

@@ -6,6 +6,7 @@ import {
 } from "@/components/ReconciliationThoughtLine";
 import { getModelById, DEFAULT_MODEL_ID } from "@/lib/models";
 import { RequestContext } from "@/lib/requestContext";
+import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 import {
   RECONCILIATION_WORKFLOW_STAGES,
   getActiveStageNumber,
@@ -18,6 +19,8 @@ export interface AnalysisProgressProps {
   selectedModelId?: string;
   modelUsed?: string;
   fallbackUsed?: boolean;
+  summary?: ReconciledFeedback["summary"] | null;
+  analysisDuration?: number | null;
   charCount?: number;
   attachmentCount?: number;
   onCancel?: () => void;
@@ -29,6 +32,8 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
   selectedModelId = DEFAULT_MODEL_ID,
   modelUsed,
   fallbackUsed,
+  summary,
+  analysisDuration,
   charCount,
   attachmentCount,
   onCancel,
@@ -37,6 +42,8 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
   const activeModelId = context?.selectedModelId || selectedModelId;
   const requestedModel = getModelById(activeModelId);
   const activeStageNumber = getActiveStageNumber(status);
+  const isSuccess = status === "success";
+  const displayElapsed = analysisDuration != null ? analysisDuration : elapsed;
 
   // Accurate real elapsed time counter based on performance.now()
   useEffect(() => {
@@ -70,14 +77,14 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
       className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-2xl my-6 space-y-5"
     >
       <span className="sr-only">
-        Reconciliation analysis in progress. {contextual.headline}. Elapsed time: {elapsed.toFixed(1)} seconds.
+        Reconciliation analysis in progress. {contextual.headline}. Elapsed time: {displayElapsed.toFixed(1)} seconds.
       </span>
 
       {/* 1. Header Bar: Engine Status & Overall Elapsed Metric */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-white/[0.06] pb-4">
         <div className="flex items-start gap-3">
           <div className="w-8 h-8 rounded-lg bg-[#15181e] border border-white/[0.1] flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
-            <Activity className={`w-4 h-4 ${isCancelled ? "text-amber-400" : "animate-pulse-subtle"}`} aria-hidden="true" />
+            <Activity className={`w-4 h-4 ${isCancelled ? "text-amber-400" : isSuccess ? "text-emerald-400" : "animate-pulse-subtle"}`} aria-hidden="true" />
           </div>
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -89,6 +96,8 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
                   ? "bg-amber-500/10 text-amber-300 border-amber-500/25"
                   : isCancelling
                   ? "bg-rose-500/10 text-rose-300 border-rose-500/25"
+                  : isSuccess
+                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
                   : "bg-emerald-500/10 text-emerald-300 border-emerald-500/25"
               }`}>
                 {contextual.badgeText}
@@ -104,11 +113,11 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
           <div className="flex items-center gap-1.5 text-zinc-400">
             <span className="text-zinc-500">ELAPSED:</span>
             <span className="text-emerald-400 font-semibold" aria-hidden="true">
-              {elapsed.toFixed(1)}s
+              {displayElapsed.toFixed(1)}s
             </span>
           </div>
 
-          {onCancel && !isCancelled && (
+          {onCancel && !isCancelled && !isSuccess && (
             <button
               type="button"
               onClick={onCancel}
@@ -178,9 +187,9 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
       >
         <div className="grid grid-cols-5 gap-1 sm:gap-2">
           {RECONCILIATION_WORKFLOW_STAGES.map((stage) => {
-            const isDone = stage.stageNumber < activeStageNumber;
-            const isActive = stage.stageNumber === activeStageNumber && !isCancelled;
-            const isPending = stage.stageNumber > activeStageNumber || isCancelled;
+            const isDone = isSuccess || stage.stageNumber < activeStageNumber;
+            const isActive = !isSuccess && stage.stageNumber === activeStageNumber && !isCancelled;
+            const isPending = !isSuccess && (stage.stageNumber > activeStageNumber || isCancelled);
 
             return (
               <div
@@ -250,14 +259,20 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
             context={context}
             modelUsed={modelUsed}
             fallbackUsed={fallbackUsed}
+            summary={summary}
+            elapsed={displayElapsed}
             fontSize={14}
           />
         </div>
 
-        {/* Indeterminate sweep bar (pauses on cancel) */}
+        {/* Sweep / Completion Bar */}
         {!isCancelled && (
           <div className="w-full h-1.5 bg-[#090a0d] rounded-full overflow-hidden border border-white/[0.05] relative">
-            <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-emerald-400 to-transparent rounded-full animate-indeterminate" />
+            {isSuccess ? (
+              <div className="w-full h-full bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+            ) : (
+              <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-emerald-400 to-transparent rounded-full animate-indeterminate" />
+            )}
           </div>
         )}
       </div>
