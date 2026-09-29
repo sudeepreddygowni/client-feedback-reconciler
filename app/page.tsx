@@ -17,6 +17,7 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reconciliation, setReconciliation] = useState<ReconciledFeedback | null>(null);
+  const [analysisDuration, setAnalysisDuration] = useState<number | null>(null);
 
   // Load draft or existing session from storage adapter on initial mount
   useEffect(() => {
@@ -56,11 +57,13 @@ export default function Home() {
   const handleReset = async () => {
     setReconciliation(null);
     setError(null);
+    setAnalysisDuration(null);
   };
 
   const handleEditFeedback = () => {
     setReconciliation(null);
     setError(null);
+    setAnalysisDuration(null);
     setTimeout(() => {
       document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" });
     }, 60);
@@ -75,6 +78,7 @@ export default function Home() {
 
     setIsLoading(true);
     setError(null);
+    const startTime = performance.now();
 
     // Keep viewport anchored to workspace during processing
     document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" });
@@ -107,6 +111,8 @@ export default function Home() {
         throw new Error(data.error || `Server returned status ${response.status}`);
       }
 
+      const duration = +((performance.now() - startTime) / 1000).toFixed(1);
+      setAnalysisDuration(duration);
       setReconciliation(data);
       window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -121,6 +127,8 @@ export default function Home() {
       });
     } catch (err: unknown) {
       console.error("Reconciliation execution error:", err);
+      const duration = +((performance.now() - startTime) / 1000).toFixed(1);
+      setAnalysisDuration(duration);
       const msg =
         err instanceof Error
           ? err.message
@@ -266,6 +274,7 @@ export default function Home() {
             <ResultsContainer
               reconciliation={reconciliation}
               onEditFeedback={handleEditFeedback}
+              analysisDuration={analysisDuration}
             />
           </div>
         ) : (
@@ -840,6 +849,7 @@ export default function Home() {
                     message={error}
                     onRetry={handleSubmit}
                     onDismiss={() => setError(null)}
+                    analysisDuration={analysisDuration}
                   />
                 </div>
               )}

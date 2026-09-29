@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Activity, Layers } from "lucide-react";
-import { ThoughtLine } from "@/components/ThoughtLine";
+import { ReconciliationThoughtLine } from "@/components/ReconciliationThoughtLine";
 
 export const AnalysisProgress: React.FC = () => {
   const [elapsed, setElapsed] = useState(0.0);
@@ -88,24 +88,7 @@ export const AnalysisProgress: React.FC = () => {
       {/* 2. React Bits ThoughtLine & Honest Progress Bar */}
       <div className="space-y-3">
         <div className="bg-[#14161a] border border-white/[0.07] rounded-lg p-3.5 sm:p-4">
-          <ThoughtLine
-            working={true}
-            label="Reconciling feedback batch…"
-            doneLabel="Reconciliation analyzed in"
-            glyph="sparkle"
-            glyphColor="#10b981"
-            color="#f4f4f6"
-            fontSize={13}
-            showTimer={true}
-            collapsible={true}
-            collapseOnSettle={false}
-            steps={[
-              "Extracting discrete directives & sequence order",
-              "Auditing opposing instructions & temporal shifts",
-              "Deduplicating repeated requests & isolating tensions",
-              "Grounding verbatim quotes & formatting revision brief",
-            ]}
-          />
+          <ReconciliationThoughtLine status="processing" />
         </div>
 
         {/* Indeterminate sweep bar */}
@@ -114,11 +97,11 @@ export const AnalysisProgress: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. The 4 Analytical Pipeline Stages (Honest Architectural Overview) */}
+      {/* 3. The 4 Analytical Pipeline Stages (Architectural Overview) */}
       <div className="space-y-2">
         <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-medium">
           <Layers className="w-3 h-3 text-zinc-500" aria-hidden="true" />
-          <span>Pipeline Architecture in Execution</span>
+          <span>Analytical Pipeline Architecture</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {stages.map((stage, idx) => (
@@ -130,7 +113,7 @@ export const AnalysisProgress: React.FC = () => {
                 <span className="text-[10px] font-mono tracking-wider text-zinc-400 uppercase font-semibold">
                   {stage.number} / {stage.code}
                 </span>
-                <div className="w-2 h-2 rounded-full bg-emerald-400/80 animate-pulse-subtle" aria-hidden="true" />
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400/80" aria-hidden="true" />
               </div>
               <h4 className="text-xs font-semibold text-zinc-100 leading-tight">
                 {stage.title}

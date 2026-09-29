@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ArrowRight, FolderKanban, Trash2, HelpCircle } from "lucide-react";
 import { DEMO_PRESETS, DemoPreset } from "@/lib/presets";
+import { ReconciliationThoughtLine } from "@/components/ReconciliationThoughtLine";
 
 interface FeedbackInputProps {
   rawFeedback: string;
@@ -145,12 +146,14 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
       <div className="p-5 sm:p-6 space-y-4">
         {/* Workspace Toolbar Header */}
         <div className="flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <label htmlFor="rawFeedbackInput" className="font-semibold text-zinc-200 text-xs tracking-tight">
               Raw Client Feedback
             </label>
             <span className="text-zinc-600" aria-hidden="true">&bull;</span>
-            <span className="text-[11px] text-zinc-400 font-mono">Unstructured Text Editor</span>
+            <span className="text-[11px] text-zinc-400 font-mono hidden md:inline">Unstructured Text Editor</span>
+            <span className="text-zinc-600 hidden sm:inline" aria-hidden="true">&bull;</span>
+            <ReconciliationThoughtLine status="idle" className="hidden sm:inline-flex" />
           </div>
 
           <div className="flex items-center gap-3">

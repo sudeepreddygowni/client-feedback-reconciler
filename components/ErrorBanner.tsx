@@ -1,13 +1,20 @@
 import React from "react";
 import { AlertCircle, RefreshCw, X } from "lucide-react";
+import { ReconciliationThoughtLine } from "@/components/ReconciliationThoughtLine";
 
 interface ErrorBannerProps {
   message: string;
   onRetry?: () => void;
   onDismiss?: () => void;
+  analysisDuration?: number | null;
 }
 
-export const ErrorBanner: React.FC<ErrorBannerProps> = ({ message, onRetry, onDismiss }) => {
+export const ErrorBanner: React.FC<ErrorBannerProps> = ({
+  message,
+  onRetry,
+  onDismiss,
+  analysisDuration,
+}) => {
   const isRateLimit = message.toLowerCase().includes("rate limit") || message.includes("429");
   const isPayloadSize = message.toLowerCase().includes("limit") && message.toLowerCase().includes("size");
   const isTimeout = message.toLowerCase().includes("timeout") || message.toLowerCase().includes("504");
@@ -74,6 +81,17 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({ message, onRetry, onDi
           )}
         </div>
       </div>
+
+      {/* Dynamic Error ThoughtLine Trace */}
+      {analysisDuration != null && (
+        <div className="bg-[#181a20] border border-rose-500/20 rounded-lg p-3">
+          <ReconciliationThoughtLine
+            status="error"
+            elapsed={analysisDuration}
+            errorMessage={message}
+          />
+        </div>
+      )}
 
       <div className="pt-2.5 border-t border-white/[0.06] text-[11px] text-zinc-400 flex items-center justify-between font-mono">
         <span>Suggested action: {getSuggestedAction()}</span>

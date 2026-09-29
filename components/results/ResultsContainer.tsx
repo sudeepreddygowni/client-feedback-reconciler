@@ -22,6 +22,7 @@ import { ExportBriefModal } from "./ExportBriefModal";
 interface ResultsContainerProps {
   reconciliation: ReconciledFeedback;
   onEditFeedback?: () => void;
+  analysisDuration?: number | null;
 }
 
 type TabType = "conflicts" | "tensions" | "requirements" | "ambiguities" | "duplicates";
@@ -29,6 +30,7 @@ type TabType = "conflicts" | "tensions" | "requirements" | "ambiguities" | "dupl
 export const ResultsContainer: React.FC<ResultsContainerProps> = ({
   reconciliation,
   onEditFeedback,
+  analysisDuration,
 }) => {
   const hasConflicts = reconciliation.conflicts && reconciliation.conflicts.length > 0;
   const hasTensions = reconciliation.tensions && reconciliation.tensions.length > 0;
@@ -80,7 +82,7 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. Executive Summary & KPIs */}
-      <ExecutiveSummary summary={reconciliation.summary} />
+      <ExecutiveSummary summary={reconciliation.summary} analysisDuration={analysisDuration} />
 
       {/* 2. Primary Results Workspace */}
       <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 sm:p-7 shadow-xl space-y-6">

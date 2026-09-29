@@ -1,12 +1,14 @@
 import React from "react";
 import { CheckCircle2, AlertTriangle, HelpCircle, FileText, Sliders } from "lucide-react";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
+import { ReconciliationThoughtLine } from "@/components/ReconciliationThoughtLine";
 
 interface ExecutiveSummaryProps {
   summary: ReconciledFeedback["summary"];
+  analysisDuration?: number | null;
 }
 
-export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ summary }) => {
+export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ summary, analysisDuration }) => {
   const tensionCount = summary.tensionCount ?? 0;
 
   return (
@@ -28,6 +30,15 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ summary }) =
             {summary.keyTakeaway}
           </p>
         </div>
+      </div>
+
+      {/* Dynamic Completed ThoughtLine Trace */}
+      <div className="bg-[#14161a] border border-white/[0.07] rounded-lg p-3 sm:p-3.5">
+        <ReconciliationThoughtLine
+          status="success"
+          elapsed={analysisDuration}
+          summary={summary}
+        />
       </div>
 
       {/* Comprehensive Grounded Metrics Grid */}
