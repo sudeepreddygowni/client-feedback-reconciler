@@ -20,6 +20,7 @@ export interface ReconciliationThoughtLineProps {
   errorMessage?: string | null;
   fontSize?: number;
   className?: string;
+  showAllStages?: boolean;
 }
 
 export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps> = ({
@@ -29,6 +30,7 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
   errorMessage,
   fontSize,
   className = "",
+  showAllStages = true,
 }) => {
   // 1. IDLE: Standing by for input in toolbar or workspace
   if (status === "idle") {
@@ -59,12 +61,13 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
     status === "preparing_results";
 
   if (isProcessing) {
-    const { label, steps } = getProcessingLifecycle(status);
+    const lifecycle = getProcessingLifecycle(status);
+    const traceSteps = showAllStages ? lifecycle.workflowSteps : lifecycle.steps;
 
     return (
       <ThoughtLine
         working={true}
-        label={label}
+        label={lifecycle.label}
         doneLabel="Reconciliation complete"
         glyph="sparkle"
         glyphColor="#10b981"
@@ -73,7 +76,7 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
         showTimer={true}
         collapsible={true}
         collapseOnSettle={false}
-        steps={steps}
+        steps={traceSteps}
         className={className}
       />
     );
@@ -81,12 +84,18 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
 
   // 3. ERROR: Real failure state without pretending analysis completed
   if (status === "error") {
-    const errorSteps = errorMessage ? [errorMessage] : ["Reconciliation request interrupted"];
+    const errorSteps = [
+      { text: "Feedback received & validated", status: "done" as const },
+      {
+        text: errorMessage ? `Request interrupted: ${errorMessage}` : "Reconciliation request interrupted",
+        status: "active" as const,
+      },
+    ];
 
     return (
       <ThoughtLine
         working={false}
-        label="Analyzing client feedback…"
+        label="Reconciliation interrupted"
         doneLabel="Analysis interrupted after"
         elapsed={elapsed ?? undefined}
         glyph="dot"
@@ -108,7 +117,7 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
   return (
     <ThoughtLine
       working={false}
-      label="Analyzing client feedback…"
+      label="Reconciliation complete"
       doneLabel="Reconciliation complete"
       elapsed={elapsed ?? undefined}
       glyph="sparkle"

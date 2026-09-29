@@ -11,7 +11,15 @@ const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffec
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
 const GLYPH_DONE = 0.55;
-const EMPTY_STEPS: string[] = [];
+
+export type ThoughtLineStep =
+  | string
+  | {
+      text: string;
+      status?: 'done' | 'active' | 'pending';
+    };
+
+const EMPTY_STEPS: ThoughtLineStep[] = [];
 
 const fmt = (ds: number) =>
   ds < 600 ? `${(ds / 10).toFixed(1)}s` : `${Math.floor(ds / 600)}m ${((ds % 600) / 10).toFixed(1)}s`;
@@ -26,7 +34,7 @@ export interface ThoughtLineProps {
   doneLabel?: string;
   renderLabel?: (text: string, working: boolean) => ReactNode;
   glyph?: 'sparkle' | 'dot' | 'none' | ReactNode;
-  steps?: string[];
+  steps?: ThoughtLineStep[];
   collapsible?: boolean;
   collapseOnSettle?: boolean;
   color?: string;
@@ -274,13 +282,28 @@ export default function ThoughtLine({
         <div className="thought-line__trace" data-open={open ? '' : undefined} aria-hidden={!open}>
           <div className="thought-line__fold">
             <div className="thought-line__steps">
-              {steps.map((text, i) => {
-                const done = !isWorking || i < steps.length - 1;
+              {steps.map((step, i) => {
+                const text = typeof step === 'string' ? step : step.text;
+                const explicitStatus = typeof step === 'object' ? step.status : undefined;
+                const status =
+                  explicitStatus ?? (!isWorking || i < steps.length - 1 ? 'done' : 'active');
+                const isDone = status === 'done';
+                const isPending = status === 'pending';
+                const isActive = status === 'active';
+
                 return (
-                  <div key={`${i}-${text}`} className="thought-line__step" data-done={done ? '' : undefined}>
+                  <div
+                    key={`${i}-${text}`}
+                    className="thought-line__step"
+                    data-done={isDone ? '' : undefined}
+                    data-active={isActive ? '' : undefined}
+                    data-pending={isPending ? '' : undefined}
+                  >
                     <span className="thought-line__mark" aria-hidden="true">
-                      {done ? (
+                      {isDone ? (
                         <HugeiconsIcon icon={Tick02Icon} size="1em" strokeWidth={2.5} />
+                      ) : isPending ? (
+                        <span className="thought-line__pending-dot" />
                       ) : (
                         <i className="thought-line__pulse" />
                       )}

@@ -93,36 +93,118 @@ describe("ThoughtLine Dynamic Lifecycle & Grounded Steps", () => {
     ]);
   });
 
-  test("getProcessingLifecycle: returns honest label and single step during analyzing/request_in_flight", () => {
-    const info = getProcessingLifecycle("analyzing");
-    assert.strictEqual(info.label, "Analyzing client feedback…");
-    assert.deepStrictEqual(info.steps, [
-      "Analyzing client feedback…",
-    ]);
-
-    const fallback = getProcessingLifecycle("request_in_flight");
-    assert.strictEqual(fallback.label, "Analyzing client feedback…");
-    assert.deepStrictEqual(fallback.steps, [
-      "Analyzing client feedback…",
-    ]);
+  test("RECONCILIATION_WORKFLOW_STAGES: contains the 5 verified architectural stages in exact order", () => {
+    const { RECONCILIATION_WORKFLOW_STAGES } = require("../lib/reconciliationTrace");
+    assert.strictEqual(RECONCILIATION_WORKFLOW_STAGES.length, 5);
+    assert.strictEqual(RECONCILIATION_WORKFLOW_STAGES[0].name, "Feedback received");
+    assert.strictEqual(RECONCILIATION_WORKFLOW_STAGES[1].name, "Sending request / waiting for analysis");
+    assert.strictEqual(RECONCILIATION_WORKFLOW_STAGES[2].name, "AI response received");
+    assert.strictEqual(RECONCILIATION_WORKFLOW_STAGES[3].name, "Structured output validation and post-processing");
+    assert.strictEqual(RECONCILIATION_WORKFLOW_STAGES[4].name, "Results ready");
   });
 
-  test("getProcessingLifecycle: returns accumulated steps when response is received (processing)", () => {
-    const info = getProcessingLifecycle("processing");
-    assert.strictEqual(info.label, "Processing reconciliation…");
-    assert.deepStrictEqual(info.steps, [
-      "Analyzing client feedback…",
-      "Processing reconciliation…",
-    ]);
+  test("getProcessingLifecycle: returns distinct label and honest steps during Stage 1 (request_started)", () => {
+    const info = getProcessingLifecycle("request_started");
+    assert.strictEqual(info.stageNumber, 1);
+    assert.strictEqual(info.stageName, "Feedback received");
+    assert.strictEqual(info.label, "Receiving feedback batch…");
+    assert.strictEqual(info.steps.length, 1);
+    assert.notStrictEqual(info.label, info.steps[0]);
+
+    // Workflow steps have 1 active and 4 pending
+    assert.strictEqual(info.workflowSteps[0].status, "active");
+    assert.strictEqual(info.workflowSteps[1].status, "pending");
+    assert.strictEqual(info.workflowSteps[4].status, "pending");
   });
 
-  test("getProcessingLifecycle: returns all 3 honest lifecycle steps when preparing results", () => {
-    const info = getProcessingLifecycle("preparing");
-    assert.strictEqual(info.label, "Preparing results…");
-    assert.deepStrictEqual(info.steps, [
-      "Analyzing client feedback…",
-      "Processing reconciliation…",
-      "Preparing results…",
-    ]);
+  test("getProcessingLifecycle: returns distinct label and honest steps during Stage 2 (analyzing / request_in_flight)", () => {
+    const info = getProcessingLifecycle("request_in_flight");
+    assert.strictEqual(info.stageNumber, 2);
+    assert.strictEqual(info.stageName, "Sending request / waiting for analysis");
+    assert.strictEqual(info.label, "Awaiting upstream model analysis…");
+    assert.strictEqual(info.steps.length, 2);
+    
+    // No repeated header in steps
+    for (const step of info.steps) {
+      assert.notStrictEqual(info.label, step);
+    }
+
+    // Workflow steps: stage 1 is done, stage 2 is active, stages 3-5 are pending
+    assert.strictEqual(info.workflowSteps[0].status, "done");
+    assert.strictEqual(info.workflowSteps[1].status, "active");
+    assert.strictEqual(info.workflowSteps[2].status, "pending");
+    assert.strictEqual(info.workflowSteps[3].status, "pending");
+    assert.strictEqual(info.workflowSteps[4].status, "pending");
+
+    // Analyzing alias returns same truthful stage 2 info
+    const analyzingInfo = getProcessingLifecycle("analyzing");
+    assert.strictEqual(analyzingInfo.stageNumber, 2);
+    assert.strictEqual(analyzingInfo.label, "Awaiting upstream model analysis…");
+  });
+
+  test("getProcessingLifecycle: transitions to Stage 3 when AI response is received (response_received / processing)", () => {
+    const info = getProcessingLifecycle("response_received");
+    assert.strictEqual(info.stageNumber, 3);
+    assert.strictEqual(info.stageName, "AI response received");
+    assert.strictEqual(info.label, "AI response received from server…");
+    assert.strictEqual(info.steps.length, 3);
+
+    // No repeated header in steps
+    for (const step of info.steps) {
+      assert.notStrictEqual(info.label, step);
+    }
+
+    // Workflow steps: stages 1 & 2 are done, stage 3 is active, stages 4 & 5 are pending
+    assert.strictEqual(info.workflowSteps[0].status, "done");
+    assert.strictEqual(info.workflowSteps[1].status, "done");
+    assert.strictEqual(info.workflowSteps[2].status, "active");
+    assert.strictEqual(info.workflowSteps[3].status, "pending");
+    assert.strictEqual(info.workflowSteps[4].status, "pending");
+  });
+
+  test("getProcessingLifecycle: transitions to Stage 4 during post-processing (preparing_results / preparing)", () => {
+    const info = getProcessingLifecycle("preparing_results");
+    assert.strictEqual(info.stageNumber, 4);
+    assert.strictEqual(info.stageName, "Structured output validation and post-processing");
+    assert.strictEqual(info.label, "Validating schema & relational rules…");
+    assert.strictEqual(info.steps.length, 4);
+
+    // No repeated header in steps
+    for (const step of info.steps) {
+      assert.notStrictEqual(info.label, step);
+    }
+
+    // Workflow steps: stages 1, 2, 3 are done, stage 4 is active, stage 5 is pending
+    assert.strictEqual(info.workflowSteps[0].status, "done");
+    assert.strictEqual(info.workflowSteps[1].status, "done");
+    assert.strictEqual(info.workflowSteps[2].status, "done");
+    assert.strictEqual(info.workflowSteps[3].status, "active");
+    assert.strictEqual(info.workflowSteps[4].status, "pending");
+  });
+
+  test("Product truth: in-flight stages NEVER fabricate detected category counts before results ready", () => {
+    const statuses = ["request_started", "request_in_flight", "analyzing", "response_received", "processing", "preparing", "preparing_results"] as const;
+    for (const status of statuses) {
+      const info = getProcessingLifecycle(status);
+      const allText = [info.label, ...info.steps, ...info.workflowSteps.map(s => s.text)].join(" ").toLowerCase();
+      // Must not claim specific counts before completion
+      assert.ok(!/\b\d+\s+conflicts?\b/i.test(allText), `Status ${status} should not claim detected conflict counts`);
+      assert.ok(!/\b\d+\s+requirements?\b/i.test(allText), `Status ${status} should not claim detected requirement counts`);
+      assert.ok(!/\b\d+\s+ambiguit/i.test(allText), `Status ${status} should not claim detected ambiguity counts`);
+    }
+  });
+
+  test("getActiveStageNumber: maps all lifecycle states correctly and safely defaults", () => {
+    const { getActiveStageNumber } = require("../lib/reconciliationTrace");
+    assert.strictEqual(getActiveStageNumber("request_started"), 1);
+    assert.strictEqual(getActiveStageNumber("request_in_flight"), 2);
+    assert.strictEqual(getActiveStageNumber("analyzing"), 2);
+    assert.strictEqual(getActiveStageNumber("response_received"), 3);
+    assert.strictEqual(getActiveStageNumber("processing"), 3);
+    assert.strictEqual(getActiveStageNumber("preparing_results"), 4);
+    assert.strictEqual(getActiveStageNumber("preparing"), 4);
+    assert.strictEqual(getActiveStageNumber("success"), 5);
+    assert.strictEqual(getActiveStageNumber("idle"), 1);
+    assert.strictEqual(getActiveStageNumber("error"), 1);
   });
 });

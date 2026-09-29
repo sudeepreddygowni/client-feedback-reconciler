@@ -247,6 +247,23 @@
   opacity: 0.7;
 }
 
+.thought-line__step[data-pending] {
+  opacity: 0.42;
+}
+
+.thought-line__step[data-pending] .thought-line__mark {
+  color: var(--text-tertiary, #71717a);
+}
+
+.thought-line__pending-dot {
+  display: block;
+  width: 0.35em;
+  height: 0.35em;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: 0.75;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .thought-line__text {
     filter: none !important;

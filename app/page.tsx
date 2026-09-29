@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Header } from "@/components/Header";
 import { FeedbackInput } from "@/components/FeedbackInput";
 import { AnalysisProgress } from "@/components/AnalysisProgress";
@@ -19,6 +19,7 @@ export default function Home() {
   const [projectContext, setProjectContext] = useState("");
   const [selectedModelId, setSelectedModelId] = useState<string>(DEFAULT_MODEL_ID);
   const [attachments, setAttachments] = useState<AttachmentItem[]>([]);
+  const abortControllerRef = useRef<AbortController | null>(null);
   const [lastMeta, setLastMeta] = useState<any>(null);
   const [sessionUsage, setSessionUsage] = useState({
     requestCount: 0,
@@ -91,8 +92,11 @@ export default function Home() {
       return;
     }
 
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
+
     setIsLoading(true);
-    setLifecycleStatus("analyzing");
+    setLifecycleStatus("request_started");
     setError(null);
     const startTime = performance.now();
 
@@ -100,8 +104,12 @@ export default function Home() {
     document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" });
 
     try {
+      // Real frontend lifecycle event: request dispatched over network
+      setLifecycleStatus("request_in_flight");
+
       const response = await fetch("/api/reconcile", {
         method: "POST",
+        signal: abortController.signal,
         headers: {
           "Content-Type": "application/json",
         },
@@ -114,7 +122,7 @@ export default function Home() {
       });
 
       // Real frontend lifecycle event: HTTP response arrived
-      setLifecycleStatus("processing");
+      setLifecycleStatus("response_received");
 
       let data;
       const text = await response.text();
@@ -133,7 +141,7 @@ export default function Home() {
       }
 
       // Real frontend lifecycle event: payload parsed & validated, preparing results
-      setLifecycleStatus("preparing");
+      setLifecycleStatus("preparing_results");
 
       const duration = +((performance.now() - startTime) / 1000).toFixed(1);
       setAnalysisDuration(duration);
@@ -159,6 +167,12 @@ export default function Home() {
         result: data,
       });
     } catch (err: unknown) {
+      if (err instanceof Error && err.name === "AbortError") {
+        console.log("Reconciliation request cancelled by user.");
+        setLifecycleStatus("idle");
+        setError("Reconciliation cancelled by user.");
+        return;
+      }
       console.error("Reconciliation execution error:", err);
       const duration = +((performance.now() - startTime) / 1000).toFixed(1);
       setAnalysisDuration(duration);
@@ -173,6 +187,13 @@ export default function Home() {
       }, 60);
     } finally {
       setIsLoading(false);
+      abortControllerRef.current = null;
+    }
+  };
+
+  const handleCancelAnalysis = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
     }
   };
 
@@ -902,7 +923,13 @@ export default function Home() {
               {/* In-Context Active Pipeline Progress */}
               {isLoading && (
                 <div id="workspace-loading">
-                  <AnalysisProgress status={lifecycleStatus} selectedModelId={selectedModelId} />
+                  <AnalysisProgress
+                    status={lifecycleStatus}
+                    selectedModelId={selectedModelId}
+                    charCount={rawFeedback.length}
+                    attachmentCount={attachments.length}
+                    onCancel={handleCancelAnalysis}
+                  />
                 </div>
               )}
 
