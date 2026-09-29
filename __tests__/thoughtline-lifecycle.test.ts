@@ -210,60 +210,87 @@ describe("ThoughtLine Dynamic Lifecycle & Grounded Steps", () => {
     assert.strictEqual(getActiveStageNumber("error"), 1);
   });
 
-  test("getContextualLifecycle: tailors headline and steps to request context without fabricating data", () => {
+  test("getContextualLifecycle: tailors headline, label, supportingLine, and steps to content without fabricating data", () => {
     const { getContextualLifecycle } = require("../lib/reconciliationTrace");
     const { createRequestContext } = require("../lib/requestContext");
 
-    // Context with short single-line feedback
-    const shortCtx = createRequestContext({
-      rawFeedback: "Make the button indigo.",
+    // Example A: Website feedback
+    const websiteCtx = createRequestContext({
+      rawFeedback: "Change the hero heading to Build Better. Move the CTA underneath the heading. Keep the existing dark background.",
       selectedModelId: "gemini-flash-lite-latest",
     });
 
-    const shortInfo = getContextualLifecycle({
+    const websiteInfo = getContextualLifecycle({
       status: "request_in_flight",
-      context: shortCtx,
+      context: websiteCtx,
     });
 
-    assert.strictEqual(shortInfo.headline, "Reconciling short feedback (23 chars)");
-    assert.ok(shortInfo.stageSubtitle.includes("Gemini Flash-Lite (Default)"));
-    assert.strictEqual(shortInfo.badgeText, "STAGE 2/5 • AWAITING MODEL");
-    assert.ok(shortInfo.workflowSteps[0].text.includes("23 chars"));
-    assert.ok(shortInfo.workflowSteps[1].text.includes("Gemini Flash-Lite (Default)"));
+    assert.strictEqual(websiteInfo.headline, "Reviewing website revision feedback");
+    assert.strictEqual(websiteInfo.label, "Reviewing website revision feedback");
+    assert.strictEqual(
+      websiteInfo.supportingLine,
+      "Your feedback covers the hero heading, CTA placement, and existing dark background."
+    );
+    assert.ok(websiteInfo.statusLine.includes("Gemini Flash-Lite (Default)"));
+    assert.strictEqual(websiteInfo.badgeText, "STAGE 2/5 • AWAITING MODEL");
+    assert.strictEqual(websiteInfo.workflowSteps[0].text, "Received the current website revision feedback.");
+    assert.ok(websiteInfo.workflowSteps[1].text.includes("hero heading"));
+    assert.ok(websiteInfo.workflowSteps[1].text.includes("CTA placement"));
 
-    // Context with multi-message feedback
-    const multiCtx = createRequestContext({
-      rawFeedback: "Header: Update logo.\n\nFooter: Add privacy link.\n\nSidebar: Hide on mobile.",
+    // Example B: Mobile application feedback
+    const mobileCtx = createRequestContext({
+      rawFeedback: "Move the save button to the bottom. Increase the spacing on the settings screen. Keep the current navigation.",
     });
 
-    const multiInfo = getContextualLifecycle({
+    const mobileInfo = getContextualLifecycle({
       status: "request_started",
-      context: multiCtx,
+      context: mobileCtx,
     });
 
-    assert.strictEqual(multiInfo.headline, "Reconciling feedback across 3 messages");
-    assert.strictEqual(multiInfo.badgeText, "STAGE 1/5 • RECEIVED");
-    assert.ok(multiInfo.workflowSteps[0].text.includes("3 messages"));
+    assert.strictEqual(mobileInfo.headline, "Reviewing mobile app revisions");
+    assert.strictEqual(mobileInfo.label, "Reviewing mobile app revisions");
+    assert.strictEqual(
+      mobileInfo.supportingLine,
+      "Your feedback covers save-button placement, settings-screen spacing, and navigation."
+    );
+    assert.strictEqual(mobileInfo.badgeText, "STAGE 1/5 • RECEIVED");
+    assert.strictEqual(mobileInfo.workflowSteps[0].text, "Received the current mobile app revision feedback.");
+
+    // Example D: General feedback
+    const generalCtx = createRequestContext({
+      rawFeedback: "Please review the latest changes and let me know what needs to be updated.",
+    });
+
+    const generalInfo = getContextualLifecycle({
+      status: "request_in_flight",
+      context: generalCtx,
+    });
+
+    assert.strictEqual(generalInfo.headline, "Reviewing your feedback");
+    assert.strictEqual(generalInfo.label, "Reviewing your feedback");
+    assert.strictEqual(generalInfo.supportingLine, "Your submission is ready for reconciliation.");
 
     // Cancellation states
     const cancellingInfo = getContextualLifecycle({
       status: "cancelling",
-      context: shortCtx,
+      context: websiteCtx,
     });
     assert.strictEqual(cancellingInfo.headline, "Cancelling reconciliation…");
+    assert.strictEqual(cancellingInfo.label, "Cancelling analysis…");
     assert.strictEqual(cancellingInfo.badgeText, "CANCELLING");
 
     const cancelledInfo = getContextualLifecycle({
       status: "cancelled",
-      context: shortCtx,
+      context: websiteCtx,
     });
     assert.strictEqual(cancelledInfo.headline, "Reconciliation cancelled");
+    assert.strictEqual(cancelledInfo.label, "Analysis cancelled");
     assert.strictEqual(cancelledInfo.badgeText, "CANCELLED");
 
     // Failover handling in Stage 3
     const failoverInfo = getContextualLifecycle({
       status: "response_received",
-      context: shortCtx,
+      context: websiteCtx,
       modelUsed: "gemini-flash-lite-latest",
       fallbackUsed: true,
     });

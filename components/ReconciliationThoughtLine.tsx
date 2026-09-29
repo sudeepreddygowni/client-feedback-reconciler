@@ -80,20 +80,34 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
       : contextual.steps;
 
     return (
-      <ThoughtLine
-        working={true}
-        label={contextual.label}
-        doneLabel="Reconciliation complete"
-        glyph="sparkle"
-        glyphColor="#10b981"
-        color="#f4f4f6"
-        fontSize={fontSize ?? 14}
-        showTimer={true}
-        collapsible={true}
-        collapseOnSettle={false}
-        steps={traceSteps}
-        className={className}
-      />
+      <div className="space-y-3">
+        <ThoughtLine
+          working={true}
+          label={contextual.label}
+          doneLabel="Reconciliation complete"
+          glyph="sparkle"
+          glyphColor="#10b981"
+          color="#f4f4f6"
+          fontSize={fontSize ?? 14}
+          showTimer={true}
+          collapsible={true}
+          collapseOnSettle={false}
+          steps={traceSteps}
+          className={className}
+        />
+        {/* Contextual Task Description & Status Line */}
+        {context && (
+          <div className="pt-2 border-t border-white/[0.06] text-xs space-y-1.5 font-mono">
+            <p className="text-zinc-300 font-sans font-normal leading-relaxed text-[13px]">
+              {contextual.supportingLine}
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 pt-0.5">
+              <span className="text-zinc-400">{contextual.statusLine}</span>
+              <span className="text-zinc-500">{contextual.metadataLine}</span>
+            </div>
+          </div>
+        )}
+      </div>
     );
   }
 
@@ -105,21 +119,28 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
     ];
 
     return (
-      <ThoughtLine
-        working={false}
-        label="Analysis cancelled"
-        doneLabel="Analysis cancelled after"
-        elapsed={elapsed ?? undefined}
-        glyph="dot"
-        glyphColor="#f59e0b"
-        color="#f4f4f6"
-        fontSize={fontSize ?? 13}
-        showTimer={true}
-        collapsible={true}
-        collapseOnSettle={false}
-        steps={cancelSteps}
-        className={className}
-      />
+      <div className="space-y-3">
+        <ThoughtLine
+          working={false}
+          label="Analysis cancelled"
+          doneLabel="Analysis cancelled after"
+          elapsed={elapsed ?? undefined}
+          glyph="dot"
+          glyphColor="#f59e0b"
+          color="#f4f4f6"
+          fontSize={fontSize ?? 13}
+          showTimer={true}
+          collapsible={true}
+          collapseOnSettle={false}
+          steps={cancelSteps}
+          className={className}
+        />
+        <div className="pt-2 border-t border-white/[0.06] text-xs font-mono">
+          <p className="text-amber-400/90 font-sans text-[12px]">
+            Request aborted by user — no workspace changes applied.
+          </p>
+        </div>
+      </div>
     );
   }
 
@@ -134,21 +155,28 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
     ];
 
     return (
-      <ThoughtLine
-        working={false}
-        label="Reconciliation interrupted"
-        doneLabel="Analysis interrupted after"
-        elapsed={elapsed ?? undefined}
-        glyph="dot"
-        glyphColor="#f43f5e"
-        color="#f4f4f6"
-        fontSize={fontSize ?? 13}
-        showTimer={true}
-        collapsible={true}
-        collapseOnSettle={false}
-        steps={errorSteps}
-        className={className}
-      />
+      <div className="space-y-3">
+        <ThoughtLine
+          working={false}
+          label="Reconciliation interrupted"
+          doneLabel="Analysis interrupted after"
+          elapsed={elapsed ?? undefined}
+          glyph="dot"
+          glyphColor="#f43f5e"
+          color="#f4f4f6"
+          fontSize={fontSize ?? 13}
+          showTimer={true}
+          collapsible={true}
+          collapseOnSettle={false}
+          steps={errorSteps}
+          className={className}
+        />
+        <div className="pt-2 border-t border-white/[0.06] text-xs font-mono">
+          <p className="text-rose-400 font-sans text-[12px]">
+            {errorMessage ? `Error: ${errorMessage}` : "Reconciliation interrupted. Diagnostic details and retry options below."}
+          </p>
+        </div>
+      </div>
     );
   }
 
@@ -156,21 +184,30 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
   const dynamicSteps = summary ? getDynamicTraceSteps(summary) : [];
 
   return (
-    <ThoughtLine
-      working={false}
-      label="Reconciliation complete"
-      doneLabel="Reconciliation complete"
-      elapsed={elapsed ?? undefined}
-      glyph="sparkle"
-      glyphColor="#10b981"
-      color="#f4f4f6"
-      fontSize={fontSize ?? 14}
-      showTimer={true}
-      collapsible={dynamicSteps.length > 0}
-      collapseOnSettle={false}
-      steps={dynamicSteps}
-      className={className}
-    />
+    <div className="space-y-3">
+      <ThoughtLine
+        working={false}
+        label="Reconciliation complete"
+        doneLabel="Reconciliation complete"
+        elapsed={elapsed ?? undefined}
+        glyph="sparkle"
+        glyphColor="#10b981"
+        color="#f4f4f6"
+        fontSize={fontSize ?? 14}
+        showTimer={true}
+        collapsible={dynamicSteps.length > 0}
+        collapseOnSettle={false}
+        steps={dynamicSteps}
+        className={className}
+      />
+      {summary?.keyTakeaway && (
+        <div className="pt-2 border-t border-white/[0.06] text-xs font-mono">
+          <p className="text-emerald-400/90 font-sans text-[13px] leading-relaxed">
+            {summary.keyTakeaway}
+          </p>
+        </div>
+      )}
+    </div>
   );
 };
 

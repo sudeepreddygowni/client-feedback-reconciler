@@ -1,5 +1,8 @@
 import { AttachmentItem } from "./media/types";
 import { getModelById, DEFAULT_MODEL_ID } from "./models";
+import { TaskDescription, deriveTaskDescription } from "./taskDescription";
+
+export type { TaskDescription };
 
 export type InputSizeCategory = "short" | "moderate" | "large";
 
@@ -38,6 +41,7 @@ export interface RequestContext {
   inputSize: InputSizeInfo;
   selectedModelId: string;
   selectedModelLabel: string;
+  taskDescription: TaskDescription;
 }
 
 /**
@@ -171,6 +175,17 @@ export function createRequestContext(params: {
     params.requestId || `req_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const submittedAt = params.submittedAt || Date.now();
 
+  const taskDescription = deriveTaskDescription({
+    rawFeedback,
+    projectContext: params.projectContext?.trim(),
+    modelLabel: model.displayName,
+    characterCount,
+    wordCount,
+    messageCount,
+    attachmentCount: attachmentSummary.count,
+    attachmentSummaryLabel: attachmentSummary.summaryLabel,
+  });
+
   return {
     requestId,
     submittedAt,
@@ -186,5 +201,6 @@ export function createRequestContext(params: {
     inputSize,
     selectedModelId,
     selectedModelLabel: model.displayName,
+    taskDescription,
   };
 }

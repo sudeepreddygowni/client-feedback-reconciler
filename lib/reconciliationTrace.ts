@@ -86,6 +86,9 @@ export interface ProcessingLifecycleInfo {
 
 export interface ContextualLifecycleInfo extends ProcessingLifecycleInfo {
   headline: string;
+  supportingLine: string;
+  statusLine: string;
+  metadataLine: string;
   stageSubtitle: string;
   badgeText: string;
 }
@@ -222,7 +225,7 @@ export function getProcessingLifecycle(status: ReconciliationLifecycleStatus): P
 }
 
 /**
- * Builds rich, contextual, and truthful lifecycle information incorporating the actual RequestContext.
+ * Builds rich, contextual, content-aware lifecycle information incorporating RequestContext.
  */
 export function getContextualLifecycle(params: {
   status: ReconciliationLifecycleStatus;
@@ -234,28 +237,42 @@ export function getContextualLifecycle(params: {
   const base = getProcessingLifecycle(status);
   const activeStage = base.stageNumber;
   const stageDef = RECONCILIATION_WORKFLOW_STAGES[activeStage - 1];
+  const taskDesc = context?.taskDescription;
 
-  // Derive contextual headline
-  let headline = "Reconciling your feedback";
+  // 1. Derive contextual headline
+  let headline = "Reviewing your feedback";
   if (status === "cancelling") {
     headline = "Cancelling reconciliation…";
   } else if (status === "cancelled") {
     headline = "Reconciliation cancelled";
   } else if (status === "error") {
     headline = "Reconciliation interrupted";
-  } else if (context) {
-    if (context.hasDistinctMessages) {
-      headline = `Reconciling feedback across ${context.messageCount} messages`;
-    } else if (context.inputSize.category === "large") {
-      headline = `Reconciling a large feedback batch (~${context.characterCount.toLocaleString()} chars)`;
-    } else if (context.attachmentCount > 0) {
-      headline = `Reconciling feedback with ${context.attachmentSummary.summaryLabel}`;
-    } else if (context.inputSize.category === "short") {
-      headline = `Reconciling short feedback (${context.characterCount} chars)`;
-    }
+  } else if (status === "success") {
+    headline = "Reconciliation complete";
+  } else if (taskDesc) {
+    headline = taskDesc.headline;
   }
 
-  // Derive contextual stage subtitle
+  // 2. Primary ThoughtLine label: becomes the content-aware task headline during in-flight!
+  let label = base.label;
+  if (status === "cancelling") {
+    label = "Cancelling analysis…";
+  } else if (status === "cancelled") {
+    label = "Analysis cancelled";
+  } else if (status === "error") {
+    label = "Reconciliation interrupted";
+  } else if (status === "success") {
+    label = "Reconciliation complete";
+  } else if (taskDesc) {
+    label = taskDesc.headline;
+  }
+
+  // 3. Supporting lines & metadata
+  const supportingLine = taskDesc?.supportingLine || "Your submission is ready for reconciliation.";
+  const statusLine = taskDesc?.statusLine || `Waiting for Google Gemini to return the structured analysis.`;
+  const metadataLine = taskDesc?.metadataLine || "";
+
+  // 4. Derive contextual stage subtitle
   let stageSubtitle = base.stageDescription;
   if (status === "cancelling") {
     stageSubtitle = "Aborting in-flight request. Awaiting abort confirmation.";
@@ -263,30 +280,30 @@ export function getContextualLifecycle(params: {
     stageSubtitle = "Request cancelled by user. No changes applied to workspace.";
   } else if (status === "error") {
     stageSubtitle = "Reconciliation interrupted. Diagnostic details and retry options below.";
-  } else if (context) {
-    const modelLabel = context.selectedModelLabel;
+  } else if (taskDesc) {
+    const stepDescs = taskDesc.stepDescriptions;
     switch (activeStage) {
       case 1:
-        stageSubtitle = `Feedback received (${context.characterCount.toLocaleString()} chars${context.hasDistinctMessages ? `, ${context.messageCount} messages` : ''}${context.attachmentCount > 0 ? `, ${context.attachmentSummary.summaryLabel}` : ''}). Preparing submission.`;
+        stageSubtitle = stepDescs.received;
         break;
       case 2:
-        stageSubtitle = `Request in flight to Google Gemini (${modelLabel}). Waiting for model response.`;
+        stageSubtitle = stepDescs.awaitingModel;
         break;
       case 3:
         stageSubtitle = fallbackUsed && modelUsed
           ? `HTTP response received from server (failover to ${modelUsed}). Reading structured payload.`
-          : `HTTP response received from server. Reading structured payload.`;
+          : stepDescs.responseReceived;
         break;
       case 4:
-        stageSubtitle = `Applying analysis to workspace and validating schema boundaries.`;
+        stageSubtitle = stepDescs.preparingBrief;
         break;
       case 5:
-        stageSubtitle = `Reconciliation complete. Revision brief ready for human review.`;
+        stageSubtitle = stepDescs.resultsReady;
         break;
     }
   }
 
-  // Derive status badge text
+  // 5. Derive status badge text
   let badgeText = `STAGE ${activeStage}/5 • ${stageDef.shortName.toUpperCase()}`;
   if (status === "cancelling") {
     badgeText = "CANCELLING";
@@ -298,31 +315,49 @@ export function getContextualLifecycle(params: {
     badgeText = "STAGE 5/5 • RESULTS READY";
   }
 
-  // Enrich workflow steps with context if available
+  // 6. Enrich workflow steps with task description and context
   const contextualWorkflowSteps: WorkflowTraceStep[] = base.workflowSteps.map((step) => {
-    if (!context) return step;
+    if (!taskDesc) return step;
+    const stepDescs = taskDesc.stepDescriptions;
 
     if (step.stageNumber === 1) {
-      const parts = [`${context.characterCount.toLocaleString()} chars`];
-      if (context.hasDistinctMessages) parts.push(`${context.messageCount} messages`);
-      if (context.attachmentCount > 0) parts.push(`${context.attachmentCount} att`);
       return {
         ...step,
-        text: `Feedback received (${parts.join(", ")})`,
+        text: stepDescs.received,
       };
     }
 
     if (step.stageNumber === 2) {
       return {
         ...step,
-        text: `Sending request to ${context.selectedModelLabel} / waiting for analysis`,
+        text: stepDescs.awaitingModel,
       };
     }
 
-    if (step.stageNumber === 3 && fallbackUsed && modelUsed) {
+    if (step.stageNumber === 3) {
+      if (fallbackUsed && modelUsed) {
+        return {
+          ...step,
+          text: `AI response received (failover: ${modelUsed})`,
+        };
+      }
       return {
         ...step,
-        text: `AI response received (failover: ${modelUsed})`,
+        text: stepDescs.responseReceived,
+      };
+    }
+
+    if (step.stageNumber === 4) {
+      return {
+        ...step,
+        text: stepDescs.preparingBrief,
+      };
+    }
+
+    if (step.stageNumber === 5) {
+      return {
+        ...step,
+        text: stepDescs.resultsReady,
       };
     }
 
@@ -331,7 +366,11 @@ export function getContextualLifecycle(params: {
 
   return {
     ...base,
+    label,
     headline,
+    supportingLine,
+    statusLine,
+    metadataLine,
     stageSubtitle,
     badgeText,
     workflowSteps: contextualWorkflowSteps,
