@@ -7,6 +7,7 @@ import { AnalysisProgress } from "@/components/AnalysisProgress";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { ResultsContainer } from "@/components/results/ResultsContainer";
 import { StaggeredMenu } from "@/components/StaggeredMenu";
+import { ScrollReveal } from "@/components/ScrollReveal";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 import { ReconciliationLifecycleStatus } from "@/lib/reconciliationTrace";
 import { storage } from "@/lib/storage/localStorageAdapter";
@@ -817,11 +818,18 @@ export default function Home() {
                 </div>
 
                 <div className="space-y-4 sm:space-y-6">
-                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-zinc-100 leading-[1.08]">
+                  <ScrollReveal
+                    as="h2"
+                    baseOpacity={0.25}
+                    baseRotation={1.5}
+                    enableBlur={false}
+                    containerClassName="max-w-4xl"
+                    textClassName="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-zinc-100 leading-[1.08]"
+                  >
                     Don’t make the AI decide.
                     <br />
                     <span className="text-emerald-400">Make the uncertainty visible.</span>
-                  </h2>
+                  </ScrollReveal>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4 border-t border-white/[0.08] text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
