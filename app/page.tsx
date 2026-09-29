@@ -12,6 +12,7 @@ import { ReconciliationLifecycleStatus } from "@/lib/reconciliationTrace";
 import { storage } from "@/lib/storage/localStorageAdapter";
 import { AttachmentItem } from "@/lib/media/types";
 import { DEFAULT_MODEL_ID } from "@/lib/models";
+import { createRequestContext, RequestContext } from "@/lib/requestContext";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 
 export default function Home() {
@@ -19,7 +20,9 @@ export default function Home() {
   const [projectContext, setProjectContext] = useState("");
   const [selectedModelId, setSelectedModelId] = useState<string>(DEFAULT_MODEL_ID);
   const [attachments, setAttachments] = useState<AttachmentItem[]>([]);
+  const [currentRequestContext, setCurrentRequestContext] = useState<RequestContext | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const activeRequestIdRef = useRef<string | null>(null);
   const [lastMeta, setLastMeta] = useState<any>(null);
   const [sessionUsage, setSessionUsage] = useState({
     requestCount: 0,
@@ -64,6 +67,7 @@ export default function Home() {
     setRawFeedback("");
     setProjectContext("");
     setError(null);
+    setCurrentRequestContext(null);
     setLifecycleStatus("idle");
     await storage.clearDraft();
   };
@@ -71,6 +75,7 @@ export default function Home() {
   const handleReset = async () => {
     setReconciliation(null);
     setError(null);
+    setCurrentRequestContext(null);
     setAnalysisDuration(null);
     setLifecycleStatus("idle");
   };
@@ -78,6 +83,7 @@ export default function Home() {
   const handleEditFeedback = () => {
     setReconciliation(null);
     setError(null);
+    setCurrentRequestContext(null);
     setAnalysisDuration(null);
     setLifecycleStatus("idle");
     setTimeout(() => {
@@ -91,6 +97,15 @@ export default function Home() {
       document.getElementById("workspace-error")?.scrollIntoView({ behavior: "smooth" });
       return;
     }
+
+    const reqContext = createRequestContext({
+      rawFeedback,
+      projectContext,
+      selectedModelId,
+      attachments,
+    });
+    activeRequestIdRef.current = reqContext.requestId;
+    setCurrentRequestContext(reqContext);
 
     const abortController = new AbortController();
     abortControllerRef.current = abortController;
@@ -121,6 +136,9 @@ export default function Home() {
         }),
       });
 
+      // Ignore if a newer request superseded this one
+      if (activeRequestIdRef.current !== reqContext.requestId) return;
+
       // Real frontend lifecycle event: HTTP response arrived
       setLifecycleStatus("response_received");
 
@@ -136,11 +154,13 @@ export default function Home() {
         );
       }
 
+      if (activeRequestIdRef.current !== reqContext.requestId) return;
+
       if (!response.ok) {
         throw new Error(data.error || `Server returned status ${response.status}`);
       }
 
-      // Real frontend lifecycle event: payload parsed & validated, preparing results
+      // Real frontend lifecycle event: payload parsed & validated, preparing revision brief
       setLifecycleStatus("preparing_results");
 
       const duration = +((performance.now() - startTime) / 1000).toFixed(1);
@@ -168,30 +188,38 @@ export default function Home() {
       });
     } catch (err: unknown) {
       if (err instanceof Error && err.name === "AbortError") {
-        console.log("Reconciliation request cancelled by user.");
-        setLifecycleStatus("idle");
-        setError("Reconciliation cancelled by user.");
+        if (activeRequestIdRef.current === reqContext.requestId) {
+          console.log("Reconciliation request cancelled by user.");
+          setLifecycleStatus("cancelled");
+          setError("Reconciliation cancelled by user. No workspace changes applied.");
+        }
         return;
       }
-      console.error("Reconciliation execution error:", err);
-      const duration = +((performance.now() - startTime) / 1000).toFixed(1);
-      setAnalysisDuration(duration);
-      setLifecycleStatus("error");
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "An unexpected error occurred while analyzing the feedback. Please try again.";
-      setError(msg);
-      setTimeout(() => {
-        document.getElementById("workspace-error")?.scrollIntoView({ behavior: "smooth" });
-      }, 60);
+
+      if (activeRequestIdRef.current === reqContext.requestId) {
+        console.error("Reconciliation execution error:", err);
+        const duration = +((performance.now() - startTime) / 1000).toFixed(1);
+        setAnalysisDuration(duration);
+        setLifecycleStatus("error");
+        const msg =
+          err instanceof Error
+            ? err.message
+            : "An unexpected error occurred while analyzing the feedback. Please try again.";
+        setError(msg);
+        setTimeout(() => {
+          document.getElementById("workspace-error")?.scrollIntoView({ behavior: "smooth" });
+        }, 60);
+      }
     } finally {
-      setIsLoading(false);
-      abortControllerRef.current = null;
+      if (activeRequestIdRef.current === reqContext.requestId) {
+        setIsLoading(false);
+        abortControllerRef.current = null;
+      }
     }
   };
 
   const handleCancelAnalysis = () => {
+    setLifecycleStatus("cancelling");
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
     }
@@ -925,7 +953,10 @@ export default function Home() {
                 <div id="workspace-loading">
                   <AnalysisProgress
                     status={lifecycleStatus}
+                    context={currentRequestContext}
                     selectedModelId={selectedModelId}
+                    modelUsed={lastMeta?.modelUsed}
+                    fallbackUsed={lastMeta?.fallbackUsed}
                     charCount={rawFeedback.length}
                     attachmentCount={attachments.length}
                     onCancel={handleCancelAnalysis}

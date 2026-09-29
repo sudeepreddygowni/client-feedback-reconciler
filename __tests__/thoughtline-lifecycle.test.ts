@@ -99,7 +99,7 @@ describe("ThoughtLine Dynamic Lifecycle & Grounded Steps", () => {
     assert.strictEqual(RECONCILIATION_WORKFLOW_STAGES[0].name, "Feedback received");
     assert.strictEqual(RECONCILIATION_WORKFLOW_STAGES[1].name, "Sending request / waiting for analysis");
     assert.strictEqual(RECONCILIATION_WORKFLOW_STAGES[2].name, "AI response received");
-    assert.strictEqual(RECONCILIATION_WORKFLOW_STAGES[3].name, "Structured output validation and post-processing");
+    assert.strictEqual(RECONCILIATION_WORKFLOW_STAGES[3].name, "Preparing revision brief");
     assert.strictEqual(RECONCILIATION_WORKFLOW_STAGES[4].name, "Results ready");
   });
 
@@ -165,8 +165,8 @@ describe("ThoughtLine Dynamic Lifecycle & Grounded Steps", () => {
   test("getProcessingLifecycle: transitions to Stage 4 during post-processing (preparing_results / preparing)", () => {
     const info = getProcessingLifecycle("preparing_results");
     assert.strictEqual(info.stageNumber, 4);
-    assert.strictEqual(info.stageName, "Structured output validation and post-processing");
-    assert.strictEqual(info.label, "Validating schema & relational rules…");
+    assert.strictEqual(info.stageName, "Preparing revision brief");
+    assert.strictEqual(info.label, "Preparing revision brief…");
     assert.strictEqual(info.steps.length, 4);
 
     // No repeated header in steps
@@ -204,7 +204,70 @@ describe("ThoughtLine Dynamic Lifecycle & Grounded Steps", () => {
     assert.strictEqual(getActiveStageNumber("preparing_results"), 4);
     assert.strictEqual(getActiveStageNumber("preparing"), 4);
     assert.strictEqual(getActiveStageNumber("success"), 5);
+    assert.strictEqual(getActiveStageNumber("cancelling"), 1);
+    assert.strictEqual(getActiveStageNumber("cancelled"), 1);
     assert.strictEqual(getActiveStageNumber("idle"), 1);
     assert.strictEqual(getActiveStageNumber("error"), 1);
+  });
+
+  test("getContextualLifecycle: tailors headline and steps to request context without fabricating data", () => {
+    const { getContextualLifecycle } = require("../lib/reconciliationTrace");
+    const { createRequestContext } = require("../lib/requestContext");
+
+    // Context with short single-line feedback
+    const shortCtx = createRequestContext({
+      rawFeedback: "Make the button indigo.",
+      selectedModelId: "gemini-flash-lite-latest",
+    });
+
+    const shortInfo = getContextualLifecycle({
+      status: "request_in_flight",
+      context: shortCtx,
+    });
+
+    assert.strictEqual(shortInfo.headline, "Reconciling short feedback (23 chars)");
+    assert.ok(shortInfo.stageSubtitle.includes("Gemini Flash-Lite (Default)"));
+    assert.strictEqual(shortInfo.badgeText, "STAGE 2/5 • AWAITING MODEL");
+    assert.ok(shortInfo.workflowSteps[0].text.includes("23 chars"));
+    assert.ok(shortInfo.workflowSteps[1].text.includes("Gemini Flash-Lite (Default)"));
+
+    // Context with multi-message feedback
+    const multiCtx = createRequestContext({
+      rawFeedback: "Header: Update logo.\n\nFooter: Add privacy link.\n\nSidebar: Hide on mobile.",
+    });
+
+    const multiInfo = getContextualLifecycle({
+      status: "request_started",
+      context: multiCtx,
+    });
+
+    assert.strictEqual(multiInfo.headline, "Reconciling feedback across 3 messages");
+    assert.strictEqual(multiInfo.badgeText, "STAGE 1/5 • RECEIVED");
+    assert.ok(multiInfo.workflowSteps[0].text.includes("3 messages"));
+
+    // Cancellation states
+    const cancellingInfo = getContextualLifecycle({
+      status: "cancelling",
+      context: shortCtx,
+    });
+    assert.strictEqual(cancellingInfo.headline, "Cancelling reconciliation…");
+    assert.strictEqual(cancellingInfo.badgeText, "CANCELLING");
+
+    const cancelledInfo = getContextualLifecycle({
+      status: "cancelled",
+      context: shortCtx,
+    });
+    assert.strictEqual(cancelledInfo.headline, "Reconciliation cancelled");
+    assert.strictEqual(cancelledInfo.badgeText, "CANCELLED");
+
+    // Failover handling in Stage 3
+    const failoverInfo = getContextualLifecycle({
+      status: "response_received",
+      context: shortCtx,
+      modelUsed: "gemini-flash-lite-latest",
+      fallbackUsed: true,
+    });
+    assert.ok(failoverInfo.stageSubtitle.includes("failover to gemini-flash-lite-latest"));
+    assert.ok(failoverInfo.workflowSteps[2].text.includes("failover: gemini-flash-lite-latest"));
   });
 });

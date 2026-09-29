@@ -1,4 +1,5 @@
 import { ReconciledFeedback } from "./schemas/reconciliation";
+import { RequestContext } from "./requestContext";
 
 export type ReconciliationLifecycleStatus =
   | "idle"
@@ -10,6 +11,8 @@ export type ReconciliationLifecycleStatus =
   | "preparing"
   | "preparing_results"
   | "success"
+  | "cancelling"
+  | "cancelled"
   | "error";
 
 export interface WorkflowStageDefinition {
@@ -25,7 +28,7 @@ export interface WorkflowStageDefinition {
  * 1. Feedback received
  * 2. Sending request / waiting for analysis
  * 3. AI response received
- * 4. Structured output validation and post-processing
+ * 4. Preparing revision brief
  * 5. Results ready
  */
 export const RECONCILIATION_WORKFLOW_STAGES: readonly WorkflowStageDefinition[] = [
@@ -52,10 +55,10 @@ export const RECONCILIATION_WORKFLOW_STAGES: readonly WorkflowStageDefinition[] 
   },
   {
     stageNumber: 4,
-    id: "post_processing",
-    name: "Structured output validation and post-processing",
-    shortName: "Post-Processing",
-    description: "Zod deterministic validation & relational post-processing applied",
+    id: "preparing_brief",
+    name: "Preparing revision brief",
+    shortName: "Preparing Brief",
+    description: "Validating received payload and applying brief to workspace",
   },
   {
     stageNumber: 5,
@@ -81,6 +84,12 @@ export interface ProcessingLifecycleInfo {
   workflowSteps: WorkflowTraceStep[];
 }
 
+export interface ContextualLifecycleInfo extends ProcessingLifecycleInfo {
+  headline: string;
+  stageSubtitle: string;
+  badgeText: string;
+}
+
 export function getActiveStageNumber(status: ReconciliationLifecycleStatus): number {
   switch (status) {
     case "request_started":
@@ -96,6 +105,8 @@ export function getActiveStageNumber(status: ReconciliationLifecycleStatus): num
       return 4;
     case "success":
       return 5;
+    case "cancelling":
+    case "cancelled":
     case "idle":
     case "error":
     default:
@@ -133,7 +144,7 @@ export function getProcessingLifecycle(status: ReconciliationLifecycleStatus): P
     case "preparing":
     case "preparing_results":
       return {
-        label: "Validating schema & relational rules…",
+        label: "Preparing revision brief…",
         stageNumber: 4,
         stageName: currentStage.name,
         stageDescription: currentStage.description,
@@ -141,7 +152,7 @@ export function getProcessingLifecycle(status: ReconciliationLifecycleStatus): P
           "Feedback received & validated",
           "Upstream model analysis received",
           "AI response payload verified",
-          "Structured output validation and post-processing",
+          "Preparing revision brief",
         ],
         workflowSteps: buildWorkflowSteps(4),
       };
@@ -173,6 +184,26 @@ export function getProcessingLifecycle(status: ReconciliationLifecycleStatus): P
         workflowSteps: buildWorkflowSteps(1),
       };
 
+    case "cancelling":
+      return {
+        label: "Cancelling analysis…",
+        stageNumber: 2,
+        stageName: currentStage.name,
+        stageDescription: "Aborting in-flight request",
+        steps: ["Feedback received & validated", "Cancelling request…"],
+        workflowSteps: buildWorkflowSteps(2),
+      };
+
+    case "cancelled":
+      return {
+        label: "Analysis cancelled",
+        stageNumber: 1,
+        stageName: "Cancelled",
+        stageDescription: "Analysis cancelled by user",
+        steps: ["Analysis cancelled by user"],
+        workflowSteps: buildWorkflowSteps(1),
+      };
+
     case "analyzing":
     case "request_in_flight":
     default:
@@ -188,6 +219,123 @@ export function getProcessingLifecycle(status: ReconciliationLifecycleStatus): P
         workflowSteps: buildWorkflowSteps(2),
       };
   }
+}
+
+/**
+ * Builds rich, contextual, and truthful lifecycle information incorporating the actual RequestContext.
+ */
+export function getContextualLifecycle(params: {
+  status: ReconciliationLifecycleStatus;
+  context?: RequestContext | null;
+  modelUsed?: string;
+  fallbackUsed?: boolean;
+}): ContextualLifecycleInfo {
+  const { status, context, modelUsed, fallbackUsed } = params;
+  const base = getProcessingLifecycle(status);
+  const activeStage = base.stageNumber;
+  const stageDef = RECONCILIATION_WORKFLOW_STAGES[activeStage - 1];
+
+  // Derive contextual headline
+  let headline = "Reconciling your feedback";
+  if (status === "cancelling") {
+    headline = "Cancelling reconciliation…";
+  } else if (status === "cancelled") {
+    headline = "Reconciliation cancelled";
+  } else if (status === "error") {
+    headline = "Reconciliation interrupted";
+  } else if (context) {
+    if (context.hasDistinctMessages) {
+      headline = `Reconciling feedback across ${context.messageCount} messages`;
+    } else if (context.inputSize.category === "large") {
+      headline = `Reconciling a large feedback batch (~${context.characterCount.toLocaleString()} chars)`;
+    } else if (context.attachmentCount > 0) {
+      headline = `Reconciling feedback with ${context.attachmentSummary.summaryLabel}`;
+    } else if (context.inputSize.category === "short") {
+      headline = `Reconciling short feedback (${context.characterCount} chars)`;
+    }
+  }
+
+  // Derive contextual stage subtitle
+  let stageSubtitle = base.stageDescription;
+  if (status === "cancelling") {
+    stageSubtitle = "Aborting in-flight request. Awaiting abort confirmation.";
+  } else if (status === "cancelled") {
+    stageSubtitle = "Request cancelled by user. No changes applied to workspace.";
+  } else if (status === "error") {
+    stageSubtitle = "Reconciliation interrupted. Diagnostic details and retry options below.";
+  } else if (context) {
+    const modelLabel = context.selectedModelLabel;
+    switch (activeStage) {
+      case 1:
+        stageSubtitle = `Feedback received (${context.characterCount.toLocaleString()} chars${context.hasDistinctMessages ? `, ${context.messageCount} messages` : ''}${context.attachmentCount > 0 ? `, ${context.attachmentSummary.summaryLabel}` : ''}). Preparing submission.`;
+        break;
+      case 2:
+        stageSubtitle = `Request in flight to Google Gemini (${modelLabel}). Waiting for model response.`;
+        break;
+      case 3:
+        stageSubtitle = fallbackUsed && modelUsed
+          ? `HTTP response received from server (failover to ${modelUsed}). Reading structured payload.`
+          : `HTTP response received from server. Reading structured payload.`;
+        break;
+      case 4:
+        stageSubtitle = `Applying analysis to workspace and validating schema boundaries.`;
+        break;
+      case 5:
+        stageSubtitle = `Reconciliation complete. Revision brief ready for human review.`;
+        break;
+    }
+  }
+
+  // Derive status badge text
+  let badgeText = `STAGE ${activeStage}/5 • ${stageDef.shortName.toUpperCase()}`;
+  if (status === "cancelling") {
+    badgeText = "CANCELLING";
+  } else if (status === "cancelled") {
+    badgeText = "CANCELLED";
+  } else if (status === "error") {
+    badgeText = "REQUEST FAILED";
+  } else if (status === "success") {
+    badgeText = "STAGE 5/5 • RESULTS READY";
+  }
+
+  // Enrich workflow steps with context if available
+  const contextualWorkflowSteps: WorkflowTraceStep[] = base.workflowSteps.map((step) => {
+    if (!context) return step;
+
+    if (step.stageNumber === 1) {
+      const parts = [`${context.characterCount.toLocaleString()} chars`];
+      if (context.hasDistinctMessages) parts.push(`${context.messageCount} messages`);
+      if (context.attachmentCount > 0) parts.push(`${context.attachmentCount} att`);
+      return {
+        ...step,
+        text: `Feedback received (${parts.join(", ")})`,
+      };
+    }
+
+    if (step.stageNumber === 2) {
+      return {
+        ...step,
+        text: `Sending request to ${context.selectedModelLabel} / waiting for analysis`,
+      };
+    }
+
+    if (step.stageNumber === 3 && fallbackUsed && modelUsed) {
+      return {
+        ...step,
+        text: `AI response received (failover: ${modelUsed})`,
+      };
+    }
+
+    return step;
+  });
+
+  return {
+    ...base,
+    headline,
+    stageSubtitle,
+    badgeText,
+    workflowSteps: contextualWorkflowSteps,
+  };
 }
 
 /**
