@@ -467,7 +467,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#090a0d] text-zinc-100 selection:bg-emerald-500/20 selection:text-emerald-300">
-      <Header hasResults={Boolean(reconciliation)} onReset={handleReset} />
+      <Header
+        hasResults={Boolean(reconciliation)}
+        onReset={handleReset}
+        onNavigate={navigateToSection}
+      />
 
       <StaggeredMenu
         position="right"
