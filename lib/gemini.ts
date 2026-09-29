@@ -1,6 +1,6 @@
 import { getServerEnv } from "./env";
 import { SYSTEM_INSTRUCTION } from "./prompt";
-import { isValidModelId } from "./models";
+import { isValidModelId, DEFAULT_MODEL_ID, FAILOVER_CHAIN_MODELS } from "./models";
 
 export interface GeminiReconciliationResponse {
   rawText: string;
@@ -59,18 +59,18 @@ export async function callGeminiReconciliationDetailed(
 ): Promise<GeminiReconciliationResult> {
   const { GEMINI_API_KEY, GEMINI_MODEL } = getServerEnv();
 
-  const defaultModel = GEMINI_MODEL || "gemini-flash-lite-latest";
+  const defaultModel = GEMINI_MODEL || DEFAULT_MODEL_ID;
   const primaryModel =
     requestedModel && isValidModelId(requestedModel) ? requestedModel : defaultModel;
 
-  // Valid, tested candidate models in priority order
+  // Authoritative candidate sequence:
+  // 1. Requested model (first attempt)
+  // 2. Configured default model (if different)
+  // 3. Permitted fallback candidates from the server registry
   const candidateModels = [
     primaryModel,
     defaultModel,
-    "gemini-flash-lite-latest",
-    "gemini-3.1-flash-lite",
-    "gemini-3.6-flash",
-    "gemini-flash-latest",
+    ...FAILOVER_CHAIN_MODELS.map((m) => m.id),
   ].filter((v, i, a) => Boolean(v) && a.indexOf(v) === i);
 
   const requestStart = performance.now();

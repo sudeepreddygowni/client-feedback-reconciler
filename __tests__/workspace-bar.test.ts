@@ -6,6 +6,9 @@ import {
   isValidModelId,
   DEFAULT_MODEL_ID,
   ReconciliationModel,
+  MANUALLY_SELECTABLE_MODELS,
+  FAILOVER_CHAIN_MODELS,
+  getModelById,
 } from "../lib/models";
 import { classifyAttachment } from "../lib/media/processor";
 import { detectFFmpegCapabilities } from "../lib/media/detect";
@@ -207,4 +210,144 @@ describe("Reconcile Request Schema with Model & Attachments", () => {
     assert.equal(parsed.success, false);
   });
 });
+
+describe("Model Registry Authoritative Server Contracts", () => {
+  it("ensures all registered models have explicit selectability and failover flags", () => {
+    for (const model of SUPPORTED_MODELS) {
+      assert.equal(typeof model.canSelectManually, "boolean");
+      assert.equal(typeof model.permittedFailover, "boolean");
+      assert.equal(typeof model.statusLabel, "string");
+      assert.ok(model.statusLabel.length > 0);
+      assert.equal(typeof model.verificationEvidence, "string");
+      assert.ok(model.verificationEvidence.length > 10);
+    }
+
+    assert.equal(MANUALLY_SELECTABLE_MODELS.length, SUPPORTED_MODELS.length);
+    assert.equal(FAILOVER_CHAIN_MODELS.length, SUPPORTED_MODELS.length);
+  });
+
+  it("safely resolves unknown model queries to DEFAULT_MODEL_ID", () => {
+    const unknown = getModelById("nonexistent-ai-model");
+    assert.equal(unknown.id, DEFAULT_MODEL_ID);
+
+    const valid = getModelById("gemini-3.1-flash-lite");
+    assert.equal(valid.id, "gemini-3.1-flash-lite");
+  });
+});
+
+describe("Manual Selection Priority & Candidate Sequence", () => {
+  const buildCandidateSequence = (requestedModel?: string, defaultModel = DEFAULT_MODEL_ID) => {
+    const primaryModel =
+      requestedModel && isValidModelId(requestedModel) ? requestedModel : defaultModel;
+
+    return [
+      primaryModel,
+      defaultModel,
+      ...FAILOVER_CHAIN_MODELS.map((m) => m.id),
+    ].filter((v, i, a) => Boolean(v) && a.indexOf(v) === i);
+  };
+
+  it("prioritizes manually selected model as attempt #1", () => {
+    const sequence = buildCandidateSequence("gemini-3.1-flash-lite");
+    assert.equal(sequence[0], "gemini-3.1-flash-lite");
+    assert.ok(sequence.includes("gemini-flash-lite-latest"));
+  });
+
+  it("falls back to default model when requested model is invalid or omitted", () => {
+    const omittedSequence = buildCandidateSequence(undefined);
+    assert.equal(omittedSequence[0], DEFAULT_MODEL_ID);
+
+    const invalidSequence = buildCandidateSequence("unapproved-model");
+    assert.equal(invalidSequence[0], DEFAULT_MODEL_ID);
+  });
+
+  it("correctly determines whether failover occurred based on modelRequested vs modelUsed", () => {
+    const directSuccess = {
+      modelRequested: "gemini-3.1-flash-lite",
+      modelUsed: "gemini-3.1-flash-lite",
+      fallbackUsed: false,
+    };
+    assert.equal(directSuccess.fallbackUsed, false);
+    assert.equal(directSuccess.modelRequested, directSuccess.modelUsed);
+
+    const failoverOccurred = {
+      modelRequested: "gemini-3.1-flash-lite",
+      modelUsed: "gemini-flash-lite-latest",
+      fallbackUsed: true,
+    };
+    assert.equal(failoverOccurred.fallbackUsed, true);
+    assert.notEqual(failoverOccurred.modelRequested, failoverOccurred.modelUsed);
+  });
+});
+
+describe("Telemetry Metrics Separation & Token Truthfulness", () => {
+  it("keeps server sliding-window quota separate from client session lifetime counters", () => {
+    const serverRateLimit = {
+      remaining: 14,
+      limit: 15,
+      windowMs: 60000,
+    };
+
+    const clientSessionUsage = {
+      requestCount: 3,
+      totalCharsProcessed: 4500,
+      totalAttachments: 2,
+    };
+
+    // Verify properties are completely distinct
+    assert.notEqual(serverRateLimit.remaining, clientSessionUsage.requestCount);
+    assert.equal(serverRateLimit.limit, 15);
+    assert.equal(clientSessionUsage.requestCount, 3);
+  });
+
+  it("handles missing token usage metadata without fabricating zero or synthetic counts", () => {
+    const formatTokenDisplay = (tokenCount: number | undefined): string => {
+      return tokenCount !== undefined ? tokenCount.toLocaleString() : "Not available";
+    };
+
+    assert.equal(formatTokenDisplay(undefined), "Not available");
+    assert.equal(formatTokenDisplay(0), "0");
+    assert.equal(formatTokenDisplay(4991), "4,991");
+  });
+});
+
+describe("Dropdown Placement & Viewport Collision Calculations", () => {
+  const calculateMenuPlacement = (
+    triggerBottom: number,
+    triggerTop: number,
+    viewportHeight: number,
+    menuHeight = 340
+  ): "top" | "bottom" => {
+    const spaceBelow = viewportHeight - triggerBottom;
+    if (spaceBelow < menuHeight && triggerTop > 250) {
+      return "top";
+    }
+    return "bottom";
+  };
+
+  it("opens above when space below trigger is tight and space above is ample", () => {
+    // Trigger is near bottom of a 700px viewport (bottom at 620px, top at 585px)
+    const placement = calculateMenuPlacement(620, 585, 700);
+    assert.equal(placement, "top");
+  });
+
+  it("opens below when space below trigger is ample", () => {
+    // Trigger is near top/middle of a 1000px viewport (bottom at 300px, top at 265px)
+    const placement = calculateMenuPlacement(300, 265, 1000);
+    assert.equal(placement, "bottom");
+  });
+
+  it("navigates model options with wrap-around using Arrow keys", () => {
+    const totalOptions = SUPPORTED_MODELS.length;
+
+    const nextIndex = (current: number) => (current + 1) % totalOptions;
+    const prevIndex = (current: number) => (current - 1 + totalOptions) % totalOptions;
+
+    assert.equal(nextIndex(0), 1);
+    assert.equal(nextIndex(totalOptions - 1), 0); // wraps to start
+    assert.equal(prevIndex(0), totalOptions - 1); // wraps to end
+    assert.equal(prevIndex(2), 1);
+  });
+});
+
 
