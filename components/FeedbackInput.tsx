@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { ArrowRight, FolderKanban, Trash2, HelpCircle } from "lucide-react";
 import { DEMO_PRESETS, DemoPreset } from "@/lib/presets";
 import { ReconciliationThoughtLine } from "@/components/ReconciliationThoughtLine";
+import { PromptBar } from "@/components/PromptBar";
 
 interface FeedbackInputProps {
   rawFeedback: string;
@@ -42,13 +43,6 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
     onFeedbackChange(val);
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    // Shortcut: Cmd/Ctrl + Enter to trigger reconciliation
-    if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && canSubmit) {
-      e.preventDefault();
-      onSubmit();
-    }
-  };
 
   const getPresetFixtureMeta = (id: string) => {
     switch (id) {
@@ -185,41 +179,66 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
           </div>
         </div>
 
-        {/* Textarea */}
+        {/* React Bits PromptBar Workspace Input */}
         <div className="relative">
-          <textarea
+          <PromptBar
             id="rawFeedbackInput"
             value={rawFeedback}
-            onChange={(e) => handleManualEdit(e.target.value)}
-            onKeyDown={handleKeyDown}
+            onChange={handleManualEdit}
+            onSend={() => {
+              if (canSubmit) onSubmit();
+            }}
+            placeholder="Paste client feedback…"
+            busy={isLoading}
             disabled={isLoading}
-            aria-required="true"
-            aria-invalid={!isMinMet && charCount > 0}
+            minChars={10}
+            maxChars={25000}
+            minRows={5}
+            maxRows={14}
+            background="#0c0e12"
+            color="#f4f4f6"
+            sparkColor="#10b981"
+            radius={12}
+            width="100%"
             aria-describedby="feedback-helper-text feedback-char-counter"
-            placeholder={`Paste client feedback from emails, WhatsApp threads, Slack channels, or review notes...\n\nExample:\n"Make the hero section bigger and minimal."\n"Use old blue for the CTA."\n"Actually the new blue looks much better."\n"Remove the pricing table, wait keep it smaller."`}
-            rows={9}
-            className="w-full bg-[#090a0d] border border-white/[0.08] rounded-lg p-4 text-sm text-zinc-100 placeholder-zinc-500 focus-ring font-sans leading-relaxed resize-y transition shadow-inner"
+            aria-required={true}
+            aria-invalid={!isMinMet && charCount > 0}
+            submitOnMetaEnter={true}
+            footerLeft={
+              <div id="feedback-helper-text" className="flex items-center gap-2 text-[11px] font-mono">
+                {charCount === 0 ? (
+                  <span className="text-zinc-500 hidden sm:inline">
+                    Separate distinct messages with newlines or numbering
+                  </span>
+                ) : !isMinMet ? (
+                  <span className="text-amber-400 font-medium">
+                    Minimum 10 characters required ({charCount}/10)
+                  </span>
+                ) : isMaxExceeded ? (
+                  <span className="text-rose-400 font-medium">
+                    Exceeds 25,000 character limit
+                  </span>
+                ) : (
+                  <span className="text-zinc-400 hidden sm:inline flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                    <span>Ready to reconcile</span>
+                  </span>
+                )}
+              </div>
+            }
+            footerRight={
+              <div className="flex items-center gap-2 font-mono text-[11px]">
+                {canSubmit && (
+                  <span className="text-zinc-500 hidden sm:inline flex items-center gap-1">
+                    <span>Press</span>
+                    <kbd className="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] text-zinc-300 border border-white/[0.08]">
+                      ⌘+Enter
+                    </kbd>
+                  </span>
+                )}
+              </div>
+            }
           />
-        </div>
-
-        {/* Helper Note & Submission Hint */}
-        <div
-          id="feedback-helper-text"
-          className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-zinc-400 gap-1 font-mono"
-        >
-          <span>Separate distinct messages with newlines or numbering to aid chronological reconciliation.</span>
-          <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-            {!isMinMet && charCount > 0 && (
-              <span className="text-amber-400 font-medium">Minimum 10 characters required</span>
-            )}
-            {canSubmit && (
-              <span className="text-zinc-400 hidden sm:inline flex items-center gap-1">
-                <span>Press</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] text-zinc-300 border border-white/[0.08]">⌘+Enter</kbd>
-                <span>to reconcile</span>
-              </span>
-            )}
-          </div>
         </div>
 
         {/* 3. Optional Project Context Drawer */}
