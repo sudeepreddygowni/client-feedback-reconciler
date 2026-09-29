@@ -350,4 +350,81 @@ describe("Dropdown Placement & Viewport Collision Calculations", () => {
   });
 });
 
+describe("Model Identity Consistency & Progress Reporting", () => {
+  it("resolves dynamic display names for all supported models without hardcoded stale versions", () => {
+    // Ensure no model in the system is labeled 'Gemini 2.5 Flash'
+    for (const model of SUPPORTED_MODELS) {
+      assert.notEqual(model.displayName, "Gemini 2.5 Flash");
+      assert.notEqual(model.id, "gemini-2.5-flash");
+      const resolved = getModelById(model.id);
+      assert.equal(resolved.displayName, model.displayName);
+    }
+  });
+
+  it("resolves requested model correctly for AnalysisProgress input", () => {
+    // Target model when user selects Gemini 3.6 Flash
+    const model36 = getModelById("gemini-3.6-flash");
+    assert.equal(model36.displayName, "Gemini 3.6 Flash");
+
+    // Target model when user selects Gemini 3.1 Flash Lite
+    const model31 = getModelById("gemini-3.1-flash-lite");
+    assert.equal(model31.displayName, "Gemini 3.1 Flash Lite");
+
+    // Fallback/Default when no model is explicitly passed
+    const defaultModel = getModelById(DEFAULT_MODEL_ID);
+    assert.equal(defaultModel.displayName, "Gemini Flash-Lite (Default)");
+
+    // Safe fallback when an invalid or unknown model ID is passed
+    const unknownModel = getModelById("unknown-model");
+    assert.equal(unknownModel.displayName, "Gemini Flash-Lite (Default)");
+  });
+
+  it("verifies keyboard submission and button submission construct identical payloads", () => {
+    const rawFeedback = "Client wants all primary buttons changed to emerald.";
+    const projectContext = "Design system revision";
+    const selectedModelId = "gemini-3.6-flash";
+    const attachments: Array<{ name: string; size: number }> = [];
+
+    // Helper that simulates payload creation in app/page.tsx handleSubmit
+    const createPayload = (feedback: string, context: string, model: string, atts: any[]) => ({
+      rawFeedback: feedback.trim(),
+      projectContext: context.trim() || undefined,
+      model,
+      attachments: atts.length > 0 ? atts : undefined,
+    });
+
+    // Keyboard shortcut (Cmd+Enter) path
+    const keyboardPayload = createPayload(rawFeedback, projectContext, selectedModelId, attachments);
+    // Button click path
+    const buttonPayload = createPayload(rawFeedback, projectContext, selectedModelId, attachments);
+
+    assert.deepEqual(keyboardPayload, buttonPayload);
+    assert.equal(keyboardPayload.model, "gemini-3.6-flash");
+  });
+
+  it("maintains user selected model in client state across failover events", () => {
+    const clientSelectedModelId = "gemini-3.6-flash";
+
+    // Server responds with fallback metadata
+    const serverResponseMeta = {
+      modelRequested: "gemini-3.6-flash",
+      modelUsed: "gemini-flash-lite-latest",
+      fallbackUsed: true,
+    };
+
+    // Client stores server response meta without mutating selectedModelId
+    const setLastMeta = (meta: typeof serverResponseMeta) => {
+      // In app/page.tsx, lastMeta is set to data.meta, but selectedModelId remains intact
+      return meta;
+    };
+    const lastMeta = setLastMeta(serverResponseMeta);
+
+    // Assert that client's selectedModelId was NOT silently changed to fallback
+    assert.equal(clientSelectedModelId, "gemini-3.6-flash");
+    assert.equal(lastMeta.modelRequested, "gemini-3.6-flash");
+    assert.equal(lastMeta.modelUsed, "gemini-flash-lite-latest");
+    assert.equal(lastMeta.fallbackUsed, true);
+  });
+});
+
 

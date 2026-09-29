@@ -4,15 +4,19 @@ import {
   ReconciliationThoughtLine,
   ReconciliationLifecycleStatus,
 } from "@/components/ReconciliationThoughtLine";
+import { getModelById, DEFAULT_MODEL_ID } from "@/lib/models";
 
 interface AnalysisProgressProps {
   status?: ReconciliationLifecycleStatus;
+  selectedModelId?: string;
 }
 
 export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
   status = "analyzing",
+  selectedModelId = DEFAULT_MODEL_ID,
 }) => {
   const [elapsed, setElapsed] = useState(0.0);
+  const requestedModel = getModelById(selectedModelId);
 
   // Accurate real elapsed time counter based on performance.now()
   useEffect(() => {
@@ -100,10 +104,10 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
         <div className="bg-[#121418] border border-white/[0.05] rounded-lg p-3 space-y-1">
           <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase text-zinc-400 font-medium">
             <Cpu className="w-3 h-3 text-emerald-400" aria-hidden="true" />
-            <span>Model Tier</span>
+            <span>Requested Model</span>
           </div>
-          <p className="text-xs text-zinc-200 font-mono font-medium">Gemini 2.5 Flash</p>
-          <p className="text-[10px] text-zinc-500">Failover candidates configured</p>
+          <p className="text-xs text-zinc-200 font-mono font-medium">{requestedModel.displayName}</p>
+          <p className="text-[10px] text-zinc-500">Attempt #1 target • Automated failover configured</p>
         </div>
 
         <div className="bg-[#121418] border border-white/[0.05] rounded-lg p-3 space-y-1">

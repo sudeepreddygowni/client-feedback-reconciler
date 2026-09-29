@@ -250,7 +250,7 @@ export default function Home() {
 
   const socialItems = [
     { label: "YIIC 8.0 Scaler Track", link: "https://scaler.com" },
-    { label: "Google Gemini 2.5 Flash", link: "https://ai.google.dev" },
+    { label: "Google Gemini API", link: "https://ai.google.dev" },
     { label: "Deterministic Relational Core", link: "https://github.com" },
   ];
 
@@ -902,7 +902,7 @@ export default function Home() {
               {/* In-Context Active Pipeline Progress */}
               {isLoading && (
                 <div id="workspace-loading">
-                  <AnalysisProgress status={lifecycleStatus} />
+                  <AnalysisProgress status={lifecycleStatus} selectedModelId={selectedModelId} />
                 </div>
               )}
 
