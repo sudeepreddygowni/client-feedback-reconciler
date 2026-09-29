@@ -213,7 +213,7 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#090a0c] text-zinc-100 selection:bg-emerald-500/20 selection:text-emerald-300">
+    <div className="min-h-screen flex flex-col bg-[#090a0d] text-zinc-100 selection:bg-emerald-500/20 selection:text-emerald-300">
       <Header hasResults={Boolean(reconciliation)} onReset={handleReset} />
 
       <StaggeredMenu
@@ -226,7 +226,7 @@ export default function Home() {
         menuButtonColor="#f4f4f6"
         openMenuButtonColor="#10b981"
         changeMenuColorOnOpen={true}
-        colors={['#181a20', '#10b981']}
+        colors={['#14161d', '#10b981']}
         accentColor="#10b981"
       />
 
@@ -235,17 +235,17 @@ export default function Home() {
         {reconciliation ? (
           <div id="results-view" className="space-y-6 pt-2">
             {/* Top Results Navigation Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#101214] border border-white/[0.08] rounded-xl px-4 sm:px-5 py-3 shadow-md">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#0f1115] border border-white/[0.08] rounded-xl px-4 sm:px-5 py-3 shadow-md no-print">
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleEditFeedback}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 bg-[#16181b] hover:bg-[#1f2228] border border-white/[0.08] hover:border-white/[0.16] transition-colors cursor-pointer focus-ring"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 bg-[#15181e] hover:bg-[#1f232b] border border-white/[0.08] hover:border-white/[0.16] transition-colors cursor-pointer focus-ring"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Edit Raw Feedback</span>
                 </button>
-                <span className="text-zinc-600 hidden sm:inline">&bull;</span>
+                <span className="text-zinc-600 hidden sm:inline" aria-hidden="true">&bull;</span>
                 <span className="text-xs font-mono text-zinc-400 truncate max-w-xs">
                   {projectContext || "Feedback Batch Analysis"}
                 </span>
@@ -257,7 +257,7 @@ export default function Home() {
                   onClick={handleReset}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 bg-transparent hover:bg-zinc-800/60 border border-white/[0.06] transition-colors cursor-pointer focus-ring"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Start New Batch</span>
                 </button>
               </div>
@@ -277,7 +277,7 @@ export default function Home() {
               <div className="flex flex-col space-y-8 sm:space-y-12">
                 <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
                   <span className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                     <span>01 / Prologue</span>
                   </span>
                   <span>Authentic Client Threads &bull; Temporal Directives</span>
@@ -293,13 +293,13 @@ export default function Home() {
                 </div>
 
                 {/* Static Fine-Art Opening Visual */}
-                <div className="relative rounded-xl overflow-hidden border border-white/[0.08] bg-[#101214] shadow-2xl aspect-[16/9] max-h-[520px]">
+                <div className="relative rounded-xl overflow-hidden border border-white/[0.08] bg-[#0f1115] shadow-2xl aspect-[16/9] max-h-[520px]">
                   <img
                     src="/images/opening_atmosphere.jpg"
                     alt="Architectural still life of scattered revision notes, drafts, and typography studies"
                     className="w-full h-full object-cover object-center filter brightness-[0.92] contrast-[1.05]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#090a0c] via-transparent to-transparent opacity-80" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#090a0d] via-transparent to-transparent opacity-80" />
                   <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 flex items-center gap-3 font-mono text-[10px] sm:text-xs text-zinc-300 tracking-wider">
                     <span className="px-2 py-0.5 rounded bg-black/70 backdrop-blur-md border border-white/10">
                       FIG. 01 — UNSTRUCTURED DIRECTIVES IN FLUX
@@ -311,10 +311,10 @@ export default function Home() {
                   <span>EXPLORE THE ANATOMY OF FEEDBACK BREAKDOWN</span>
                   <a
                     href="#problem"
-                    className="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 transition-colors focus-ring rounded"
                   >
                     <span>Read the thesis</span>
-                    <span>&darr;</span>
+                    <span aria-hidden="true">&darr;</span>
                   </a>
                 </div>
               </div>
@@ -326,7 +326,7 @@ export default function Home() {
             <section id="problem" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
               <div className="space-y-10 sm:space-y-14">
                 <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                   <span>02 / The Problem</span>
                 </div>
 
@@ -352,7 +352,7 @@ export default function Home() {
                     </div>
 
                     <div className="space-y-2.5 font-mono text-xs">
-                      <div className="bg-[#121418] border border-white/[0.08] rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
+                      <div className="bg-[#121418] border border-white/[0.07] rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
                         <div className="flex items-center justify-between text-[10px] text-zinc-400">
                           <span>SLACK #GENERAL &bull; SENDER: SARAH (CLIENT)</span>
                           <span>MON 10:14 AM</span>
@@ -360,7 +360,7 @@ export default function Home() {
                         <p className="text-zinc-200 font-sans text-sm">&ldquo;Make the hero section bigger and minimal.&rdquo;</p>
                       </div>
 
-                      <div className="bg-[#121418] border border-white/[0.08] rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
+                      <div className="bg-[#121418] border border-white/[0.07] rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
                         <div className="flex items-center justify-between text-[10px] text-zinc-400">
                           <span>EMAIL THREAD &bull; SENDER: MARK (STAKEHOLDER)</span>
                           <span>MON 11:20 AM</span>
@@ -369,7 +369,7 @@ export default function Home() {
                       </div>
 
                       <div className="bg-[#14161b] border border-amber-500/20 rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
-                        <div className="flex items-center justify-between text-[10px] text-amber-400">
+                        <div className="flex items-center justify-between text-[10px] text-amber-300">
                           <span>WHATSAPP VOICE NOTE &bull; SENDER: SARAH</span>
                           <span>TUE 02:45 PM &bull; CONTRADICTION</span>
                         </div>
@@ -377,14 +377,14 @@ export default function Home() {
                       </div>
 
                       <div className="bg-[#14161b] border border-rose-500/20 rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
-                        <div className="flex items-center justify-between text-[10px] text-rose-400">
+                        <div className="flex items-center justify-between text-[10px] text-rose-300">
                           <span>SLACK DM &bull; SENDER: FOUNDER</span>
                           <span>WED 09:12 AM &bull; PARADOX</span>
                         </div>
                         <p className="text-zinc-200 font-sans text-sm">&ldquo;Move the button below the hero — wait, don&rsquo;t change the hero at all.&rdquo;</p>
                       </div>
 
-                      <div className="bg-[#121418] border border-white/[0.08] rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
+                      <div className="bg-[#121418] border border-white/[0.07] rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
                         <div className="flex items-center justify-between text-[10px] text-zinc-400">
                           <span>EMAIL THREAD &bull; SENDER: SARAH</span>
                           <span>WED 05:30 PM</span>
@@ -403,7 +403,7 @@ export default function Home() {
             <section id="tension" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
               <div className="space-y-12 sm:space-y-16">
                 <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                   <span>03 / The Tension</span>
                 </div>
 
@@ -419,13 +419,13 @@ export default function Home() {
                 </div>
 
                 {/* Technical Converging Lines Visual */}
-                <div className="relative rounded-xl overflow-hidden border border-white/[0.08] bg-[#101214] shadow-2xl aspect-[16/9] max-h-[460px]">
+                <div className="relative rounded-xl overflow-hidden border border-white/[0.08] bg-[#0f1115] shadow-2xl aspect-[16/9] max-h-[460px]">
                   <img
                     src="/images/converging_systems.jpg"
                     alt="Technical schematic illustrating intersecting feedback coordinate vectors"
                     className="w-full h-full object-cover object-center filter brightness-[0.88] contrast-[1.05]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#090a0c] via-transparent to-transparent opacity-70" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#090a0d] via-transparent to-transparent opacity-70" />
                   <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 flex items-center gap-3 font-mono text-[10px] sm:text-xs text-zinc-300 tracking-wider">
                     <span className="px-2 py-0.5 rounded bg-black/70 backdrop-blur-md border border-white/10">
                       FIG. 02 — VECTOR INTERSECTION & CONFLICT RESOLUTION
@@ -441,7 +441,7 @@ export default function Home() {
             <section id="breakdown" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
               <div className="space-y-12 sm:space-y-16">
                 <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                   <span>04 / The Breakdown</span>
                 </div>
 
@@ -456,13 +456,13 @@ export default function Home() {
 
                 {/* Pure HTML/CSS Relational Diagram */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-[#101215] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between space-y-4">
+                  <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
                         <span>RELATION 01</span>
-                        <span className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">REPEATS</span>
+                        <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-white/[0.08]">REPEATS</span>
                       </div>
-                      <h4 className="text-sm font-semibold text-zinc-200">Semantic Duplication</h4>
+                      <h4 className="text-sm font-semibold text-zinc-100">Semantic Duplication</h4>
                       <p className="text-xs text-zinc-400 leading-relaxed font-mono">
                         MSG 01 &rarr; &ldquo;Keep layout clean&rdquo;<br />
                         MSG 04 &rarr; &ldquo;Don&rsquo;t clutter page&rdquo;
@@ -473,13 +473,13 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="bg-[#101215] border border-amber-500/20 rounded-xl p-5 flex flex-col justify-between space-y-4">
+                  <div className="bg-[#0f1115] border border-amber-500/25 rounded-xl p-5 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
                         <span>RELATION 02</span>
-                        <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">CONTRADICTS</span>
+                        <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25">CONTRADICTS</span>
                       </div>
-                      <h4 className="text-sm font-semibold text-zinc-200">Hard Contradiction</h4>
+                      <h4 className="text-sm font-semibold text-zinc-100">Hard Contradiction</h4>
                       <p className="text-xs text-zinc-400 leading-relaxed font-mono">
                         MSG 02 &rarr; &ldquo;Use classic navy blue&rdquo;<br />
                         MSG 05 &rarr; &ldquo;Electric green looks better&rdquo;
@@ -490,13 +490,13 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="bg-[#101215] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between space-y-4">
+                  <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
                         <span>RELATION 03</span>
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">SUPERSEDES</span>
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">SUPERSEDES</span>
                       </div>
-                      <h4 className="text-sm font-semibold text-zinc-200">Temporal Supersession</h4>
+                      <h4 className="text-sm font-semibold text-zinc-100">Temporal Supersession</h4>
                       <p className="text-xs text-zinc-400 leading-relaxed font-mono">
                         MSG 06 &rarr; &ldquo;Remove pricing table&rdquo;<br />
                         MSG 07 &rarr; &ldquo;Scratch that, keep 2 tiers&rdquo;
@@ -507,13 +507,13 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="bg-[#101215] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between space-y-4">
+                  <div className="bg-[#0f1115] border border-sky-500/25 rounded-xl p-5 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
                         <span>RELATION 04</span>
-                        <span className="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20">AMBIGUOUS</span>
+                        <span className="px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/25">AMBIGUOUS</span>
                       </div>
-                      <h4 className="text-sm font-semibold text-zinc-200">Subjective Buzzword</h4>
+                      <h4 className="text-sm font-semibold text-zinc-100">Subjective Buzzword</h4>
                       <p className="text-xs text-zinc-400 leading-relaxed font-mono">
                         MSG 08 &rarr; &ldquo;Make it pop&rdquo;<br />
                         MSG 09 &rarr; &ldquo;Feel more corporate&rdquo;
@@ -533,7 +533,7 @@ export default function Home() {
             <section id="philosophy" className="py-20 sm:py-32 border-b border-white/[0.06] scroll-mt-24">
               <div className="max-w-4xl space-y-8 sm:space-y-12">
                 <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-emerald-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                   <span>05 / The Insight</span>
                 </div>
 
@@ -573,7 +573,7 @@ export default function Home() {
             <section id="system" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
               <div className="space-y-12 sm:space-y-16">
                 <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                   <span>06 / The System</span>
                 </div>
 
@@ -637,7 +637,7 @@ export default function Home() {
             <section id="architecture" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
               <div className="space-y-12 sm:space-y-16">
                 <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                   <span>07 / System Duality</span>
                 </div>
 
@@ -651,42 +651,42 @@ export default function Home() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   {/* Column 1: What System Finds */}
-                  <div className="bg-[#101215] border border-white/[0.08] rounded-xl p-6 sm:p-8 space-y-6">
+                  <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-6 sm:p-8 space-y-6">
                     <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
                       <span className="text-xs font-mono uppercase tracking-wider text-zinc-400">PIPELINE ANALYSIS</span>
                       <span className="text-xs font-semibold text-zinc-200">What The System Finds</span>
                     </div>
                     <ul className="space-y-4 text-xs sm:text-sm text-zinc-400 font-mono">
                       <li className="flex items-start gap-3">
-                        <span className="text-emerald-400 mt-0.5">&bull;</span>
+                        <span className="text-emerald-400 mt-0.5" aria-hidden="true">&bull;</span>
                         <div>
                           <strong className="text-zinc-100 font-sans block text-sm">Atomic Requirements</strong>
                           Normalized actionable directives stripped of conversation noise.
                         </div>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="text-emerald-400 mt-0.5">&bull;</span>
+                        <span className="text-zinc-300 mt-0.5" aria-hidden="true">&bull;</span>
                         <div>
                           <strong className="text-zinc-100 font-sans block text-sm">Semantic Duplicates</strong>
                           Instructions repeated across different messages collapsed into single points.
                         </div>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="text-amber-400 mt-0.5">&bull;</span>
+                        <span className="text-amber-400 mt-0.5" aria-hidden="true">&bull;</span>
                         <div>
                           <strong className="text-zinc-100 font-sans block text-sm">Hard Contradictions</strong>
                           Opposing client statements that cannot both be satisfied simultaneously.
                         </div>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="text-emerald-400 mt-0.5">&bull;</span>
+                        <span className="text-emerald-400 mt-0.5" aria-hidden="true">&bull;</span>
                         <div>
                           <strong className="text-zinc-100 font-sans block text-sm">Temporal Supersessions</strong>
                           Earlier instructions explicitly overridden by subsequent client corrections.
                         </div>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="text-purple-400 mt-0.5">&bull;</span>
+                        <span className="text-sky-400 mt-0.5" aria-hidden="true">&bull;</span>
                         <div>
                           <strong className="text-zinc-100 font-sans block text-sm">Subjective Ambiguities</strong>
                           Vague aesthetic requests flagged for client clarification before rework.
@@ -696,35 +696,35 @@ export default function Home() {
                   </div>
 
                   {/* Column 2: What You Decide */}
-                  <div className="bg-[#101215] border border-white/[0.08] rounded-xl p-6 sm:p-8 space-y-6">
+                  <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-6 sm:p-8 space-y-6">
                     <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
                       <span className="text-xs font-mono uppercase tracking-wider text-emerald-400">HUMAN CONTROL</span>
                       <span className="text-xs font-semibold text-zinc-200">What You Decide</span>
                     </div>
                     <ul className="space-y-4 text-xs sm:text-sm text-zinc-400 font-mono">
                       <li className="flex items-start gap-3">
-                        <span className="text-emerald-400 mt-0.5">&rarr;</span>
+                        <span className="text-emerald-400 mt-0.5" aria-hidden="true">&rarr;</span>
                         <div>
                           <strong className="text-zinc-100 font-sans block text-sm">Which Instruction is Current</strong>
                           Confirm whether temporal supersession applies or if previous version was intentional.
                         </div>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="text-emerald-400 mt-0.5">&rarr;</span>
+                        <span className="text-emerald-400 mt-0.5" aria-hidden="true">&rarr;</span>
                         <div>
                           <strong className="text-zinc-100 font-sans block text-sm">Which Conflict to Resolve</strong>
                           Select the preferred path or prompt the client for final sign-off.
                         </div>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="text-emerald-400 mt-0.5">&rarr;</span>
+                        <span className="text-emerald-400 mt-0.5" aria-hidden="true">&rarr;</span>
                         <div>
                           <strong className="text-zinc-100 font-sans block text-sm">What Needs Clarification</strong>
                           Send back grounded, multi-choice questions instead of guessing intent.
                         </div>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="text-emerald-400 mt-0.5">&rarr;</span>
+                        <span className="text-emerald-400 mt-0.5" aria-hidden="true">&rarr;</span>
                         <div>
                           <strong className="text-zinc-100 font-sans block text-sm">Final Scope of Work</strong>
                           Approve the synthesized revision brief before starting design or code revisions.
@@ -742,7 +742,7 @@ export default function Home() {
             <section id="evidence" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
               <div className="space-y-12 sm:space-y-16">
                 <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                   <span>08 / Evidence</span>
                 </div>
 
@@ -758,21 +758,21 @@ export default function Home() {
                 </div>
 
                 {/* Traceability Flow */}
-                <div className="bg-[#101215] border border-white/[0.08] rounded-xl p-6 sm:p-8 space-y-6">
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-6 sm:p-8 space-y-6">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-medium">
                     VERIFIABLE CITATION CHAIN EXAMPLE
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                    <div className="bg-[#16181c] border border-white/[0.08] rounded-lg p-4 space-y-1">
+                    <div className="bg-[#14161a] border border-white/[0.07] rounded-lg p-4 space-y-1">
                       <span className="text-[10px] font-mono text-zinc-400 block">01 / ATOMIC DIRECTIVE</span>
                       <p className="text-xs text-zinc-200 font-medium">Revert CTA button to primary navy blue</p>
                     </div>
 
-                    <div className="flex items-center justify-center font-mono text-zinc-400 text-xs py-2 md:py-0">
+                    <div className="flex items-center justify-center font-mono text-zinc-400 text-xs py-2 md:py-0" aria-hidden="true">
                       <span>&rarr; CITED FROM &rarr;</span>
                     </div>
 
-                    <div className="bg-[#16181c] border border-white/[0.08] rounded-lg p-4 space-y-1">
+                    <div className="bg-[#14161a] border border-white/[0.07] rounded-lg p-4 space-y-1">
                       <span className="text-[10px] font-mono text-emerald-400 block">02 / VERBATIM QUOTATION</span>
                       <p className="text-xs text-zinc-300 italic">&ldquo;Can we use the old navy blue for the buttons?&rdquo;</p>
                     </div>
@@ -786,8 +786,8 @@ export default function Home() {
             {/* ======================================================== */}
             <section id="try" className="py-20 sm:py-28 text-center space-y-8 border-b border-white/[0.06] scroll-mt-24">
               <div className="max-w-3xl mx-auto space-y-4">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#101214] border border-white/[0.08] text-[11px] font-mono text-zinc-300 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0f1115] border border-white/[0.08] text-[11px] font-mono text-zinc-300 shadow-sm">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                   <span>Ready To Reconcile</span>
                 </div>
                 <h2 className="text-3xl sm:text-5xl font-medium tracking-tight text-zinc-100 leading-tight">
@@ -802,26 +802,27 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={scrollToWorkspace}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-all cursor-pointer shadow-lg active:scale-[0.98]"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-all cursor-pointer shadow-lg active:scale-[0.98] focus-ring"
                 >
                   <span>Try the Reconciler</span>
-                  <span>&darr;</span>
+                  <span aria-hidden="true">&darr;</span>
                 </button>
                 <a
                   href="#workspace"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium text-zinc-300 bg-[#16181b] hover:bg-[#1f2228] border border-white/[0.1] hover:border-white/[0.2] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium text-zinc-300 bg-[#15181e] hover:bg-[#1f232b] border border-white/[0.08] hover:border-white/[0.16] transition-all cursor-pointer focus-ring"
                 >
                   <span>Explore Fixtures</span>
                 </a>
               </div>
             </section>
+
             {/* ======================================================== */}
             {/* SECTION 11 — THE RECONCILER WORKSPACE                    */}
             {/* ======================================================== */}
             <section id="workspace" className="pt-4 pb-12 space-y-8 scroll-mt-24">
               <div className="space-y-2">
                 <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[10px] font-mono uppercase tracking-widest text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                   <span>Working Tool &bull; Local Workspace</span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100">
@@ -865,16 +866,16 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-white/[0.06] bg-[#090a0c] py-6 sm:py-8 mt-16 text-center text-xs text-zinc-500">
+      <footer className="border-t border-white/[0.06] bg-[#090a0d] py-6 sm:py-8 mt-16 text-center text-xs text-zinc-500 no-print">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span>Client Feedback Reconciler</span>
-            <span className="text-zinc-600">&bull;</span>
+            <span className="text-zinc-600" aria-hidden="true">&bull;</span>
             <span className="text-zinc-400">YIIC 8.0 Scaler Track MVP</span>
           </div>
           <div className="flex items-center gap-3 font-mono text-[11px] text-zinc-400">
             <span>Human-in-the-Loop Architecture</span>
-            <span className="text-zinc-700">&bull;</span>
+            <span className="text-zinc-700" aria-hidden="true">&bull;</span>
             <span>Google Gemini Flash</span>
           </div>
         </div>
@@ -882,4 +883,3 @@ export default function Home() {
     </div>
   );
 }
-

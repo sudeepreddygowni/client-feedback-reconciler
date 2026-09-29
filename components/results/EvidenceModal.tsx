@@ -57,12 +57,12 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
       role="dialog"
       aria-modal="true"
       aria-labelledby="evidence-modal-title"
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-150 no-print"
       onClick={onClose}
     >
       <div
         ref={modalRef}
-        className="bg-[#101214] border border-white/[0.12] rounded-2xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 animate-in zoom-in-95 duration-150 text-zinc-100"
+        className="bg-[#0f1115] border border-white/[0.12] rounded-2xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 animate-in zoom-in-95 duration-150 text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -72,7 +72,7 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
               <span className="text-xs font-mono font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                 {requirement.id}
               </span>
-              <span className="text-xs font-mono uppercase tracking-wider text-zinc-400 bg-[#16181b] px-2 py-0.5 rounded border border-white/[0.06]">
+              <span className="text-xs font-mono uppercase tracking-wider text-zinc-400 bg-[#15181e] px-2 py-0.5 rounded border border-white/[0.06]">
                 {requirement.category}
               </span>
             </div>
@@ -86,29 +86,29 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
             type="button"
             onClick={onClose}
             aria-label="Close evidence audit modal"
-            className="text-zinc-400 hover:text-zinc-100 p-1.5 rounded-lg hover:bg-zinc-800/80 transition-colors focus-ring"
+            className="text-zinc-400 hover:text-zinc-100 p-1.5 rounded-lg hover:bg-zinc-800 transition-colors focus-ring"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Traceability Explanation */}
-        <div className="bg-[#15181b] border border-white/[0.06] rounded-lg p-3 text-xs text-zinc-400 flex items-center gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="bg-[#14161a] border border-white/[0.06] rounded-lg p-3 text-xs text-zinc-400 flex items-center gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
           <span>
             Every requirement is directly backed by verbatim client feedback to eliminate hallucinations and ambiguity.
           </span>
         </div>
 
-        {/* Consolidated Repeated Feedback (TEST 005) */}
+        {/* Consolidated Repeated Feedback */}
         {duplicate && duplicate.occurrences.length > 1 && (
-          <div className="bg-[#15181b] border border-white/[0.08] rounded-xl p-3.5 space-y-2.5 text-xs">
+          <div className="bg-[#14161a] border border-white/[0.08] rounded-xl p-3.5 space-y-2.5 text-xs">
             <div className="flex items-center justify-between text-zinc-300 font-mono text-[11px]">
               <span className="flex items-center gap-1.5 text-zinc-200 font-semibold">
-                <Layers className="w-3.5 h-3.5 text-emerald-400" />
+                <Layers className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
                 Repeated Feedback Consolidated
               </span>
-              <span className="bg-[#101214] text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-medium">
+              <span className="bg-[#0c0d10] text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-medium">
                 {duplicate.occurrences.map((o) => `Msg #${o.messageIndex}`).join(" ↔ ")}
               </span>
             </div>
@@ -123,7 +123,7 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
         <div className="space-y-3 max-h-[50vh] overflow-y-auto pr-1 focus-ring" tabIndex={0}>
           <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-zinc-400 font-medium">
             <span className="flex items-center gap-1.5">
-              <Quote className="w-3.5 h-3.5 text-emerald-400" />
+              <Quote className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
               Traceable Evidence Citations
             </span>
             <span>{requirement.evidence.length} {requirement.evidence.length === 1 ? "source" : "sources"}</span>
@@ -132,22 +132,22 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
           {requirement.evidence.map((ev, idx) => (
             <div
               key={idx}
-              className="bg-[#15181b] border border-white/[0.06] rounded-xl p-4 space-y-2.5 text-xs"
+              className="bg-[#14161a] border border-white/[0.06] rounded-xl p-4 space-y-2.5 text-xs"
             >
               <div className="flex items-center justify-between text-zinc-400 font-mono text-[11px]">
                 <span className="text-emerald-400 font-semibold">Citation #{idx + 1}</span>
-                <span className="bg-[#101214] text-zinc-300 px-2 py-0.5 rounded border border-white/[0.08]">
+                <span className="bg-[#0c0d10] text-zinc-300 px-2 py-0.5 rounded border border-white/[0.08]">
                   Source: Message #{ev.messageIndex}
                 </span>
               </div>
 
-              <div className="bg-[#090a0c] p-3 rounded-lg border border-white/[0.06] text-zinc-200 italic leading-relaxed text-xs">
+              <div className="bg-[#090a0d] p-3 rounded-lg border border-white/[0.06] text-zinc-200 italic leading-relaxed text-xs">
                 &ldquo;{ev.quote}&rdquo;
               </div>
 
               {ev.contextNote && (
                 <div className="flex items-start gap-1.5 text-[11px] text-zinc-400 pt-0.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{ev.contextNote}</span>
                 </div>
               )}
@@ -160,7 +160,7 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-[#16181b] hover:bg-[#1f2329] text-xs font-medium text-zinc-200 border border-white/[0.08] transition-colors cursor-pointer focus-ring"
+            className="px-4 py-2 rounded-lg bg-[#15181e] hover:bg-[#1d2128] text-xs font-medium text-zinc-200 border border-white/[0.08] transition-colors cursor-pointer focus-ring"
           >
             Close Audit
           </button>

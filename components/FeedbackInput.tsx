@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, CornerDownLeft, FolderKanban, Trash2, HelpCircle } from "lucide-react";
+import { ArrowRight, FolderKanban, Trash2, HelpCircle } from "lucide-react";
 import { DEMO_PRESETS, DemoPreset } from "@/lib/presets";
 
 interface FeedbackInputProps {
@@ -79,12 +79,12 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
   };
 
   return (
-    <div className="bg-[#101214] border border-white/[0.09] rounded-xl shadow-xl overflow-hidden transition-all">
+    <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl shadow-lg overflow-hidden transition-all">
       {/* 1. Evaluation Benchmark Fixtures Bar */}
-      <div className="border-b border-white/[0.06] bg-[#0c0d0f] p-4 sm:p-5">
+      <div className="border-b border-white/[0.06] bg-[#0c0d10] p-4 sm:p-5">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono tracking-wider uppercase text-zinc-400 font-semibold">
+            <span className="text-[11px] font-mono tracking-wider uppercase text-zinc-300 font-semibold">
               Evaluation Test Fixtures
             </span>
           </div>
@@ -106,20 +106,20 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
                 onClick={() => handleSelectPreset(preset)}
                 className={`text-left p-3.5 rounded-lg border text-xs transition-all duration-150 flex flex-col justify-between cursor-pointer group focus-ring ${
                   isSelected
-                    ? "bg-[#161a1d] border-emerald-500/40 text-zinc-100 shadow-sm"
-                    : "bg-[#131518] border-white/[0.06] text-zinc-400 hover:border-white/[0.14] hover:bg-[#181b1f] hover:text-zinc-200"
+                    ? "bg-[#151a1e] border-emerald-500/40 text-zinc-100 shadow-sm"
+                    : "bg-[#121418] border-white/[0.06] text-zinc-400 hover:border-white/[0.14] hover:bg-[#16181d] hover:text-zinc-200"
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-1 mb-1">
+                  <div className="flex items-center justify-between gap-1 mb-1.5">
                     <span className="text-[10px] font-mono tracking-wider font-semibold text-zinc-400 group-hover:text-zinc-300">
                       {meta.fixtureNumber}
                     </span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#181b1e] border border-white/[0.05] text-zinc-400 uppercase">
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#16181d] border border-white/[0.06] text-zinc-400 uppercase">
                       {meta.tag}
                     </span>
                   </div>
-                  <h4 className="font-medium text-zinc-200 group-hover:text-zinc-100 leading-snug">
+                  <h4 className="font-medium text-zinc-100 group-hover:text-zinc-50 leading-snug">
                     {preset.name}
                   </h4>
                   <p className="text-[11px] text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
@@ -127,11 +127,11 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
                   </p>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-white/[0.05] flex items-center justify-between text-[10px] font-mono">
+                <div className="mt-3 pt-2.5 border-t border-white/[0.05] flex items-center justify-between text-[10px] font-mono">
                   <span className="text-zinc-400 truncate max-w-[170px]">
                     {meta.stats}
                   </span>
-                  <span className={`font-semibold ${isSelected ? "text-emerald-400" : "text-zinc-400 group-hover:text-zinc-200"}`}>
+                  <span className={`font-semibold transition-colors ${isSelected ? "text-emerald-400" : "text-zinc-400 group-hover:text-zinc-200"}`}>
                     {isSelected ? "Active Fixture" : "Load →"}
                   </span>
                 </div>
@@ -162,7 +162,7 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
                 aria-label="Clear raw feedback text"
                 className="text-zinc-400 hover:text-zinc-200 text-[11px] flex items-center gap-1 transition cursor-pointer focus-ring px-1.5 py-0.5 rounded"
               >
-                <Trash2 className="w-3 h-3" />
+                <Trash2 className="w-3 h-3" aria-hidden="true" />
                 <span>Clear</span>
               </button>
             )}
@@ -195,7 +195,7 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
             aria-describedby="feedback-helper-text feedback-char-counter"
             placeholder={`Paste client feedback from emails, WhatsApp threads, Slack channels, or review notes...\n\nExample:\n"Make the hero section bigger and minimal."\n"Use old blue for the CTA."\n"Actually the new blue looks much better."\n"Remove the pricing table, wait keep it smaller."`}
             rows={9}
-            className="w-full bg-[#090a0c] border border-white/[0.08] rounded-lg p-4 text-sm text-zinc-100 placeholder-zinc-500 focus-ring font-sans leading-relaxed resize-y transition shadow-inner"
+            className="w-full bg-[#090a0d] border border-white/[0.08] rounded-lg p-4 text-sm text-zinc-100 placeholder-zinc-500 focus-ring font-sans leading-relaxed resize-y transition shadow-inner"
           />
         </div>
 
@@ -210,7 +210,7 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
               <span className="text-amber-400 font-medium">Minimum 10 characters required</span>
             )}
             {canSubmit && (
-              <span className="text-zinc-500 hidden sm:inline flex items-center gap-1">
+              <span className="text-zinc-400 hidden sm:inline flex items-center gap-1">
                 <span>Press</span>
                 <kbd className="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] text-zinc-300 border border-white/[0.08]">⌘+Enter</kbd>
                 <span>to reconcile</span>
@@ -228,7 +228,7 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
               aria-expanded={false}
               className="text-xs text-zinc-400 hover:text-zinc-200 flex items-center gap-1.5 transition cursor-pointer focus-ring rounded px-1.5 py-1"
             >
-              <FolderKanban className="w-3.5 h-3.5 text-zinc-400" />
+              <FolderKanban className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
               <span>+ Add Project Context (optional)</span>
             </button>
           ) : (
@@ -237,7 +237,7 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
                 <label htmlFor="contextInput" className="font-medium text-zinc-300 text-xs flex items-center gap-1">
                   <span>Project Context</span>
                   <span title="Providing context helps disambiguate domain-specific terminology">
-                    <HelpCircle className="w-3 h-3 text-zinc-400" />
+                    <HelpCircle className="w-3 h-3 text-zinc-400" aria-hidden="true" />
                   </span>
                 </label>
                 <button
@@ -258,7 +258,7 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
                 onChange={(e) => onContextChange(e.target.value)}
                 disabled={isLoading}
                 placeholder="e.g. B2B Analytics SaaS Marketing Homepage Redesign"
-                className="w-full bg-[#090a0c] border border-white/[0.08] rounded-md px-3.5 py-2 text-xs text-zinc-200 placeholder-zinc-500 focus-ring transition"
+                className="w-full bg-[#090a0d] border border-white/[0.08] rounded-md px-3.5 py-2 text-xs text-zinc-200 placeholder-zinc-500 focus-ring transition"
               />
             </div>
           )}
@@ -279,13 +279,13 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
           >
             {isLoading ? (
               <>
-                <div className="w-3.5 h-3.5 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin" />
+                <div className="w-3.5 h-3.5 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin" aria-hidden="true" />
                 <span>Reconciling Feedback...</span>
               </>
             ) : (
               <>
                 <span>Reconcile Feedback</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </>
             )}
           </button>

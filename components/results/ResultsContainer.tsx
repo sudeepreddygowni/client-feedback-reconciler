@@ -50,7 +50,7 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
 
   const tabListRef = useRef<HTMLDivElement>(null);
 
-  // Keyboard navigation for accessible tabs (ArrowLeft, ArrowRight)
+  // Keyboard navigation for accessible tabs (ArrowLeft, ArrowRight, Home, End)
   const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, currentTab: TabType) => {
     const currentIndex = availableTabs.indexOf(currentTab);
     let nextIndex = currentIndex;
@@ -83,9 +83,9 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
       <ExecutiveSummary summary={reconciliation.summary} />
 
       {/* 2. Primary Results Workspace */}
-      <div className="bg-[#101214] border border-white/[0.09] rounded-xl p-5 sm:p-7 shadow-xl space-y-6">
+      <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 sm:p-7 shadow-xl space-y-6">
         {/* Navigation Tabs + Action Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.07] pb-4">
           <div
             ref={tabListRef}
             role="tablist"
@@ -102,15 +102,15 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
               tabIndex={activeTab === "conflicts" ? 0 : -1}
               onClick={() => setActiveTab("conflicts")}
               onKeyDown={(e) => handleTabKeyDown(e, "conflicts")}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
                 activeTab === "conflicts"
                   ? "bg-amber-500/15 text-amber-300 border border-amber-500/35 shadow-sm"
-                  : "bg-[#15181b] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
+                  : "bg-[#14161a] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] hover:border-white/[0.12]"
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
               <span>Contradictions &amp; Decisions</span>
-              <span className="font-mono text-[10px] bg-amber-950/80 text-amber-400 px-1.5 py-0.5 rounded border border-amber-500/20 font-semibold">
+              <span className="font-mono text-[10px] bg-amber-950/80 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/25 font-semibold">
                 {reconciliation.conflicts.length}
               </span>
             </button>
@@ -126,15 +126,15 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
                 tabIndex={activeTab === "tensions" ? 0 : -1}
                 onClick={() => setActiveTab("tensions")}
                 onKeyDown={(e) => handleTabKeyDown(e, "tensions")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
                   activeTab === "tensions"
                     ? "bg-purple-500/15 text-purple-300 border border-purple-500/35 shadow-sm"
-                    : "bg-[#15181b] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
+                    : "bg-[#14161a] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] hover:border-white/[0.12]"
                 }`}
               >
                 <Sliders className="w-3.5 h-3.5 text-purple-400 shrink-0" aria-hidden="true" />
                 <span>Stylistic Tensions</span>
-                <span className="font-mono text-[10px] bg-purple-950/80 text-purple-400 px-1.5 py-0.5 rounded border border-purple-500/20 font-semibold">
+                <span className="font-mono text-[10px] bg-purple-950/80 text-purple-300 px-1.5 py-0.5 rounded border border-purple-500/25 font-semibold">
                   {reconciliation.tensions.length}
                 </span>
               </button>
@@ -150,15 +150,15 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
               tabIndex={activeTab === "requirements" ? 0 : -1}
               onClick={() => setActiveTab("requirements")}
               onKeyDown={(e) => handleTabKeyDown(e, "requirements")}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
                 activeTab === "requirements"
                   ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shadow-sm"
-                  : "bg-[#15181b] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
+                  : "bg-[#14161a] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] hover:border-white/[0.12]"
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
               <span>Actionable Tasks</span>
-              <span className="font-mono text-[10px] bg-emerald-950/80 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/20 font-semibold">
+              <span className="font-mono text-[10px] bg-emerald-950/80 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-500/25 font-semibold">
                 {reconciliation.requirements.length}
               </span>
             </button>
@@ -174,15 +174,15 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
                 tabIndex={activeTab === "ambiguities" ? 0 : -1}
                 onClick={() => setActiveTab("ambiguities")}
                 onKeyDown={(e) => handleTabKeyDown(e, "ambiguities")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
                   activeTab === "ambiguities"
                     ? "bg-sky-500/15 text-sky-300 border border-sky-500/35 shadow-sm"
-                    : "bg-[#15181b] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
+                    : "bg-[#14161a] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] hover:border-white/[0.12]"
                 }`}
               >
                 <HelpCircle className="w-3.5 h-3.5 text-sky-400 shrink-0" aria-hidden="true" />
                 <span>Subjective Traps</span>
-                <span className="font-mono text-[10px] bg-sky-950/80 text-sky-400 px-1.5 py-0.5 rounded border border-sky-500/20 font-semibold">
+                <span className="font-mono text-[10px] bg-sky-950/80 text-sky-300 px-1.5 py-0.5 rounded border border-sky-500/25 font-semibold">
                   {reconciliation.ambiguities.length}
                 </span>
               </button>
@@ -199,15 +199,15 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
                 tabIndex={activeTab === "duplicates" ? 0 : -1}
                 onClick={() => setActiveTab("duplicates")}
                 onKeyDown={(e) => handleTabKeyDown(e, "duplicates")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
                   activeTab === "duplicates"
-                    ? "bg-zinc-800 text-zinc-100 border border-white/[0.12] shadow-sm"
-                    : "bg-[#15181b] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
+                    ? "bg-[#1c2027] text-zinc-100 border border-white/[0.14] shadow-sm"
+                    : "bg-[#14161a] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] hover:border-white/[0.12]"
                 }`}
               >
                 <Layers className="w-3.5 h-3.5 text-zinc-400 shrink-0" aria-hidden="true" />
                 <span>Repeated Mentions</span>
-                <span className="font-mono text-[10px] bg-[#0c0d0f] text-zinc-400 px-1.5 py-0.5 rounded border border-white/[0.06] font-semibold">
+                <span className="font-mono text-[10px] bg-[#0c0d10] text-zinc-400 px-1.5 py-0.5 rounded border border-white/[0.06] font-semibold">
                   {reconciliation.duplicates.length}
                 </span>
               </button>
@@ -220,7 +220,7 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
               <button
                 type="button"
                 onClick={onEditFeedback}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium text-zinc-300 bg-[#16181b] hover:bg-[#1f2228] border border-white/[0.08] transition-colors cursor-pointer focus-ring"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium text-zinc-300 bg-[#15181e] hover:bg-[#1d2128] border border-white/[0.08] hover:border-white/[0.14] transition-colors cursor-pointer focus-ring"
               >
                 <span>Edit Raw Feedback</span>
               </button>
@@ -262,7 +262,7 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
               </div>
 
               {reconciliation.conflicts.length === 0 ? (
-                <div className="text-center py-12 bg-[#15181b] rounded-xl border border-white/[0.07] p-6 space-y-2">
+                <div className="text-center py-12 bg-[#13161a] rounded-xl border border-white/[0.07] p-6 space-y-2">
                   <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto text-emerald-400">
                     <Check className="w-4 h-4" aria-hidden="true" />
                   </div>
@@ -303,7 +303,7 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
               </div>
 
               {reconciliation.tensions.length === 0 ? (
-                <div className="text-center py-12 bg-[#15181b] rounded-xl border border-white/[0.07] p-6 space-y-2">
+                <div className="text-center py-12 bg-[#13161a] rounded-xl border border-white/[0.07] p-6 space-y-2">
                   <h4 className="text-sm font-semibold text-zinc-200">No Stylistic Tensions Identified</h4>
                   <p className="text-xs text-zinc-400 max-w-md mx-auto">
                     All aesthetic preferences in this batch are aligned in a single direction.
@@ -366,7 +366,7 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
               tabIndex={0}
               className="space-y-4 focus-ring rounded-lg"
             >
-              <div className="bg-[#15181b] border border-white/[0.07] rounded-xl p-4 text-xs leading-relaxed text-zinc-300">
+              <div className="bg-[#13161a] border border-white/[0.07] rounded-xl p-4 text-xs leading-relaxed text-zinc-300">
                 <strong className="text-zinc-200 font-semibold block mb-0.5">
                   Deduplication Summary
                 </strong>

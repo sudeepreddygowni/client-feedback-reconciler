@@ -47,7 +47,7 @@ export const AnalysisProgress: React.FC = () => {
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className="bg-[#101214] border border-white/[0.09] rounded-xl p-5 sm:p-6 shadow-2xl my-6 space-y-6"
+      className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-xl my-6 space-y-6"
     >
       <span className="sr-only">
         Reconciliation analysis in progress. Elapsed time: {elapsed.toFixed(1)} seconds.
@@ -56,15 +56,15 @@ export const AnalysisProgress: React.FC = () => {
       {/* 1. Header Bar: Engine Status & Real Elapsed Time */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#16181b] border border-white/[0.1] flex items-center justify-center text-emerald-400">
-            <Activity className="w-4 h-4 animate-pulse-subtle" />
+          <div className="w-8 h-8 rounded-lg bg-[#15181e] border border-white/[0.1] flex items-center justify-center text-emerald-400">
+            <Activity className="w-4 h-4 animate-pulse-subtle" aria-hidden="true" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-xs font-semibold text-zinc-100 uppercase tracking-wider font-mono">
                 Reconciliation Pipeline Active
               </h3>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 font-medium">
                 PROCESSING
               </span>
             </div>
@@ -88,33 +88,33 @@ export const AnalysisProgress: React.FC = () => {
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-[11px] font-mono">
           <span className="text-zinc-300 flex items-center gap-1.5">
-            <Cpu className="w-3.5 h-3.5 text-emerald-400 animate-spin" />
+            <Cpu className="w-3.5 h-3.5 text-emerald-400 animate-spin" aria-hidden="true" />
             <span>Analyzing text directives, identifying contradictions, and grounding citations...</span>
           </span>
           <span className="text-zinc-500 text-[10px]">Indeterminate</span>
         </div>
-        <div className="w-full h-1.5 bg-[#090a0c] rounded-full overflow-hidden border border-white/[0.05] relative">
+        <div className="w-full h-1.5 bg-[#090a0d] rounded-full overflow-hidden border border-white/[0.05] relative">
           <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-emerald-400 to-transparent rounded-full animate-indeterminate" />
         </div>
       </div>
 
       {/* 3. The 4 Analytical Pipeline Stages (Honest Architectural Overview) */}
       <div className="space-y-2">
-        <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-400">
-          <Layers className="w-3 h-3 text-zinc-500" />
+        <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-medium">
+          <Layers className="w-3 h-3 text-zinc-500" aria-hidden="true" />
           <span>Pipeline Architecture in Execution</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {stages.map((stage, idx) => (
             <div
               key={idx}
-              className="p-3.5 rounded-lg border bg-[#141619] border-white/[0.08] text-zinc-300 text-left transition-colors"
+              className="p-3.5 rounded-lg border bg-[#13161a] border-white/[0.07] text-zinc-300 text-left transition-colors"
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-mono tracking-wider text-zinc-400 uppercase font-semibold">
                   {stage.number} / {stage.code}
                 </span>
-                <div className="w-2 h-2 rounded-full bg-emerald-400/80 animate-pulse-subtle" />
+                <div className="w-2 h-2 rounded-full bg-emerald-400/80 animate-pulse-subtle" aria-hidden="true" />
               </div>
               <h4 className="text-xs font-semibold text-zinc-100 leading-tight">
                 {stage.title}
@@ -128,7 +128,7 @@ export const AnalysisProgress: React.FC = () => {
       </div>
 
       {/* 4. Product Truth Guidance Callout */}
-      <div className="bg-[#090a0c] border border-white/[0.06] rounded-lg p-3 text-[11px] text-zinc-400 flex items-center justify-between font-mono">
+      <div className="bg-[#090a0d] border border-white/[0.06] rounded-lg p-3 text-[11px] text-zinc-400 flex items-center justify-between font-mono">
         <span>AI analysis is bounded by deterministic Zod schemas and human review gates.</span>
         <span className="text-zinc-600 hidden md:inline">NO SILENT WINNERS CHOSEN</span>
       </div>

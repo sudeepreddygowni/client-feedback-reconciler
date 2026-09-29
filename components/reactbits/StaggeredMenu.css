@@ -392,3 +392,13 @@
     filter: invert(100%);
   }
 }
+
+@media print {
+  .staggered-menu-wrapper,
+  .staggered-menu-header,
+  .staggered-menu-panel,
+  .sm-prelayers {
+    display: none !important;
+  }
+}
+

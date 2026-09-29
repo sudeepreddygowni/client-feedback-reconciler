@@ -29,12 +29,12 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({ message, onRetry, onDi
     <div
       role="alert"
       aria-live="assertive"
-      className="bg-[#141517] border border-rose-500/35 rounded-xl p-5 my-4 shadow-xl text-zinc-100 space-y-3"
+      className="bg-[#131418] border border-rose-500/30 rounded-xl p-5 my-4 shadow-lg text-zinc-100 space-y-3"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="w-7 h-7 rounded-md bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400 shrink-0 mt-0.5">
-            <AlertCircle className="w-4 h-4" />
+            <AlertCircle className="w-4 h-4" aria-hidden="true" />
           </div>
 
           <div className="space-y-1">
@@ -55,9 +55,9 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({ message, onRetry, onDi
               type="button"
               onClick={onRetry}
               aria-label="Retry reconciliation analysis"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-zinc-100 bg-[#1c1f24] hover:bg-[#252a31] border border-white/[0.12] transition-colors cursor-pointer focus-ring"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-zinc-100 bg-[#1c1f26] hover:bg-[#242933] border border-white/[0.1] hover:border-white/[0.18] transition-colors cursor-pointer focus-ring"
             >
-              <RefreshCw className="w-3 h-3 text-zinc-400" />
+              <RefreshCw className="w-3 h-3 text-zinc-400" aria-hidden="true" />
               <span>Retry</span>
             </button>
           )}
@@ -69,7 +69,7 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({ message, onRetry, onDi
               aria-label="Dismiss error notice"
               className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors cursor-pointer focus-ring"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>
