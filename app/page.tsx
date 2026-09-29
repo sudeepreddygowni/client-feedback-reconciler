@@ -879,6 +879,8 @@ export default function Home() {
                 rawFeedback={rawFeedback}
                 projectContext={projectContext}
                 isLoading={isLoading}
+                lifecycleStatus={lifecycleStatus}
+                lastAnalysisDuration={analysisDuration}
                 onFeedbackChange={handleFeedbackChange}
                 onContextChange={handleContextChange}
                 onSubmit={handleSubmit}
