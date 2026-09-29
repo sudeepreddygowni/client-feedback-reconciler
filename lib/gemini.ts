@@ -53,11 +53,11 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
 
   const requestStart = performance.now();
   // Vercel serverless maxDuration is 30s. Leave 3.5s for JSON parsing, validation, post-processing, and network serialization.
-  const TOTAL_BUDGET_MS = 26500;
-  // Primary attempt gets up to 21 seconds so large batches (e.g. 40 messages) aren't prematurely killed.
-  const PRIMARY_TIMEOUT_MS = 21000;
+  const TOTAL_BUDGET_MS = Number(process.env.GEMINI_TOTAL_BUDGET_MS) || 26500;
+  // Primary attempt gets up to 14 seconds, leaving at least 12.5 seconds for failover candidate(s)
+  const PRIMARY_TIMEOUT_MS = Number(process.env.GEMINI_PRIMARY_TIMEOUT_MS) || 14000;
   // Minimum remaining budget required to attempt a fallback model
-  const MIN_FAILOVER_BUDGET_MS = 6000;
+  const MIN_FAILOVER_BUDGET_MS = Number(process.env.GEMINI_MIN_FAILOVER_BUDGET_MS) || 5000;
 
   let lastError: GeminiError | null = null;
   let attempt = 0;
@@ -78,10 +78,10 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
 
     attempt++;
     const attemptStart = performance.now();
-    const attemptTimeout =
-      attempt === 1
-        ? Math.min(PRIMARY_TIMEOUT_MS, remainingBudget - 500)
-        : Math.max(3000, remainingBudget - 500);
+    const attemptTimeout = Math.min(
+      PRIMARY_TIMEOUT_MS,
+      Math.max(3000, remainingBudget - 500)
+    );
 
     console.log(
       `[reconcile] gemini attempt=${attempt} model=${model} start timestamp=${new Date().toISOString()} (budget_remaining=${Math.round(remainingBudget)}ms attempt_timeout=${Math.round(attemptTimeout)}ms)`
@@ -220,7 +220,7 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
             }
           );
           const remainingNow = TOTAL_BUDGET_MS - (performance.now() - requestStart);
-          if (!isLastModel && remainingNow >= 8000) {
+          if (!isLastModel && remainingNow >= (MIN_FAILOVER_BUDGET_MS + 1000)) {
             console.log(`[reconcile] failover: model=${model} returned 429, waiting 1000ms then attempting next candidate`);
             await new Promise((r) => setTimeout(r, 1000));
             lastError = err;
@@ -305,7 +305,7 @@ export async function callGeminiReconciliation(userPrompt: string): Promise<stri
       }
 
       if (err instanceof Error) {
-        if (err.name === "AbortError") {
+        if (err.name === "AbortError" || err.name === "TimeoutError") {
           console.log(
             `[reconcile] gemini attempt=${attempt} model=${model} duration=${attemptDuration}ms status=failed error_category=AbortError (timeout)`
           );
