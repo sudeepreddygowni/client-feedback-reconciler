@@ -4,6 +4,7 @@ import { ReconciliationThoughtLine } from "@/components/ReconciliationThoughtLin
 
 interface ErrorBannerProps {
   message: string;
+  category?: "client_interrupted" | "server_error" | "validation_error" | null;
   onRetry?: () => void;
   onDismiss?: () => void;
   analysisDuration?: number | null;
@@ -11,6 +12,7 @@ interface ErrorBannerProps {
 
 export const ErrorBanner: React.FC<ErrorBannerProps> = ({
   message,
+  category,
   onRetry,
   onDismiss,
   analysisDuration,
@@ -19,7 +21,29 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({
   const isPayloadSize = message.toLowerCase().includes("limit") && message.toLowerCase().includes("size");
   const isTimeout = message.toLowerCase().includes("timeout") || message.toLowerCase().includes("504");
 
+  const getErrorTitle = () => {
+    if (category === "client_interrupted" || message.toLowerCase().includes("connection interrupted")) {
+      return "Client Connection Interrupted";
+    }
+    if (category === "validation_error" || message.toLowerCase().includes("validation") || message.toLowerCase().includes("schema")) {
+      return "Validation Boundary Error";
+    }
+    if (isRateLimit) {
+      return "Quota / Rate Limit Exceeded";
+    }
+    if (isTimeout) {
+      return "Request Budget Exceeded";
+    }
+    if (category === "server_error") {
+      return "Server / Upstream API Error";
+    }
+    return "Reconciliation Error";
+  };
+
   const getSuggestedAction = () => {
+    if (category === "client_interrupted" || message.toLowerCase().includes("connection interrupted")) {
+      return "The connection was interrupted before the stream completed. Check your internet connection and tap Retry.";
+    }
     if (isRateLimit) {
       return "Rate limit reached (15 requests/minute quota). Please wait 30–60 seconds before retrying.";
     }
@@ -47,7 +71,7 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-xs font-mono uppercase tracking-wider text-rose-400 font-semibold">
-                Analysis Interrupted
+                {getErrorTitle()}
               </span>
             </div>
             <p className="text-xs text-zinc-200 leading-relaxed max-w-2xl font-normal">

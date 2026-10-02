@@ -18,6 +18,8 @@ import { AmbiguitySection } from "./AmbiguitySection";
 import { DuplicateList } from "./DuplicateList";
 import { EvidenceModal } from "./EvidenceModal";
 import { ExportBriefModal } from "./ExportBriefModal";
+import { MobileResultsView } from "./MobileResultsView";
+import { TabletResultsView } from "./TabletResultsView";
 
 interface ResultsContainerProps {
   reconciliation: ReconciledFeedback;
@@ -81,11 +83,31 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* 1. Executive Summary & KPIs */}
-      <ExecutiveSummary summary={reconciliation.summary} analysisDuration={analysisDuration} />
+      {/* 1. Phone View (< 768px): Purpose-built mobile workflow */}
+      <div className="block md:hidden">
+        <MobileResultsView
+          reconciliation={reconciliation}
+          onEditFeedback={onEditFeedback}
+          analysisDuration={analysisDuration}
+        />
+      </div>
 
-      {/* 2. Primary Results Workspace */}
-      <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 sm:p-7 shadow-xl space-y-6">
+      {/* 2. Tablet View (768px – 1023px): Touch-first hybrid workflow */}
+      <div className="hidden md:block lg:hidden">
+        <TabletResultsView
+          reconciliation={reconciliation}
+          onEditFeedback={onEditFeedback}
+          analysisDuration={analysisDuration}
+        />
+      </div>
+
+      {/* 3. Desktop Workstation (≥ 1024px): Full desktop workstation experience */}
+      <div className="hidden lg:block space-y-6">
+        {/* 1. Executive Summary & KPIs */}
+        <ExecutiveSummary summary={reconciliation.summary} analysisDuration={analysisDuration} />
+
+        {/* 2. Primary Results Workspace */}
+        <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 sm:p-7 shadow-xl space-y-6">
         {/* Navigation Tabs + Action Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.07] pb-4">
           <div
@@ -395,12 +417,13 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
         onClose={() => setSelectedReqForEvidence(null)}
       />
 
-      {/* Export Brief Modal */}
-      <ExportBriefModal
-        reconciliation={reconciliation}
-        isOpen={isExportOpen}
-        onClose={() => setIsExportOpen(false)}
-      />
+        {/* Export Brief Modal */}
+        <ExportBriefModal
+          reconciliation={reconciliation}
+          isOpen={isExportOpen}
+          onClose={() => setIsExportOpen(false)}
+        />
+      </div>
     </div>
   );
 };

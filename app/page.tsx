@@ -39,6 +39,7 @@ export default function Home() {
   const [reconciliation, setReconciliation] = useState<ReconciledFeedback | null>(null);
   const [analysisDuration, setAnalysisDuration] = useState<number | null>(null);
   const [lifecycleStatus, setLifecycleStatus] = useState<ReconciliationLifecycleStatus>("idle");
+  const [errorCategory, setErrorCategory] = useState<"client_interrupted" | "server_error" | "validation_error" | null>(null);
   const [streamChars, setStreamChars] = useState(0);
   const [streamChunks, setStreamChunks] = useState(0);
 
@@ -107,6 +108,7 @@ export default function Home() {
   const handleReset = async () => {
     setReconciliation(null);
     setError(null);
+    setErrorCategory(null);
     setCurrentRequestContext(null);
     setAnalysisDuration(null);
     setLifecycleStatus("idle");
@@ -117,6 +119,7 @@ export default function Home() {
   const handleEditFeedback = () => {
     setReconciliation(null);
     setError(null);
+    setErrorCategory(null);
     setCurrentRequestContext(null);
     setAnalysisDuration(null);
     setLifecycleStatus("idle");
@@ -197,81 +200,114 @@ export default function Home() {
         let finalData: ReconciledFeedback | null = null;
         let finalMetaPayload: any = null;
 
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          if (activeRequestIdRef.current !== reqContext.requestId) {
-            reader.cancel().catch(() => {});
-            return;
+        try {
+          while (!receivedComplete) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (activeRequestIdRef.current !== reqContext.requestId) {
+              reader.cancel().catch(() => {});
+              return;
+            }
+
+            buffer += decoder.decode(value, { stream: true });
+            let boundaryIndex: number;
+            while ((boundaryIndex = buffer.indexOf("\n\n")) !== -1) {
+              const rawMessage = buffer.slice(0, boundaryIndex);
+              buffer = buffer.slice(boundaryIndex + 2);
+
+              if (!rawMessage.trim()) continue;
+
+              let eventType = "message";
+              let dataStr = "";
+
+              for (const line of rawMessage.split("\n")) {
+                const trimmedLine = line.trim();
+                if (trimmedLine.startsWith("event:")) {
+                  eventType = trimmedLine.slice(6).trim();
+                } else if (trimmedLine.startsWith("data:")) {
+                  dataStr += (dataStr ? "\n" : "") + trimmedLine.slice(5).trim();
+                }
+              }
+
+              if (!dataStr) continue;
+
+              let eventPayload: any;
+              try {
+                eventPayload = JSON.parse(dataStr);
+              } catch {
+                continue;
+              }
+
+              if (eventType === "start") {
+                if (eventPayload.modelUsed) {
+                  setLastMeta((prev: any) => ({
+                    ...(prev || {}),
+                    modelRequested: eventPayload.modelRequested,
+                    modelUsed: eventPayload.modelUsed,
+                    fallbackUsed: eventPayload.fallbackUsed,
+                  }));
+                }
+              } else if (eventType === "chunk") {
+                // Real observable event: first chunk & progressive streaming output
+                setLifecycleStatus("response_received");
+                setStreamChars(eventPayload.totalChars || 0);
+                setStreamChunks(eventPayload.chunkIndex || 0);
+              } else if (eventType === "validating") {
+                // Real observable event: model finished generating, server is parsing & validating schema
+                setLifecycleStatus("preparing_results");
+                if (eventPayload.totalChars) {
+                  setStreamChars(eventPayload.totalChars);
+                }
+              } else if (eventType === "complete") {
+                receivedComplete = true;
+                finalData = eventPayload.result;
+                finalMetaPayload = eventPayload.meta;
+                if (finalMetaPayload) {
+                  setLastMeta(finalMetaPayload);
+                }
+                // State transition: Server complete -> Client finalizing
+                setLifecycleStatus("server_complete");
+                // Terminal event received; cancel reader and break out of read loop immediately
+                try { reader.cancel().catch(() => {}); } catch {}
+                break;
+              } else if (eventType === "error") {
+                const streamErr = new Error(eventPayload.error || "Reconciliation error occurred during stream.");
+                (streamErr as any).category = eventPayload.category || "server_error";
+                throw streamErr;
+              }
+            }
           }
+        } catch (streamReadErr) {
+          // If we ALREADY received the complete terminal payload, do not let socket teardown/network reset fail the job!
+          if (!receivedComplete || !finalData) {
+            const isConnectionInterrupted =
+              streamReadErr instanceof TypeError ||
+              (streamReadErr instanceof Error &&
+                (streamReadErr.name === "AbortError" ||
+                  streamReadErr.message.toLowerCase().includes("network") ||
+                  streamReadErr.message.toLowerCase().includes("failed to fetch") ||
+                  streamReadErr.message.toLowerCase().includes("connection") ||
+                  streamReadErr.message.toLowerCase().includes("interrupted")));
 
-          buffer += decoder.decode(value, { stream: true });
-          let boundaryIndex: number;
-          while ((boundaryIndex = buffer.indexOf("\n\n")) !== -1) {
-            const rawMessage = buffer.slice(0, boundaryIndex);
-            buffer = buffer.slice(boundaryIndex + 2);
-
-            if (!rawMessage.trim()) continue;
-
-            let eventType = "message";
-            let dataStr = "";
-
-            for (const line of rawMessage.split("\n")) {
-              const trimmedLine = line.trim();
-              if (trimmedLine.startsWith("event:")) {
-                eventType = trimmedLine.slice(6).trim();
-              } else if (trimmedLine.startsWith("data:")) {
-                dataStr += (dataStr ? "\n" : "") + trimmedLine.slice(5).trim();
-              }
+            if (isConnectionInterrupted) {
+              const err = new Error("Client connection interrupted before stream completed. Please check your network and retry.");
+              (err as any).category = "client_interrupted";
+              throw err;
             }
-
-            if (!dataStr) continue;
-
-            let eventPayload: any;
-            try {
-              eventPayload = JSON.parse(dataStr);
-            } catch {
-              continue;
-            }
-
-            if (eventType === "start") {
-              if (eventPayload.modelUsed) {
-                setLastMeta((prev: any) => ({
-                  ...(prev || {}),
-                  modelRequested: eventPayload.modelRequested,
-                  modelUsed: eventPayload.modelUsed,
-                  fallbackUsed: eventPayload.fallbackUsed,
-                }));
-              }
-            } else if (eventType === "chunk") {
-              // Real observable event: first chunk & progressive streaming output
-              setLifecycleStatus("response_received");
-              setStreamChars(eventPayload.totalChars || 0);
-              setStreamChunks(eventPayload.chunkIndex || 0);
-            } else if (eventType === "validating") {
-              // Real observable event: model finished generating, server is parsing & validating schema
-              setLifecycleStatus("preparing_results");
-              if (eventPayload.totalChars) {
-                setStreamChars(eventPayload.totalChars);
-              }
-            } else if (eventType === "complete") {
-              receivedComplete = true;
-              finalData = eventPayload.result;
-              finalMetaPayload = eventPayload.meta;
-              if (finalMetaPayload) {
-                setLastMeta(finalMetaPayload);
-              }
-            } else if (eventType === "error") {
-              throw new Error(eventPayload.error || "Reconciliation error occurred during stream.");
-            }
+            throw streamReadErr;
           }
         }
 
         if (activeRequestIdRef.current !== reqContext.requestId) return;
 
         if (!receivedComplete || !finalData) {
-          throw new Error("Stream disconnected before reconciliation completed. Please retry.");
+          const err = new Error("Client connection interrupted before reconciliation completed. Please retry.");
+          (err as any).category = "client_interrupted";
+          throw err;
         }
+
+        // State transition: Client Finalizing
+        setLifecycleStatus("client_finalizing");
 
         const duration = +((performance.now() - startTime) / 1000).toFixed(1);
         setAnalysisDuration(duration);
@@ -365,10 +401,31 @@ export default function Home() {
         const duration = +((performance.now() - startTime) / 1000).toFixed(1);
         setAnalysisDuration(duration);
         setLifecycleStatus("error");
+
+        let category: "client_interrupted" | "server_error" | "validation_error" = "server_error";
         const msg =
           err instanceof Error
             ? err.message
             : "An unexpected error occurred while analyzing the feedback. Please try again.";
+
+        if (
+          (err as any)?.category === "client_interrupted" ||
+          msg.toLowerCase().includes("connection interrupted") ||
+          msg.toLowerCase().includes("network error") ||
+          msg.toLowerCase().includes("failed to fetch") ||
+          msg.toLowerCase().includes("network")
+        ) {
+          category = "client_interrupted";
+        } else if (
+          (err as any)?.category === "validation_error" ||
+          msg.toLowerCase().includes("schema") ||
+          msg.toLowerCase().includes("validation") ||
+          msg.toLowerCase().includes("non-json")
+        ) {
+          category = "validation_error";
+        }
+
+        setErrorCategory(category);
         setError(msg);
         setTimeout(() => {
           document.getElementById("workspace-error")?.scrollIntoView({ behavior: "smooth" });
@@ -1068,6 +1125,7 @@ export default function Home() {
                 <div id="workspace-error">
                   <ErrorBanner
                     message={error}
+                    category={errorCategory}
                     onRetry={handleSubmit}
                     onDismiss={() => setError(null)}
                     analysisDuration={analysisDuration}

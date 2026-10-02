@@ -191,7 +191,55 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
         aria-label="Reconciliation Workflow Stages"
         className="bg-[#111318] border border-white/[0.06] rounded-xl p-3 sm:p-4"
       >
-        <div className="grid grid-cols-5 gap-1 sm:gap-2">
+        {/* Mobile Vertical Stepper (< sm) */}
+        <div className="sm:hidden space-y-2 py-1">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold mb-2">
+            Reconciliation Pipeline Steps
+          </div>
+          {RECONCILIATION_WORKFLOW_STAGES.map((stage) => {
+            const isDone = isSuccess || stage.stageNumber < activeStageNumber;
+            const isActive = !isSuccess && stage.stageNumber === activeStageNumber && !isCancelled;
+            const isPending = !isSuccess && (stage.stageNumber > activeStageNumber || isCancelled);
+
+            return (
+              <div
+                key={stage.id}
+                className={`flex items-center justify-between p-2 rounded-lg text-xs font-mono transition-colors ${
+                  isActive
+                    ? "bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-medium"
+                    : isDone
+                    ? "text-zinc-300"
+                    : "text-zinc-400"
+                }`}
+                aria-current={isActive ? "step" : undefined}
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="text-[10px] text-zinc-400">0{stage.stageNumber}</span>
+                  <span className={isActive ? "text-emerald-200 font-semibold font-sans" : "font-sans"}>
+                    {stage.name}
+                  </span>
+                </div>
+                <div className="shrink-0 flex items-center">
+                  {isDone ? (
+                    <span className="text-emerald-400 font-bold flex items-center gap-1 text-[11px]">
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                  ) : isActive ? (
+                    <span className="flex items-center gap-1 text-[11px] text-emerald-400 font-semibold animate-pulse-subtle">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block" />
+                      <span>in progress</span>
+                    </span>
+                  ) : (
+                    <span className="text-zinc-600 text-[11px]">&bull;</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop / Tablet Horizontal Stepper (sm+) */}
+        <div className="hidden sm:grid grid-cols-5 gap-1 sm:gap-2">
           {RECONCILIATION_WORKFLOW_STAGES.map((stage) => {
             const isDone = isSuccess || stage.stageNumber < activeStageNumber;
             const isActive = !isSuccess && stage.stageNumber === activeStageNumber && !isCancelled;

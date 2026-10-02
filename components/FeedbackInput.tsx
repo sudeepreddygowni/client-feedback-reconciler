@@ -111,7 +111,7 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" role="group" aria-label="Evaluation Test Fixtures">
+        <div className="flex sm:grid sm:grid-cols-3 gap-3 overflow-x-auto pb-2 sm:pb-0 scrollbar-none" role="group" aria-label="Evaluation Test Fixtures">
           {DEMO_PRESETS.map((preset) => {
             const isSelected = selectedPresetId === preset.id;
             const meta = getPresetFixtureMeta(preset.id);
@@ -122,7 +122,7 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
                 aria-pressed={isSelected}
                 aria-label={`Load ${preset.name} evaluation fixture (${meta.stats})`}
                 onClick={() => handleSelectPreset(preset)}
-                className={`text-left p-3.5 rounded-lg border text-xs transition-all duration-150 flex flex-col justify-between cursor-pointer group focus-ring ${
+                className={`text-left p-3.5 rounded-lg border text-xs transition-all duration-150 flex flex-col justify-between cursor-pointer group focus-ring shrink-0 w-[240px] sm:w-auto ${
                   isSelected
                     ? "bg-[#151a1e] border-emerald-500/40 text-zinc-100 shadow-sm"
                     : "bg-[#121418] border-white/[0.06] text-zinc-400 hover:border-white/[0.14] hover:bg-[#16181d] hover:text-zinc-200"
@@ -273,13 +273,27 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
         </div>
 
         {/* 4. Action Bar */}
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-white/[0.04]">
+          <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-400">
+            {charCount >= 10 ? (
+              <span>
+                {rawFeedback.split(/\n+/).filter((l) => l.trim().length > 0).length}{" "}
+                {rawFeedback.split(/\n+/).filter((l) => l.trim().length > 0).length === 1
+                  ? "message block"
+                  : "discrete messages"}{" "}
+                detected
+              </span>
+            ) : (
+              <span className="text-zinc-500">Minimum 10 characters required</span>
+            )}
+          </div>
+
           <button
             type="button"
             onClick={onSubmit}
             disabled={!canSubmit}
             aria-disabled={!canSubmit}
-            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all shadow-sm focus-ring ${
+            className={`w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-sm focus-ring ${
               canSubmit
                 ? "bg-emerald-500 hover:bg-emerald-400 text-zinc-950 cursor-pointer shadow-md shadow-emerald-500/10 active:scale-[0.99]"
                 : "bg-zinc-800/80 text-zinc-500 border border-white/[0.05] cursor-not-allowed"
@@ -287,13 +301,13 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
           >
             {isLoading ? (
               <>
-                <div className="w-3.5 h-3.5 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin" aria-hidden="true" />
+                <div className="w-4 h-4 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin" aria-hidden="true" />
                 <span>Reconciling Feedback...</span>
               </>
             ) : (
               <>
                 <span>Reconcile Feedback</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </>
             )}
           </button>

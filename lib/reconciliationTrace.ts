@@ -8,6 +8,8 @@ export type ReconciliationLifecycleStatus =
   | "analyzing"
   | "processing"
   | "response_received"
+  | "server_complete"
+  | "client_finalizing"
   | "preparing"
   | "preparing_results"
   | "success"
@@ -103,6 +105,8 @@ export function getActiveStageNumber(status: ReconciliationLifecycleStatus): num
     case "response_received":
     case "processing":
       return 3;
+    case "server_complete":
+    case "client_finalizing":
     case "preparing":
     case "preparing_results":
       return 4;
@@ -160,10 +164,12 @@ export function getProcessingLifecycle(status: ReconciliationLifecycleStatus): P
         workflowSteps: buildWorkflowSteps(5, true),
       };
 
+    case "server_complete":
+    case "client_finalizing":
     case "preparing":
     case "preparing_results":
       return {
-        label: "Preparing revision brief…",
+        label: status === "server_complete" ? "Server stream complete, validating…" : "Preparing revision brief…",
         stageNumber: 4,
         stageName: currentStage.name,
         stageDescription: currentStage.description,
