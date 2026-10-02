@@ -88,6 +88,7 @@ npx tsx __tests__/verify-live-pipeline.ts
 
 ## 5. Security & Prompt Injection Defense
 
+
 1. **Server-Side API Key Isolation**: `GEMINI_API_KEY` is loaded strictly on the server route (`app/api/reconcile/route.ts`). It is never bundled into client JavaScript.
 2. **Structural Boundary Delimiters**: Raw client text is enclosed within `<<<RAW_CLIENT_FEEDBACK_START>>>` and `<<<RAW_CLIENT_FEEDBACK_END>>>`.
 3. **Delimiter Sanitization**: Any delimiter strings inside user input are stripped before prompt construction to mitigate boundary escape attempts.
