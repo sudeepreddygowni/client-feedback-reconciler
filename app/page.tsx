@@ -7,6 +7,8 @@ import { AnalysisProgress } from "@/components/AnalysisProgress";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { ResultsContainer } from "@/components/results/ResultsContainer";
 import { StaggeredMenu } from "@/components/StaggeredMenu";
+import { Footer } from "@/components/Footer";
+import { INFORMATIONAL_NAV_ITEMS, STAGGERED_SOCIAL_ITEMS } from "@/lib/navigation";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 import { ReconciliationLifecycleStatus } from "@/lib/reconciliationTrace";
@@ -402,69 +404,6 @@ export default function Home() {
     navigateToSection("workspace");
   };
 
-  const menuItems = [
-    {
-      label: "Prologue",
-      ariaLabel: "Go to prologue",
-      link: "#prologue",
-      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
-        e.preventDefault();
-        navigateToSection("prologue");
-      },
-    },
-    {
-      label: "The Problem",
-      ariaLabel: "Go to problem breakdown",
-      link: "#problem",
-      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
-        e.preventDefault();
-        navigateToSection("problem");
-      },
-    },
-    {
-      label: "The Tension",
-      ariaLabel: "Go to tension analysis",
-      link: "#tension",
-      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
-        e.preventDefault();
-        navigateToSection("tension");
-      },
-    },
-    {
-      label: "The Insight",
-      ariaLabel: "Go to core insight",
-      link: "#philosophy",
-      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
-        e.preventDefault();
-        navigateToSection("philosophy");
-      },
-    },
-    {
-      label: "The System",
-      ariaLabel: "Go to 5-stage architecture",
-      link: "#system",
-      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
-        e.preventDefault();
-        navigateToSection("system");
-      },
-    },
-    {
-      label: "Workspace",
-      ariaLabel: "Go to working workspace",
-      link: "#workspace",
-      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
-        e.preventDefault();
-        scrollToWorkspace();
-      },
-    },
-  ];
-
-  const socialItems = [
-    { label: "YIIC 8.0 Scaler Track", link: "https://scaler.com" },
-    { label: "Google Gemini API", link: "https://ai.google.dev" },
-    { label: "Deterministic Relational Core", link: "https://github.com" },
-  ];
-
   return (
     <div className="min-h-screen flex flex-col bg-[#090a0d] text-zinc-100 selection:bg-emerald-500/20 selection:text-emerald-300">
       <Header
@@ -476,8 +415,8 @@ export default function Home() {
       <StaggeredMenu
         position="right"
         isFixed={true}
-        items={menuItems}
-        socialItems={socialItems}
+        items={INFORMATIONAL_NAV_ITEMS}
+        socialItems={STAGGERED_SOCIAL_ITEMS}
         displaySocials={true}
         displayItemNumbering={true}
         menuButtonColor="#f4f4f6"
@@ -1177,20 +1116,7 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-white/[0.06] bg-[#090a0d] py-6 sm:py-8 mt-16 text-center text-xs text-zinc-500 no-print">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span>Client Feedback Reconciler</span>
-            <span className="text-zinc-600" aria-hidden="true">&bull;</span>
-            <span className="text-zinc-400">YIIC 8.0 Scaler Track MVP</span>
-          </div>
-          <div className="flex items-center gap-3 font-mono text-[11px] text-zinc-400">
-            <span>Human-in-the-Loop Architecture</span>
-            <span className="text-zinc-700" aria-hidden="true">&bull;</span>
-            <span>Google Gemini Flash</span>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

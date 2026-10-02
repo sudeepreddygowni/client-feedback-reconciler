@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Client Feedback Reconciler | YIIC 8.0 MVP",
+  title: "Client Feedback Reconciler",
   description: "AI-powered tool that converts scattered, contradictory client feedback into a structured, reviewable revision brief.",
 };
 

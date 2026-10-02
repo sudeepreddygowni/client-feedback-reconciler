@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { GitCompare, RotateCcw, ArrowRight, Menu, X, Sparkles } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { RotateCcw, ArrowRight, Menu, X } from "lucide-react";
 
 export interface NavSectionItem {
   id: string;
@@ -37,9 +38,18 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
   const [isScrolled, setIsScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
 
-  // Active section tracking via IntersectionObserver
+  let rawPathname = "/";
+  try {
+    const current = usePathname();
+    if (current) rawPathname = current;
+  } catch {
+    // fallback for SSR or non-router context
+  }
+  const isHomePage = rawPathname === "/";
+
+  // Active section tracking via IntersectionObserver (only on home page)
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !isHomePage) return;
 
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
@@ -48,10 +58,8 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
     handleScroll();
 
     const observerCallback: IntersectionObserverCallback = (entries) => {
-      // Find the first intersecting section or the one with greatest intersection ratio
       const visibleEntries = entries.filter((e) => e.isIntersecting);
       if (visibleEntries.length > 0) {
-        // Sort by position or ratio
         const best = visibleEntries.reduce((prev, curr) =>
           curr.intersectionRatio > prev.intersectionRatio ? curr : prev
         );
@@ -76,7 +84,7 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
       window.removeEventListener("scroll", handleScroll);
       observer.disconnect();
     };
-  }, []);
+  }, [isHomePage]);
 
   // Close mobile drawer on Escape key or outside click
   useEffect(() => {
@@ -110,6 +118,10 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
       if (onNavigate) {
         onNavigate(sectionId);
       } else {
+        if (typeof window !== "undefined" && window.location.pathname !== "/") {
+          window.location.href = `/#${sectionId}`;
+          return;
+        }
         const el = document.getElementById(sectionId);
         if (el) {
           el.scrollIntoView({ behavior: "smooth" });
@@ -130,6 +142,10 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
       if (onNavigate) {
         onNavigate("prologue");
       } else {
+        if (typeof window !== "undefined" && window.location.pathname !== "/") {
+          window.location.href = "/";
+          return;
+        }
         window.scrollTo({ top: 0, behavior: "smooth" });
         window.history.pushState(null, "", "#prologue");
       }
@@ -146,6 +162,10 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
       if (onNavigate) {
         onNavigate("workspace");
       } else {
+        if (typeof window !== "undefined" && window.location.pathname !== "/") {
+          window.location.href = "/#workspace";
+          return;
+        }
         document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" });
       }
     }
@@ -154,9 +174,9 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
   return (
     <header
       ref={navRef}
-      className={`sticky top-3 sm:top-4 z-30 w-full pl-3 pr-32 sm:pl-6 sm:pr-20 xl:pr-6 transition-all duration-300 pointer-events-none no-print ${className}`}
+      className={`sticky top-3 sm:top-4 z-30 w-full pl-3 pr-24 sm:pl-6 sm:pr-28 md:pr-32 lg:pr-28 xl:px-6 transition-all duration-300 pointer-events-none no-print ${className}`}
     >
-      <div className="max-w-[700px] lg:max-w-[760px] xl:max-w-[820px] mx-auto pointer-events-auto">
+      <div className="w-full max-w-[620px] md:max-w-[640px] lg:max-w-[780px] xl:max-w-[930px] mx-auto pointer-events-auto">
         {/* Outer Specular Rim Pill */}
         <div
           className="relative rounded-full transition-all duration-300"
@@ -173,7 +193,7 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
           {/* Inner Liquid Glass Container */}
           <nav
             aria-label="Main Navigation"
-            className="flex items-center justify-between gap-2 sm:gap-3 rounded-full px-3 sm:px-4 py-2"
+            className="flex items-center justify-between gap-2 sm:gap-2.5 lg:gap-3 rounded-full px-3.5 sm:px-4 lg:px-5 py-2"
             style={{
               background:
                 "linear-gradient(180deg, rgba(18, 20, 26, 0.85) 0%, rgba(10, 11, 15, 0.93) 100%)",
@@ -183,47 +203,34 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
                 "inset 0px 1px 1px 0px rgba(255, 255, 255, 0.22), inset 0px -1px 1.5px 0px rgba(0, 0, 0, 0.55)",
             }}
           >
-            {/* Left: Brand Identity with Framer Gem Mark */}
+            {/* Left: Brand Identity with Official Brand Mark */}
             <a
-              href="#prologue"
+              href={isHomePage ? "#prologue" : "/"}
               onClick={handleBrandClick}
-              className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-full py-1 px-1 transition-opacity duration-150 shrink-0"
+              className="flex items-center gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-full py-1 px-1 transition-opacity duration-150 shrink-0"
               aria-label="Client Feedback Reconciler - return to overview"
             >
-              {/* Framer Faceted Gem Mark */}
+              {/* Official Brand Mark */}
               <div
-                className="w-6 h-6 flex items-center justify-center shrink-0"
+                className="w-6 h-6 flex items-center justify-center shrink-0 rounded-md overflow-hidden bg-black/40 border border-white/[0.08]"
                 aria-hidden="true"
               >
-                <div
-                  className="w-4 h-4 rounded-[3.5px] transition-transform duration-300 group-hover:scale-105 group-hover:rotate-[50deg] flex items-center justify-center"
-                  style={{
-                    transform: "rotate(45deg)",
-                    background:
-                      "linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(196, 200, 208, 0.8) 55%, rgba(140, 145, 155, 0.6) 100%)",
-                    boxShadow:
-                      "inset 0px 1px 1px 0px rgba(255, 255, 255, 0.9), 0px 3px 6px -1px rgba(0, 0, 0, 0.45)",
-                  }}
-                >
-                  <div
-                    className="w-2 h-2 rounded-[1.5px] flex items-center justify-center"
-                    style={{ backgroundColor: "#0b0c10" }}
-                  >
-                    <div
-                      className="w-1 h-1 rounded-full bg-emerald-400"
-                      style={{ boxShadow: "0 0 3px #10b981" }}
-                    />
-                  </div>
-                </div>
+                <img
+                  src="/brand/project-mark.png"
+                  alt="Client Feedback Reconciler brand mark"
+                  width={24}
+                  height={24}
+                  className="w-full h-full object-contain rounded-md transition-transform duration-300 group-hover:scale-105"
+                />
               </div>
 
               {/* Brand Typography */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <span className="font-sans font-semibold text-[10.5px] sm:text-xs tracking-tight text-zinc-100 uppercase whitespace-nowrap">
                   Client Feedback Reconciler
                 </span>
                 <span
-                  className="hidden sm:inline-flex items-center text-[10px] font-mono tracking-wider px-1.5 py-0.5 rounded bg-white/[0.04] text-zinc-300 border border-white/[0.07]"
+                  className="hidden xl:inline-flex items-center text-[10px] font-mono tracking-wider px-1.5 py-0.5 rounded bg-white/[0.04] text-zinc-300 border border-white/[0.07]"
                   aria-label="Contest edition: YIIC 8.0"
                 >
                   YIIC 8.0
@@ -231,21 +238,21 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
               </div>
             </a>
 
-            {/* Center: Real Section Navigation Links (Desktop/Tablet) */}
+            {/* Center: Real Section Navigation Links (Desktop lg+) */}
             <div
-              className="hidden md:flex items-center gap-0.5 lg:gap-1 bg-white/[0.02] border border-white/[0.05] rounded-full p-1"
+              className="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-white/[0.02] border border-white/[0.05] rounded-full p-1 shrink-0"
               role="menubar"
             >
               {NAV_SECTIONS.map((section) => {
-                const isActive = activeSection === section.id;
+                const isActive = isHomePage && activeSection === section.id;
                 return (
                   <a
                     key={section.id}
-                    href={section.href}
+                    href={isHomePage ? section.href : `/${section.href}`}
                     onClick={(e) => handleNavClick(e, section.id)}
                     role="menuitem"
                     aria-current={isActive ? "true" : undefined}
-                    className={`relative px-2.5 lg:px-3 py-1 text-[11px] lg:text-xs font-medium font-sans rounded-full transition-all duration-200 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                    className={`relative px-2.5 xl:px-3 py-1 text-[11px] xl:text-xs font-medium font-sans whitespace-nowrap rounded-full transition-all duration-200 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                       isActive
                         ? "text-zinc-100 font-semibold"
                         : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.05]"
@@ -267,27 +274,13 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
               })}
             </div>
 
-            {/* Right: Status Indicator & Framer Glass CTA */}
+            {/* Right: Framer Glass CTA (No cramped badge) */}
             <div className="flex items-center gap-2 shrink-0">
-              {/* Status Badge */}
-              <div
-                className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.07] text-[10px] font-mono text-zinc-300 select-none"
-                title="Active Human-in-the-Loop Supervisory Guard"
-              >
-                <span
-                  className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-subtle"
-                  aria-hidden="true"
-                />
-                <span className="tracking-wider font-medium text-zinc-300">
-                  HUMAN-IN-THE-LOOP
-                </span>
-              </div>
-
               {/* Framer Glass CTA Button */}
               <button
                 type="button"
                 onClick={handleActionClick}
-                className={`relative overflow-hidden group items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-xs font-medium font-sans text-zinc-100 transition-all duration-200 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                className={`relative overflow-hidden group items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-xs font-medium font-sans text-zinc-100 transition-all duration-200 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                   hasResults ? "inline-flex" : "hidden sm:inline-flex"
                 }`}
                 style={{
@@ -347,8 +340,8 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
           </nav>
         </div>
 
-        {/* Mobile Dropdown Panel (Responsive Liquid Glass Card) */}
-        {isMobileOpen && (
+        {/* Mobile Dropdown Panel (Responsive Liquid Glass Card when standalone) */}
+        {isMobileOpen && showMobileMenuToggle && (
           <div
             className="md:hidden mt-2 p-3 rounded-2xl transition-all duration-200 animate-in fade-in slide-in-from-top-2"
             style={{
@@ -363,11 +356,11 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
           >
             <div className="flex flex-col gap-1" role="menu">
               {NAV_SECTIONS.map((section) => {
-                const isActive = activeSection === section.id;
+                const isActive = isHomePage && activeSection === section.id;
                 return (
                   <a
                     key={section.id}
-                    href={section.href}
+                    href={isHomePage ? section.href : `/${section.href}`}
                     onClick={(e) => handleNavClick(e, section.id)}
                     role="menuitem"
                     aria-current={isActive ? "true" : undefined}
@@ -386,11 +379,14 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
               })}
 
               <div className="pt-2 mt-1 border-t border-white/[0.06] flex items-center justify-between px-1">
-                <div className="flex items-center gap-1.5 text-[10px] font-mono text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  <span>HUMAN-IN-THE-LOOP</span>
-                </div>
-                <span className="text-[10px] font-mono text-zinc-500">YIIC 8.0</span>
+                <span className="text-[10px] font-mono text-zinc-400">YIIC 8.0</span>
+                <a
+                  href="/#workspace"
+                  onClick={(e) => handleNavClick(e, "workspace")}
+                  className="text-[10px] font-mono text-emerald-400 hover:underline"
+                >
+                  Workspace &rarr;
+                </a>
               </div>
             </div>
           </div>

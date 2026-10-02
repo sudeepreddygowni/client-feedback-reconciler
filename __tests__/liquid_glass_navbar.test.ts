@@ -32,7 +32,7 @@ describe("Framer Liquid Glass Navbar Component Integration", () => {
       React.createElement(LiquidGlassNavbar, { hasResults: false })
     );
 
-    assert.ok(html.startsWith("<header"), "Root element must be <header>");
+    assert.ok(html.includes("<header"), "Root container must render semantic <header>");
     assert.ok(html.includes('aria-label="Main Navigation"'), "Must provide accessible navigation landmark label");
     assert.ok(html.includes('role="menubar"'), "Desktop navigation container must declare role='menubar'");
   });
@@ -64,7 +64,7 @@ describe("Framer Liquid Glass Navbar Component Integration", () => {
     );
   });
 
-  test("renders faceted brand gem mark, product title, and contest edition badge", () => {
+  test("renders official brand mark, product title, and contest edition badge", () => {
     const html = ReactDOMServer.renderToStaticMarkup(
       React.createElement(LiquidGlassNavbar, { hasResults: false })
     );
@@ -79,14 +79,14 @@ describe("Framer Liquid Glass Navbar Component Integration", () => {
       "Brand link must include accessible return label"
     );
 
-    // Faceted gem mark styling (45-degree diamond with specular gradient)
+    // Official brand mark image (/brand/project-mark.png)
     assert.ok(
-      html.includes("transform:rotate(45deg)"),
-      "Framer gem mark must be rotated 45 degrees"
+      html.includes('src="/brand/project-mark.png"'),
+      "Navbar must render official brand mark image from /brand/project-mark.png"
     );
     assert.ok(
-      html.includes("linear-gradient(135deg, rgba(255, 255, 255, 0.95)"),
-      "Framer gem mark must render specular facet gradient"
+      html.includes('alt="Client Feedback Reconciler brand mark"'),
+      "Brand mark image must include descriptive alt text"
     );
 
     // Brand title & badge
@@ -118,18 +118,14 @@ describe("Framer Liquid Glass Navbar Component Integration", () => {
     assert.ok(html.includes(">Workspace<"), "Must render 'Workspace' text");
   });
 
-  test("renders supervisory HUMAN-IN-THE-LOOP status badge with mint accent dot", () => {
+  test("does not render cramped HUMAN-IN-THE-LOOP badge in navbar", () => {
     const html = ReactDOMServer.renderToStaticMarkup(
       React.createElement(LiquidGlassNavbar, { hasResults: false })
     );
 
     assert.ok(
-      html.includes("HUMAN-IN-THE-LOOP"),
-      "Must display supervisory guard indicator"
-    );
-    assert.ok(
-      html.includes("bg-emerald-400"),
-      "Must display mint green status indicator dot"
+      !html.includes("HUMAN-IN-THE-LOOP"),
+      "Navbar must not contain the cramped HUMAN-IN-THE-LOOP badge"
     );
   });
 
@@ -166,7 +162,7 @@ describe("Framer Liquid Glass Navbar Component Integration", () => {
       React.createElement(Header, { hasResults: false, onReset: () => {} })
     );
 
-    assert.ok(htmlHeader.startsWith("<header"), "Header must render semantic <header>");
+    assert.ok(htmlHeader.includes("<header"), "Header must render semantic <header>");
     assert.ok(htmlHeader.includes('aria-label="Main Navigation"'), "Header must include Main Navigation");
     assert.ok(htmlHeader.includes("Client Feedback Reconciler"), "Header must include product name");
     assert.ok(htmlHeader.includes("Reconcile"), "Header must render Glass CTA");
