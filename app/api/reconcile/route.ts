@@ -128,6 +128,7 @@ export async function POST(req: NextRequest) {
             const geminiResult = await callGeminiReconciliationStream({
               userPrompt: prompt,
               requestedModel,
+              requestId,
               signal: req.signal,
               onStart: (info: GeminiStreamStartInfo) => {
                 sendEvent("start", {
@@ -266,7 +267,7 @@ export async function POST(req: NextRequest) {
     // STANDARD NON-STREAMING BRANCH: Preserves 100% backward compatibility
     // =========================================================================
     const geminiStart = performance.now();
-    const geminiResult = await callGeminiReconciliationDetailed(prompt, requestedModel);
+    const geminiResult = await callGeminiReconciliationDetailed(prompt, requestedModel, { requestId });
     const rawAiOutput = geminiResult.rawText;
     const geminiTotalDuration = Math.round(performance.now() - geminiStart);
     console.log(
