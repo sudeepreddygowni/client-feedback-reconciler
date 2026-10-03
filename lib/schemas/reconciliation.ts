@@ -322,6 +322,7 @@ export const AttachmentItemSchema = z.object({
 export const ReconcileRequestSchema = z.object({
   rawFeedback: z
     .string()
+    .trim()
     .min(10, "Please provide at least 10 characters of feedback.")
     .max(25000, "Feedback exceeds maximum character limit of 25,000 characters."),
   projectContext: z.string().max(500).optional(),

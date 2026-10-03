@@ -22,6 +22,12 @@ test("ReconcileRequestSchema: rejects empty or short feedback", () => {
   assert.equal(res.success, false);
 });
 
+test("ReconcileRequestSchema: rejects whitespace-only feedback", () => {
+  const whitespace = { rawFeedback: "     \n\t   " };
+  const res = ReconcileRequestSchema.safeParse(whitespace);
+  assert.equal(res.success, false);
+});
+
 test("RequirementItemSchema: validates correct requirement with evidence", () => {
   const req = {
     id: "req-1",
