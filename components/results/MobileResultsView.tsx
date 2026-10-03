@@ -13,6 +13,9 @@ import {
   Share2,
   Copy,
   Check,
+  RotateCcw,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { ReconciledFeedback, RequirementItem } from "@/lib/schemas/reconciliation";
 import { ConflictCard } from "./ConflictCard";
@@ -26,18 +29,22 @@ import { useToast } from "@/lib/toastContext";
 interface MobileResultsViewProps {
   reconciliation: ReconciledFeedback;
   onEditFeedback?: () => void;
+  onReset?: () => void;
   analysisDuration?: number | null;
 }
 
 export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
   reconciliation,
   onEditFeedback,
+  onReset,
   analysisDuration,
 }) => {
   const { showToast } = useToast();
   const [selectedReqForEvidence, setSelectedReqForEvidence] = useState<RequirementItem | null>(null);
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [copiedBrief, setCopiedBrief] = useState(false);
+  const [showDuplicates, setShowDuplicates] = useState(false);
+  const [showAmbiguities, setShowAmbiguities] = useState(false);
 
   const summary = reconciliation.summary;
   const conflicts = reconciliation.conflicts || [];
@@ -320,41 +327,91 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
         </div>
       </section>
 
-      {/* 5. PRIORITY SECTION 4: CONSOLIDATED DUPLICATES */}
+      {/* 5. PRIORITY SECTION 4: CONSOLIDATED DUPLICATES (Progressive Disclosure) */}
       {duplicates.length > 0 && (
         <section id="mobile-sec-duplicates" className="space-y-3.5 scroll-mt-20">
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-2">
+          <button
+            type="button"
+            onClick={() => setShowDuplicates((prev) => !prev)}
+            aria-expanded={showDuplicates}
+            className="w-full flex items-center justify-between border-b border-white/[0.08] pb-2 text-left cursor-pointer focus-ring rounded"
+          >
             <div className="flex items-center gap-2">
               <Layers className="w-4 h-4 text-zinc-300" aria-hidden="true" />
               <h4 className="text-sm font-semibold text-zinc-100 font-mono uppercase tracking-wide">
                 Semantic Duplicates
               </h4>
             </div>
-            <span className="text-xs font-mono font-medium text-zinc-300 bg-zinc-800 px-2 py-0.5 rounded border border-white/[0.08]">
-              {duplicates.length} consolidated
-            </span>
-          </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-mono font-medium text-zinc-300 bg-zinc-800 px-2 py-0.5 rounded border border-white/[0.08]">
+                {duplicates.length} consolidated
+              </span>
+              {showDuplicates ? (
+                <ChevronUp className="w-4 h-4 text-zinc-400" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-zinc-400" aria-hidden="true" />
+              )}
+            </div>
+          </button>
 
-          <DuplicateList duplicates={duplicates} />
+          {showDuplicates ? (
+            <div className="space-y-4 animate-in fade-in duration-200">
+              <DuplicateList duplicates={duplicates} />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowDuplicates(true)}
+              className="w-full py-2.5 px-3 rounded-lg bg-[#14161a] border border-white/[0.06] text-xs font-mono text-zinc-400 hover:text-zinc-200 flex items-center justify-center gap-1.5 transition cursor-pointer"
+            >
+              <span>Tap to reveal {duplicates.length} consolidated duplicates</span>
+              <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
         </section>
       )}
 
-      {/* 6. PRIORITY SECTION 5: AMBIGUITIES */}
+      {/* 6. PRIORITY SECTION 5: AMBIGUITIES (Progressive Disclosure) */}
       {ambiguities.length > 0 && (
         <section id="mobile-sec-ambiguities" className="space-y-3.5 scroll-mt-20">
-          <div className="flex items-center justify-between border-b border-sky-500/20 pb-2">
+          <button
+            type="button"
+            onClick={() => setShowAmbiguities((prev) => !prev)}
+            aria-expanded={showAmbiguities}
+            className="w-full flex items-center justify-between border-b border-sky-500/20 pb-2 text-left cursor-pointer focus-ring rounded"
+          >
             <div className="flex items-center gap-2">
               <HelpCircle className="w-4 h-4 text-sky-400" aria-hidden="true" />
               <h4 className="text-sm font-semibold text-zinc-100 font-mono uppercase tracking-wide">
                 Subjective Ambiguities
               </h4>
             </div>
-            <span className="text-xs font-mono font-bold text-sky-400 bg-sky-500/15 px-2 py-0.5 rounded border border-sky-500/30">
-              {ambiguities.length}
-            </span>
-          </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-mono font-bold text-sky-400 bg-sky-500/15 px-2 py-0.5 rounded border border-sky-500/30">
+                {ambiguities.length}
+              </span>
+              {showAmbiguities ? (
+                <ChevronUp className="w-4 h-4 text-sky-400" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-sky-400" aria-hidden="true" />
+              )}
+            </div>
+          </button>
 
-          <AmbiguitySection ambiguities={ambiguities} />
+          {showAmbiguities ? (
+            <div className="space-y-4 animate-in fade-in duration-200">
+              <AmbiguitySection ambiguities={ambiguities} />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowAmbiguities(true)}
+              className="w-full py-2.5 px-3 rounded-lg bg-[#14161a] border border-white/[0.06] text-xs font-mono text-sky-300/80 hover:text-sky-200 flex items-center justify-center gap-1.5 transition cursor-pointer"
+            >
+              <span>Tap to reveal {ambiguities.length} ambiguities & clarification questions</span>
+              <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
         </section>
       )}
 
@@ -369,16 +426,29 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
           <span>Export Revision Brief</span>
         </button>
 
-        {onEditFeedback && (
-          <button
-            type="button"
-            onClick={onEditFeedback}
-            className="min-h-[44px] w-full flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-medium bg-[#13151b] hover:bg-[#1a1d25] text-zinc-300 border border-white/[0.08] transition cursor-pointer focus-ring"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
-            <span>Back to Edit Raw Input</span>
-          </button>
-        )}
+        <div className="grid grid-cols-2 gap-2">
+          {onEditFeedback && (
+            <button
+              type="button"
+              onClick={onEditFeedback}
+              className="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-[#13151b] hover:bg-[#1a1d25] text-zinc-300 border border-white/[0.08] transition cursor-pointer focus-ring"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
+              <span>Edit Input</span>
+            </button>
+          )}
+
+          {onReset && (
+            <button
+              type="button"
+              onClick={onReset}
+              className="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-transparent hover:bg-zinc-800/60 text-zinc-400 hover:text-zinc-200 border border-white/[0.06] transition cursor-pointer focus-ring"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
+              <span>New Batch</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* 8. Slide-up Evidence Drawer */}

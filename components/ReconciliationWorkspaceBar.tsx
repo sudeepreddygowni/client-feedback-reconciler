@@ -776,7 +776,7 @@ export function ReconciliationWorkspaceBar({
       >
         {/* Workspace Mode Bar (Raw vs Message Stream Toggle + Prompt guidance) */}
         <div className="flex items-center justify-between px-3.5 py-2 border-b border-white/[0.05] text-[11px] font-mono text-zinc-400">
-          <span className="truncate max-w-[260px] sm:max-w-none text-zinc-500 font-sans">
+          <span className="hidden sm:inline truncate max-w-[260px] sm:max-w-none text-zinc-500 font-sans">
             Paste client conversation or upload supporting material.
           </span>
           <div className="flex items-center gap-1.5">

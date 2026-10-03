@@ -24,6 +24,7 @@ import { TabletResultsView } from "./TabletResultsView";
 interface ResultsContainerProps {
   reconciliation: ReconciledFeedback;
   onEditFeedback?: () => void;
+  onReset?: () => void;
   analysisDuration?: number | null;
 }
 
@@ -32,6 +33,7 @@ type TabType = "conflicts" | "tensions" | "requirements" | "ambiguities" | "dupl
 export const ResultsContainer: React.FC<ResultsContainerProps> = ({
   reconciliation,
   onEditFeedback,
+  onReset,
   analysisDuration,
 }) => {
   const hasConflicts = reconciliation.conflicts && reconciliation.conflicts.length > 0;
@@ -88,6 +90,7 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
         <MobileResultsView
           reconciliation={reconciliation}
           onEditFeedback={onEditFeedback}
+          onReset={onReset}
           analysisDuration={analysisDuration}
         />
       </div>
@@ -97,6 +100,7 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
         <TabletResultsView
           reconciliation={reconciliation}
           onEditFeedback={onEditFeedback}
+          onReset={onReset}
           analysisDuration={analysisDuration}
         />
       </div>

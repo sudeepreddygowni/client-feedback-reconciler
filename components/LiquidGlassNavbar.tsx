@@ -174,9 +174,9 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
   return (
     <header
       ref={navRef}
-      className={`sticky top-3 sm:top-4 z-30 w-full pl-3 pr-24 sm:pl-6 sm:pr-28 md:pr-32 lg:pr-28 xl:px-6 transition-all duration-300 pointer-events-none no-print ${className}`}
+      className={`sticky top-3 sm:top-4 z-30 w-full pl-3 pr-24 sm:pl-4 sm:pr-24 md:pl-4 md:pr-32 lg:pr-28 xl:px-6 transition-all duration-300 pointer-events-none no-print ${className}`}
     >
-      <div className="w-full max-w-[620px] md:max-w-[640px] lg:max-w-[780px] xl:max-w-[930px] mx-auto pointer-events-auto">
+      <div className="w-full max-w-[620px] md:max-w-[650px] lg:max-w-[780px] xl:max-w-[930px] mx-auto pointer-events-auto">
         {/* Outer Specular Rim Pill */}
         <div
           className="relative rounded-full transition-all duration-300"
@@ -193,7 +193,7 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
           {/* Inner Liquid Glass Container */}
           <nav
             aria-label="Main Navigation"
-            className="flex items-center justify-between gap-2 sm:gap-2.5 lg:gap-3 rounded-full px-3.5 sm:px-4 lg:px-5 py-2"
+            className="flex items-center justify-between gap-2 sm:gap-2.5 lg:gap-3 rounded-full px-3 sm:px-3.5 md:px-4 lg:px-5 py-2"
             style={{
               background:
                 "linear-gradient(180deg, rgba(18, 20, 26, 0.85) 0%, rgba(10, 11, 15, 0.93) 100%)",
@@ -238,13 +238,22 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
               </div>
             </a>
 
-            {/* Center: Real Section Navigation Links (Desktop lg+) */}
+            {/* Center: Real Section Navigation Links (Tablet md+ and Desktop lg+) */}
             <div
-              className="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-white/[0.02] border border-white/[0.05] rounded-full p-1 shrink-0"
+              className="hidden md:flex items-center gap-0.5 xl:gap-1 bg-white/[0.02] border border-white/[0.05] rounded-full p-1 shrink-0"
               role="menubar"
             >
               {NAV_SECTIONS.map((section) => {
                 const isActive = isHomePage && activeSection === section.id;
+                const shortLabel =
+                  section.id === "problem"
+                    ? "Problem"
+                    : section.id === "philosophy"
+                    ? "Insight"
+                    : section.id === "system"
+                    ? "System"
+                    : section.label;
+
                 return (
                   <a
                     key={section.id}
@@ -252,7 +261,7 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
                     onClick={(e) => handleNavClick(e, section.id)}
                     role="menuitem"
                     aria-current={isActive ? "true" : undefined}
-                    className={`relative px-2.5 xl:px-3 py-1 text-[11px] xl:text-xs font-medium font-sans whitespace-nowrap rounded-full transition-all duration-200 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                    className={`relative px-2 md:px-2 lg:px-2.5 xl:px-3 py-1 text-[11px] xl:text-xs font-medium font-sans whitespace-nowrap rounded-full transition-all duration-200 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                       isActive
                         ? "text-zinc-100 font-semibold"
                         : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.05]"
@@ -268,7 +277,8 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
                         : undefined
                     }
                   >
-                    {section.label}
+                    <span className="inline lg:hidden">{shortLabel}</span>
+                    <span className="hidden lg:inline">{section.label}</span>
                   </a>
                 );
               })}
@@ -281,7 +291,7 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
                 type="button"
                 onClick={handleActionClick}
                 className={`relative overflow-hidden group items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-xs font-medium font-sans text-zinc-100 transition-all duration-200 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
-                  hasResults ? "inline-flex" : "hidden sm:inline-flex"
+                  hasResults ? "hidden md:inline-flex" : "hidden sm:inline-flex"
                 }`}
                 style={{
                   background:
@@ -306,7 +316,10 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
                 {hasResults ? (
                   <>
                     <RotateCcw className="w-3.5 h-3.5 text-emerald-400 transition-transform duration-300 group-hover:-rotate-90" aria-hidden="true" />
-                    <span className="relative z-10 whitespace-nowrap text-[11px] sm:text-xs">New Analysis</span>
+                    <span className="relative z-10 whitespace-nowrap text-[11px] sm:text-xs">
+                      <span className="inline lg:hidden">New</span>
+                      <span className="hidden lg:inline">New Analysis</span>
+                    </span>
                   </>
                 ) : (
                   <>

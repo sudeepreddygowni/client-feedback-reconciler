@@ -487,8 +487,8 @@ export default function Home() {
         {/* Results View (when reconciliation is active) */}
         {reconciliation ? (
           <div id="results-view" className="space-y-6 pt-2">
-            {/* Top Results Navigation Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#0f1115] border border-white/[0.08] rounded-xl px-4 sm:px-5 py-3 shadow-md no-print">
+            {/* Top Results Navigation Bar (Tablet md+ and Desktop lg+) */}
+            <div className="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#0f1115] border border-white/[0.08] rounded-xl px-4 sm:px-5 py-3 shadow-md no-print">
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
@@ -527,24 +527,41 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Preserved Completed Pipeline Progress */}
-            <AnalysisProgress
-              status={lifecycleStatus}
-              context={currentRequestContext}
-              selectedModelId={selectedModelId}
-              modelUsed={lastMeta?.modelUsed}
-              fallbackUsed={lastMeta?.fallbackUsed}
-              summary={reconciliation.summary}
-              analysisDuration={analysisDuration}
-              charCount={rawFeedback.length}
-              attachmentCount={attachments.length}
-              streamChars={streamChars}
-              streamChunks={streamChunks}
-            />
+            {/* Preserved Completed Pipeline Progress (Tablet md+ and Desktop lg+) */}
+            <div className="hidden md:block">
+              <AnalysisProgress
+                status={lifecycleStatus}
+                context={currentRequestContext}
+                selectedModelId={selectedModelId}
+                modelUsed={lastMeta?.modelUsed}
+                fallbackUsed={lastMeta?.fallbackUsed}
+                summary={reconciliation.summary}
+                analysisDuration={analysisDuration}
+                charCount={rawFeedback.length}
+                attachmentCount={attachments.length}
+                streamChars={streamChars}
+                streamChunks={streamChunks}
+              />
+            </div>
+
+            {/* Mobile Completed Status Banner (< 768px) */}
+            <div className="md:hidden flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#0f1115] border border-white/[0.08] text-xs font-mono shadow-sm">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                <span className="text-zinc-200 font-medium">Reconciled</span>
+                {analysisDuration != null && (
+                  <span className="text-zinc-500">({analysisDuration}s)</span>
+                )}
+              </div>
+              <span className="text-[10px] text-emerald-400 font-medium bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                Stage 5/5 Complete
+              </span>
+            </div>
 
             <ResultsContainer
               reconciliation={reconciliation}
               onEditFeedback={handleEditFeedback}
+              onReset={handleReset}
               analysisDuration={analysisDuration}
             />
           </div>
@@ -1056,7 +1073,8 @@ export default function Home() {
                     </div>
 
                     <div className="flex items-center justify-center font-mono text-zinc-400 text-xs py-2 md:py-0" aria-hidden="true">
-                      <span>&rarr; CITED FROM &rarr;</span>
+                      <span className="md:hidden">&darr; CITED FROM &darr;</span>
+                      <span className="hidden md:inline">&rarr; CITED FROM &rarr;</span>
                     </div>
 
                     <div className="bg-[#14161a] border border-white/[0.07] rounded-lg p-4 space-y-1">
