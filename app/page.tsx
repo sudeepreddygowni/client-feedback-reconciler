@@ -483,7 +483,7 @@ export default function Home() {
         accentColor="#10b981"
       />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-12 sm:space-y-16">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 pb-8 sm:py-6 space-y-10 sm:space-y-16">
         {/* Results View (when reconciliation is active) */}
         {reconciliation ? (
           <div id="results-view" className="space-y-6 pt-2">

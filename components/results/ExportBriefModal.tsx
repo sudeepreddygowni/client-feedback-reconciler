@@ -23,6 +23,9 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
 
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const previousActiveElement = document.activeElement as HTMLElement | null;
     closeButtonRef.current?.focus();
 
@@ -52,6 +55,7 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
+      document.body.style.overflow = originalOverflow;
       window.removeEventListener("keydown", handleKeyDown);
       previousActiveElement?.focus();
     };
@@ -188,22 +192,22 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
 
         {/* Tab Selection & Top Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-3">
-          <div className="flex items-center gap-1.5 p-1 bg-[#14161a] rounded-lg border border-white/[0.08] text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-1 bg-[#14161a] rounded-lg border border-white/[0.08] text-xs w-full sm:w-auto">
             <button
               onClick={() => setActiveTab("markdown")}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md font-medium transition-all focus-ring ${
+              className={`flex items-center justify-center sm:justify-start gap-2 px-3 py-2 sm:py-1.5 rounded-md font-medium transition-all focus-ring min-h-[38px] sm:min-h-0 ${
                 activeTab === "markdown"
                   ? "bg-[#1f232b] text-zinc-100 shadow-sm border border-white/[0.1]"
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
               <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Full Revision Brief (Markdown)</span>
+              <span>Full Revision Brief</span>
             </button>
 
             <button
               onClick={() => setActiveTab("email")}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md font-medium transition-all focus-ring ${
+              className={`flex items-center justify-center sm:justify-start gap-2 px-3 py-2 sm:py-1.5 rounded-md font-medium transition-all focus-ring min-h-[38px] sm:min-h-0 ${
                 activeTab === "email"
                   ? "bg-[#1f232b] text-zinc-100 shadow-sm border border-white/[0.1]"
                   : "text-zinc-400 hover:text-zinc-200"
@@ -214,11 +218,11 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={handleDownload}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#15181e] hover:bg-[#1d2128] text-zinc-300 text-xs font-medium border border-white/[0.08] transition-colors cursor-pointer focus-ring"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-[#15181e] hover:bg-[#1d2128] text-zinc-300 text-xs font-medium border border-white/[0.08] transition-colors cursor-pointer focus-ring min-h-[40px] sm:min-h-0"
               title="Download content as text/markdown file"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -228,12 +232,12 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium text-xs transition-colors shadow-md shadow-emerald-500/10 cursor-pointer focus-ring"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium text-xs transition-colors shadow-md shadow-emerald-500/10 cursor-pointer focus-ring min-h-[40px] sm:min-h-0"
             >
               {copied ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-950" aria-hidden="true" />
-                  <span>Copied to Clipboard!</span>
+                  <span>Copied!</span>
                 </>
               ) : (
                 <>

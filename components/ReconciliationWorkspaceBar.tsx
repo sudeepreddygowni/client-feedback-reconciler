@@ -373,6 +373,20 @@ export function ReconciliationWorkspaceBar({
     };
   }, [modelMenuOpen, usageMenuOpen]);
 
+  // Lock body scroll on mobile viewports when model registry or telemetry modal is open
+  useEffect(() => {
+    if (!modelMenuOpen && !usageMenuOpen) return;
+    if (typeof window === "undefined") return;
+    const isMobile = window.innerWidth < 768;
+    if (isMobile) {
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalOverflow;
+      };
+    }
+  }, [modelMenuOpen, usageMenuOpen]);
+
   const openModelMenu = () => {
     setUsageMenuOpen(false);
     if (!modelMenuOpen) {
@@ -925,26 +939,11 @@ export function ReconciliationWorkspaceBar({
         )}
 
         {/* Interactive Bottom Toolbar */}
-        <div className="prompt-bar__bar flex items-center justify-between px-3 pb-3 pt-1 border-t border-white/[0.04]">
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* 1. File Attachment Tool */}
-            <button
-              type="button"
-              className="prompt-bar__tool p-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06] transition cursor-pointer"
-              aria-label="Attach supporting file or media"
-              title="Attach text file (.txt, .md, .json) or client reference (.png, .jpg, .pdf, .mp3)"
-              disabled={isInspectingFile}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              {isInspectingFile ? (
-                <div className="w-3.5 h-3.5 border-2 border-zinc-400 border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <HugeiconsIcon icon={Attachment01Icon} size={16} strokeWidth={2} />
-              )}
-            </button>
-
-            {/* 2. Model Configuration Selector (anchored to trigger, targets backend) */}
-            <div className="relative inline-block" ref={modelContainerRef}>
+        <div className="prompt-bar__bar flex flex-col md:flex-row md:items-center justify-between px-3 pb-3 pt-1 border-t border-white/[0.04] gap-2.5">
+          {/* Mobile Row 1 & Desktop Left Group (Model Selector & Mobile Send) */}
+          <div className="flex items-center justify-between gap-2 w-full md:w-auto">
+            {/* Group 1: Model Configuration Selector (anchored to trigger, targets backend) */}
+            <div className="relative flex-1 md:flex-none" ref={modelContainerRef}>
               <button
                 ref={modelTriggerRef}
                 type="button"
@@ -955,163 +954,228 @@ export function ReconciliationWorkspaceBar({
                 aria-label={`Target AI Model: ${currentModel.displayName}. Status: ${currentModel.statusLabel}. Click or press Enter to change.`}
                 onClick={openModelMenu}
                 onKeyDown={handleModelKeyDown}
-                className="prompt-bar__pick inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#14161c] border border-white/[0.08] hover:border-white/[0.14] text-zinc-200 transition cursor-pointer focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
+                className="prompt-bar__pick w-full md:w-auto min-h-[44px] md:min-h-0 inline-flex items-center justify-between md:justify-start gap-2 px-3 py-2 md:px-2.5 md:py-1 rounded-lg text-xs font-mono bg-[#14161c] border border-white/[0.08] hover:border-white/[0.14] text-zinc-200 transition cursor-pointer focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
               >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    currentModel.status === "verified" ? "bg-emerald-400" : "bg-amber-400"
-                  }`}
-                  aria-hidden="true"
-                />
-                <span>{currentModel.displayName}</span>
+                <span className="flex items-center gap-2 min-w-0 truncate">
+                  <span
+                    className={`w-2 h-2 rounded-full shrink-0 ${
+                      currentModel.status === "verified" ? "bg-emerald-400" : "bg-amber-400"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{currentModel.displayName}</span>
+                </span>
                 <HugeiconsIcon
                   icon={ArrowDown01Icon}
-                  size={11}
+                  size={12}
                   strokeWidth={2.4}
-                  className={`text-zinc-500 transition-transform duration-150 ${modelMenuOpen ? "rotate-180" : ""}`}
+                  className={`text-zinc-500 shrink-0 transition-transform duration-150 ${modelMenuOpen ? "rotate-180" : ""}`}
                 />
               </button>
 
-              {/* Anchored Model Selection Dropdown */}
+              {/* Anchored Model Selection Dropdown on desktop / Dedicated Modal Sheet on mobile */}
               {modelMenuOpen && (
-                <div
-                  id="model-selector-listbox"
-                  role="listbox"
-                  aria-label="Authoritative Gemini Models"
-                  aria-activedescendant={`model-opt-${SUPPORTED_MODELS[activeModelIndex]?.id}`}
-                  tabIndex={-1}
-                  className={`absolute z-50 ${
-                    modelMenuPlacement === "bottom" ? "top-full mt-2" : "bottom-full mb-2"
-                  } left-0 w-[320px] sm:w-[350px] max-w-[calc(100vw-32px)] bg-[#12141a] border border-white/[0.12] rounded-xl shadow-2xl overflow-hidden font-mono text-xs`}
-                >
-                  <div className="px-3 py-2 border-b border-white/[0.08] bg-[#0f1115] text-[10px] text-zinc-400">
-                    <div className="flex items-center justify-between font-semibold uppercase tracking-wider text-zinc-200">
-                      <span>Gemini Model Registry</span>
-                      <span className="text-emerald-400 text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
-                        Failover Active
-                      </span>
+                <>
+                  {/* Backdrop on mobile */}
+                  <div
+                    className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs sm:hidden"
+                    onClick={() => setModelMenuOpen(false)}
+                    aria-hidden="true"
+                  />
+                  <div
+                    id="model-selector-listbox"
+                    role="listbox"
+                    aria-label="Authoritative Gemini Models"
+                    aria-activedescendant={`model-opt-${SUPPORTED_MODELS[activeModelIndex]?.id}`}
+                    tabIndex={-1}
+                    className={`fixed inset-x-3 bottom-3 top-auto z-50 sm:fixed-none sm:absolute ${
+                      modelMenuPlacement === "bottom" ? "sm:top-full sm:mt-2" : "sm:bottom-full sm:mb-2"
+                    } sm:left-0 sm:inset-auto w-auto sm:w-[360px] max-w-[calc(100vw-24px)] bg-[#12141a] border border-white/[0.14] rounded-2xl sm:rounded-xl shadow-2xl overflow-hidden font-mono text-xs max-h-[85dvh] sm:max-h-[460px] flex flex-col`}
+                  >
+                    <div className="px-3.5 py-2.5 border-b border-white/[0.08] bg-[#0f1115] text-[10px] text-zinc-400 flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2 font-semibold uppercase tracking-wider text-zinc-200">
+                          <span>Gemini Model Registry</span>
+                          <span className="text-emerald-400 text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+                            Failover Active
+                          </span>
+                        </div>
+                        <p className="text-zinc-400 mt-1 font-sans text-[11px] leading-relaxed">
+                          Authoritative server registry. Manual selection targets Attempt #1 with automated failover.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setModelMenuOpen(false)}
+                        className="p-1 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.08] transition shrink-0 min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
+                        aria-label="Close Gemini Model Registry"
+                      >
+                        <X className="w-4 h-4" aria-hidden="true" />
+                      </button>
                     </div>
-                    <p className="text-zinc-400 mt-1 font-sans text-[11px] leading-relaxed">
-                      Authoritative server registry. Manual selection targets Attempt #1 with automated failover.
-                    </p>
-                  </div>
 
-                  <div className="p-1.5 max-h-[300px] overflow-y-auto space-y-1">
-                    {SUPPORTED_MODELS.map((m, idx) => {
-                      const isSelected = m.id === currentModel.id;
-                      const isFocused = idx === activeModelIndex;
-                      return (
-                        <button
-                          key={m.id}
-                          id={`model-opt-${m.id}`}
-                          type="button"
-                          role="option"
-                          aria-selected={isSelected}
-                          onClick={() => selectModel(m)}
-                          onMouseEnter={() => setActiveModelIndex(idx)}
-                          className={`w-full text-left px-2.5 py-2 rounded-lg transition-colors flex flex-col gap-1 cursor-pointer focus:outline-none ${
-                            isSelected
-                              ? "bg-emerald-500/15 text-zinc-100 border border-emerald-500/30"
-                              : isFocused
-                              ? "bg-white/[0.06] text-zinc-200 border border-white/[0.08]"
-                              : "hover:bg-white/[0.04] text-zinc-300 border border-transparent"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="font-semibold text-zinc-100 text-xs flex items-center gap-1.5">
-                              {m.displayName}
-                              {m.id === DEFAULT_MODEL_ID && (
-                                <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-zinc-800 text-zinc-300 border border-white/[0.08]">
-                                  Default
+                    <div className="p-2 overflow-y-auto overscroll-contain flex-1 space-y-2 max-h-[calc(85dvh-120px)] sm:max-h-[340px]">
+                      {SUPPORTED_MODELS.map((m, idx) => {
+                        const isSelected = m.id === currentModel.id;
+                        const isFocused = idx === activeModelIndex;
+                        return (
+                          <button
+                            key={m.id}
+                            id={`model-opt-${m.id}`}
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
+                            onClick={() => selectModel(m)}
+                            onMouseEnter={() => setActiveModelIndex(idx)}
+                            className={`w-full text-left p-3 rounded-xl transition-colors flex flex-col gap-1.5 cursor-pointer focus:outline-none min-h-[44px] ${
+                              isSelected
+                                ? "bg-emerald-500/15 text-zinc-100 border border-emerald-500/35 shadow-sm"
+                                : isFocused
+                                ? "bg-white/[0.06] text-zinc-200 border border-white/[0.1]"
+                                : "hover:bg-white/[0.04] text-zinc-300 border border-transparent"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold text-zinc-100 text-xs sm:text-[13px] flex items-center gap-1.5 flex-wrap">
+                                <span>{m.displayName}</span>
+                                {m.id === DEFAULT_MODEL_ID && (
+                                  <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-300 border border-white/[0.08]">
+                                    Default
+                                  </span>
+                                )}
+                              </span>
+                              {isSelected && (
+                                <span className="text-emerald-400 shrink-0">
+                                  <Check className="w-4 h-4" aria-hidden="true" />
                                 </span>
                               )}
-                            </span>
-                            <span
-                              className={`text-[9px] font-mono px-1.5 py-0.5 rounded uppercase tracking-wider ${
-                                m.status === "verified"
-                                  ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
-                                  : "bg-amber-500/15 text-amber-300 border border-amber-500/25"
-                              }`}
-                            >
-                              {m.statusLabel}
-                            </span>
-                          </div>
-                          <div className="text-[10px] text-zinc-500 font-mono">
-                            ID: {m.id}
-                          </div>
-                          <p className="text-[10px] text-zinc-400 font-sans leading-snug line-clamp-2">
-                            {m.description}
-                          </p>
-                          <div className="text-[9px] text-zinc-500 font-sans italic border-t border-white/[0.04] pt-1 mt-0.5">
-                            {m.verificationEvidence}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {lastMeta?.fallbackUsed && (
-                    <div className="px-3 py-2 bg-amber-500/10 border-t border-amber-500/20 text-[10px] font-mono text-amber-300 flex items-start gap-1.5">
-                      <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
-                      <span>
-                        Notice: Previous request requested <strong className="text-zinc-200">{lastMeta.modelRequested}</strong> but completed via fallback candidate <strong className="text-emerald-300">{lastMeta.modelUsed}</strong>.
-                      </span>
+                            </div>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span
+                                className={`text-[9px] font-mono px-2 py-0.5 rounded uppercase tracking-wider font-medium ${
+                                  m.status === "verified"
+                                    ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
+                                    : "bg-amber-500/15 text-amber-300 border border-amber-500/25"
+                                }`}
+                              >
+                                {m.statusLabel}
+                              </span>
+                            </div>
+                            <div className="text-[10px] text-zinc-400 font-mono break-all bg-black/40 px-2 py-1 rounded border border-white/[0.05]">
+                              ID: {m.id}
+                            </div>
+                            <p className="text-[11px] text-zinc-300 font-sans leading-relaxed break-words">
+                              {m.description}
+                            </p>
+                            <div className="text-[10px] text-zinc-500 font-sans italic border-t border-white/[0.04] pt-1.5 leading-snug break-words">
+                              {m.verificationEvidence}
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
-                  )}
-                </div>
+
+                    {lastMeta?.fallbackUsed && (
+                      <div className="px-3 py-2 bg-amber-500/10 border-t border-amber-500/20 text-[10px] font-mono text-amber-300 flex items-start gap-1.5">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
+                        <span>
+                          Notice: Previous request requested <strong className="text-zinc-200">{lastMeta.modelRequested}</strong> but completed via fallback candidate <strong className="text-emerald-300">{lastMeta.modelUsed}</strong>.
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </>
               )}
             </div>
 
-            {/* 3. Voice Input (Browser SpeechRecognition) */}
-            <button
-              type="button"
-              className={`prompt-bar__tool p-1.5 rounded-lg transition cursor-pointer ${
-                isListening
-                  ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
-                  : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06]"
-              }`}
-              aria-label={isListening ? "Stop browser voice input" : "Start browser voice input"}
-              aria-pressed={isListening}
-              title={isListening ? "Browser voice input active... click to stop" : "Browser voice input (SpeechRecognition)"}
-              onClick={toggleListening}
-            >
-              {isListening ? (
-                <span className="prompt-bar__eq" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              ) : (
-                <HugeiconsIcon icon={Mic01Icon} size={15} strokeWidth={2} />
-              )}
-            </button>
+            {/* Mobile Primary Action Button (< 768px) */}
+            <div className="flex md:hidden items-center shrink-0">
+              <button
+                type="button"
+                className="prompt-bar__send min-h-[44px] min-w-[44px]"
+                disabled={!armed}
+                aria-label={isLoading ? "Reconciliation in flight" : "Reconcile feedback"}
+                data-armed={armed ? "" : undefined}
+                data-pressed={pressed ? "" : undefined}
+                onPointerDown={() => setPressed(true)}
+                onPointerUp={() => setPressed(false)}
+                onPointerCancel={() => setPressed(false)}
+                onClick={() => {
+                  if (canSubmit) onSubmit();
+                }}
+              >
+                <SendGlyph busy={isLoading} morphDuration={240} squash={0.12} tilt={8} />
+              </button>
+            </div>
+          </div>
 
-            {/* 4. Voice Playback ("Let Me Hear What the Client Said") */}
-            <button
-              type="button"
-              className={`prompt-bar__tool p-1.5 rounded-lg transition cursor-pointer ${
-                isPlayingAudio && playingMessageIndex === null
-                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                  : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06]"
-              }`}
-              aria-label={isPlayingAudio ? "Stop reading feedback aloud" : "Read feedback aloud for auditory review"}
-              aria-pressed={isPlayingAudio}
-              title={isPlayingAudio ? "Reading aloud... click to stop" : "Read feedback aloud (SpeechSynthesis)"}
-              disabled={charCount === 0}
-              onClick={() => toggleSpeechPlayback()}
-            >
-              {isPlayingAudio && playingMessageIndex === null ? (
-                <span className="prompt-bar__eq" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              ) : (
-                <Volume2 className="w-3.5 h-3.5" />
-              )}
-            </button>
+          {/* Mobile Row 2 / Desktop Center Tools: Group 2 (Input/Media) + Group 3 (Telemetry) */}
+          <div className="flex items-center justify-between gap-2 w-full md:w-auto">
+            {/* Group 2: Media & Voice Input Tools */}
+            <div className="flex items-center gap-1.5 md:gap-2">
+              {/* 1. File Attachment Tool */}
+              <button
+                type="button"
+                className="prompt-bar__tool min-h-[40px] min-w-[40px] md:min-h-0 md:min-w-0 p-2 md:p-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06] transition cursor-pointer flex items-center justify-center"
+                aria-label="Attach supporting file or media"
+                title="Attach text file (.txt, .md, .json) or client reference (.png, .jpg, .pdf, .mp3)"
+                disabled={isInspectingFile}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {isInspectingFile ? (
+                  <div className="w-3.5 h-3.5 border-2 border-zinc-400 border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <HugeiconsIcon icon={Attachment01Icon} size={16} strokeWidth={2} />
+                )}
+              </button>
 
-            {/* 5. Usage & Quota Popover Toggle (anchored to trigger) */}
+              {/* 2. Voice Input (Browser SpeechRecognition) */}
+              <button
+                type="button"
+                className={`prompt-bar__tool min-h-[40px] min-w-[40px] md:min-h-0 md:min-w-0 p-2 md:p-1.5 rounded-lg transition cursor-pointer flex items-center justify-center ${
+                  isListening
+                    ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
+                    : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06]"
+                }`}
+                aria-label={isListening ? "Stop browser voice input" : "Start browser voice input"}
+                aria-pressed={isListening}
+                title={isListening ? "Browser voice input active... click to stop" : "Browser voice input (SpeechRecognition)"}
+                onClick={toggleListening}
+              >
+                {isListening ? (
+                  <span className="prompt-bar__eq" aria-hidden="true">
+                    <i /><i /><i />
+                  </span>
+                ) : (
+                  <HugeiconsIcon icon={Mic01Icon} size={15} strokeWidth={2} />
+                )}
+              </button>
+
+              {/* 3. Voice Playback ("Let Me Hear What the Client Said") */}
+              <button
+                type="button"
+                className={`prompt-bar__tool min-h-[40px] min-w-[40px] md:min-h-0 md:min-w-0 p-2 md:p-1.5 rounded-lg transition cursor-pointer flex items-center justify-center ${
+                  isPlayingAudio && playingMessageIndex === null
+                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                    : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06]"
+                }`}
+                aria-label={isPlayingAudio ? "Stop reading feedback aloud" : "Read feedback aloud for auditory review"}
+                aria-pressed={isPlayingAudio}
+                title={isPlayingAudio ? "Reading aloud... click to stop" : "Read feedback aloud (SpeechSynthesis)"}
+                disabled={charCount === 0}
+                onClick={() => toggleSpeechPlayback()}
+              >
+                {isPlayingAudio && playingMessageIndex === null ? (
+                  <span className="prompt-bar__eq" aria-hidden="true">
+                    <i /><i /><i />
+                  </span>
+                ) : (
+                  <Volume2 className="w-3.5 h-3.5" />
+                )}
+              </button>
+            </div>
+
+            {/* Group 3: Usage & Quota Popover Toggle */}
             <div className="relative inline-block" ref={usageContainerRef}>
               <button
                 ref={usageTriggerRef}
@@ -1124,208 +1188,217 @@ export function ReconciliationWorkspaceBar({
                   lastMeta?.rateLimit ? lastMeta.rateLimit.remaining : 15
                 } of 15 requests per minute.`}
                 onClick={openUsageMenu}
-                className="inline-flex items-center gap-1.5 px-2 py-1 rounded text-[10px] font-mono text-zinc-300 hover:text-zinc-100 bg-[#14161c] border border-white/[0.08] hover:border-white/[0.14] transition cursor-pointer focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
+                className="min-h-[40px] md:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 md:px-2 md:py-1 rounded-lg text-xs md:text-[10px] font-mono text-zinc-300 hover:text-zinc-100 bg-[#14161c] border border-white/[0.08] hover:border-white/[0.14] transition cursor-pointer focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
                 title="Inspect rate limits, live token usage, and session totals"
               >
-                <Activity className="w-3 h-3 text-emerald-400 shrink-0" />
-                <span className="hidden sm:inline">
+                <Activity className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span className="hidden xs:inline sm:inline">
                   {lastMeta?.rateLimit ? `${lastMeta.rateLimit.remaining}/15 req/min` : "15 req/min"}
                 </span>
-                <span className="text-zinc-500 hidden sm:inline">•</span>
+                <span className="text-zinc-500 hidden xs:inline sm:inline">•</span>
                 <span>Telemetry</span>
               </button>
 
-              {/* Anchored Telemetry Dialog */}
+              {/* Anchored Telemetry Dialog on desktop / Bottom Sheet on mobile */}
               {usageMenuOpen && (
-                <div
-                  id="telemetry-popover"
-                  role="dialog"
-                  aria-label="Operational Limits and Telemetry"
-                  aria-modal="false"
-                  className={`fixed inset-x-4 bottom-20 z-50 sm:fixed-none sm:absolute ${
-                    usageMenuPlacement === "bottom" ? "sm:top-full sm:mt-2" : "sm:bottom-full sm:mb-2"
-                  } sm:inset-auto sm:right-0 w-auto sm:w-[380px] max-w-[calc(100vw-32px)] bg-[#12141a] border border-white/[0.12] rounded-xl shadow-2xl overflow-hidden font-mono text-xs max-h-[85vh] sm:max-h-[500px] overflow-y-auto`}
-                >
-                  {/* Header */}
-                  <div className="px-3.5 py-2.5 border-b border-white/[0.08] bg-[#0f1115] flex items-center justify-between">
-                    <div>
-                      <div className="flex items-center gap-1.5 font-semibold uppercase tracking-wider text-zinc-200 text-xs">
-                        <Zap className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Operational Telemetry</span>
-                      </div>
-                      <p className="text-zinc-500 text-[10px] font-sans mt-0.5">
-                        Truthful server boundaries & live request metrics
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setUsageMenuOpen(false)}
-                      className="text-zinc-400 hover:text-zinc-200 p-1 rounded hover:bg-white/[0.06] cursor-pointer"
-                      aria-label="Close telemetry dialog"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  <div className="p-3.5 space-y-3 font-mono text-[11px]">
-                    {/* Section 1: Server-side Rate Limit */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
-                        <span>Rate Limiting (Sliding Window)</span>
-                        <span className="text-emerald-400 font-normal text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/10 border border-emerald-500/20">
-                          Server Process
-                        </span>
-                      </div>
-                      <div className="bg-[#101217] p-2.5 rounded-lg border border-white/[0.05] space-y-1.5 text-[10px]">
-                        <div className="flex justify-between items-center text-zinc-300">
-                          <span className="text-zinc-400">Enforced Ceiling:</span>
-                          <span className="font-semibold text-zinc-200">15 req / min / IP</span>
+                <>
+                  {/* Backdrop on mobile */}
+                  <div
+                    className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs sm:hidden"
+                    onClick={() => setUsageMenuOpen(false)}
+                    aria-hidden="true"
+                  />
+                  <div
+                    id="telemetry-popover"
+                    role="dialog"
+                    aria-label="Operational Limits and Telemetry"
+                    aria-modal="false"
+                    className={`fixed inset-x-3 bottom-3 top-auto z-50 sm:fixed-none sm:absolute ${
+                      usageMenuPlacement === "bottom" ? "sm:top-full sm:mt-2" : "sm:bottom-full sm:mb-2"
+                    } sm:inset-auto sm:right-0 w-auto sm:w-[380px] max-w-[calc(100vw-24px)] bg-[#12141a] border border-white/[0.14] rounded-2xl sm:rounded-xl shadow-2xl overflow-hidden font-mono text-xs max-h-[85dvh] sm:max-h-[500px] overflow-y-auto flex flex-col`}
+                  >
+                    {/* Header */}
+                    <div className="px-3.5 py-2.5 border-b border-white/[0.08] bg-[#0f1115] flex items-center justify-between">
+                      <div>
+                        <div className="flex items-center gap-1.5 font-semibold uppercase tracking-wider text-zinc-200 text-xs">
+                          <Zap className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>Operational Telemetry</span>
                         </div>
-                        <div className="flex justify-between items-center text-zinc-300">
-                          <span className="text-zinc-400">Remaining Quota:</span>
-                          <span className="font-semibold text-emerald-400">
-                            {lastMeta?.rateLimit ? `${lastMeta.rateLimit.remaining} / 15 remaining` : "15 / 15 remaining (clean window)"}
-                          </span>
-                        </div>
-                        <div className="flex justify-between items-center text-zinc-300">
-                          <span className="text-zinc-400">Window Type:</span>
-                          <span className="text-zinc-300">60-second sliding window</span>
-                        </div>
-                        <p className="text-[9px] text-zinc-500 font-sans pt-1 border-t border-white/[0.04] leading-relaxed">
-                          Enforced per client IP by an in-memory sliding-window limiter on the server instance. Quota restores automatically 60s after each call.
+                        <p className="text-zinc-500 text-[10px] font-sans mt-0.5">
+                          Truthful server boundaries & live request metrics
                         </p>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => setUsageMenuOpen(false)}
+                        className="text-zinc-400 hover:text-zinc-200 p-1.5 rounded-lg hover:bg-white/[0.06] cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
+                        aria-label="Close telemetry dialog"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
                     </div>
 
-                    {/* Section 2: Browser Session Totals */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
-                        <span>Browser Session Totals</span>
-                        <span className="text-zinc-500 font-normal text-[9px]">Local Lifetime</span>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2 bg-[#101217] p-2.5 rounded-lg border border-white/[0.05]">
-                        <div>
-                          <div className="text-zinc-500 text-[9px] uppercase">Requests</div>
-                          <div className="text-zinc-100 font-semibold text-xs mt-0.5">{sessionUsage.requestCount}</div>
-                        </div>
-                        <div>
-                          <div className="text-zinc-500 text-[9px] uppercase">Chars In</div>
-                          <div className="text-zinc-100 font-semibold text-xs mt-0.5">{sessionUsage.totalCharsProcessed.toLocaleString()}</div>
-                        </div>
-                        <div>
-                          <div className="text-zinc-500 text-[9px] uppercase">Files</div>
-                          <div className="text-zinc-100 font-semibold text-xs mt-0.5">{sessionUsage.totalAttachments}</div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Section 3: Last Request Inference Telemetry */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
-                        <span>Last Reconciliation Inference</span>
-                        <span className="text-zinc-500 font-normal text-[9px]">Real Telemetry</span>
-                      </div>
-                      <div className="bg-[#101217] p-2.5 rounded-lg border border-white/[0.05] space-y-1.5 text-[10px]">
-                        <div className="flex justify-between items-center text-zinc-300">
-                          <span className="text-zinc-400">Requested Model:</span>
-                          <span className="text-zinc-200">{lastMeta?.modelRequested ?? "—"}</span>
-                        </div>
-                        <div className="flex justify-between items-center text-zinc-300">
-                          <span className="text-zinc-400">Model Answered:</span>
-                          <span className="text-emerald-300 font-medium">{lastMeta?.modelUsed ?? "—"}</span>
-                        </div>
-                        <div className="flex justify-between items-center text-zinc-300">
-                          <span className="text-zinc-400">Failover Occurred:</span>
-                          <span className={lastMeta?.fallbackUsed ? "text-amber-400 font-semibold" : "text-zinc-300"}>
-                            {lastMeta?.fallbackUsed ? "Yes (Fallback Candidate)" : lastMeta?.modelUsed ? "No (Primary Succeeded)" : "—"}
+                    <div className="p-3.5 space-y-3 font-mono text-[11px] overflow-y-auto flex-1">
+                      {/* Section 1: Server-side Rate Limit */}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
+                          <span>Rate Limiting (Sliding Window)</span>
+                          <span className="text-emerald-400 font-normal text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/10 border border-emerald-500/20">
+                            Server Process
                           </span>
                         </div>
-                        <div className="flex justify-between items-center text-zinc-300">
-                          <span className="text-zinc-400">Total Latency:</span>
-                          <span className="text-zinc-200">{lastMeta?.durationMs !== undefined ? `${lastMeta.durationMs}ms` : "—"}</span>
-                        </div>
-
-                        {/* Token counts */}
-                        <div className="border-t border-white/[0.04] pt-1.5 space-y-1">
+                        <div className="bg-[#101217] p-2.5 rounded-lg border border-white/[0.05] space-y-1.5 text-[10px]">
                           <div className="flex justify-between items-center text-zinc-300">
-                            <span className="text-zinc-400">Prompt Tokens:</span>
-                            <span className="text-zinc-200">
-                              {lastMeta?.tokens?.promptTokens !== undefined ? lastMeta.tokens.promptTokens.toLocaleString() : "Not available"}
+                            <span className="text-zinc-400">Enforced Ceiling:</span>
+                            <span className="font-semibold text-zinc-200">15 req / min / IP</span>
+                          </div>
+                          <div className="flex justify-between items-center text-zinc-300">
+                            <span className="text-zinc-400">Remaining Quota:</span>
+                            <span className="font-semibold text-emerald-400">
+                              {lastMeta?.rateLimit ? `${lastMeta.rateLimit.remaining} / 15 remaining` : "15 / 15 remaining (clean window)"}
                             </span>
                           </div>
                           <div className="flex justify-between items-center text-zinc-300">
-                            <span className="text-zinc-400">Candidate Tokens:</span>
-                            <span className="text-zinc-200">
-                              {lastMeta?.tokens?.candidateTokens !== undefined ? lastMeta.tokens.candidateTokens.toLocaleString() : "Not available"}
-                            </span>
+                            <span className="text-zinc-400">Window Type:</span>
+                            <span className="text-zinc-300">60-second sliding window</span>
                           </div>
-                          <div className="flex justify-between items-center text-zinc-300 font-semibold text-emerald-300 pt-0.5">
-                            <span>Total Tokens:</span>
-                            <span>
-                              {lastMeta?.tokens?.totalTokens !== undefined ? lastMeta.tokens.totalTokens.toLocaleString() : "Not available"}
-                            </span>
+                          <p className="text-[9px] text-zinc-500 font-sans pt-1 border-t border-white/[0.04] leading-relaxed">
+                            Enforced per client IP by an in-memory sliding-window limiter on the server instance. Quota restores automatically 60s after each call.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Section 2: Browser Session Totals */}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
+                          <span>Browser Session Totals</span>
+                          <span className="text-zinc-500 font-normal text-[9px]">Local Lifetime</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 bg-[#101217] p-2.5 rounded-lg border border-white/[0.05]">
+                          <div>
+                            <div className="text-zinc-500 text-[9px] uppercase">Requests</div>
+                            <div className="text-zinc-100 font-semibold text-xs mt-0.5">{sessionUsage.requestCount}</div>
+                          </div>
+                          <div>
+                            <div className="text-zinc-500 text-[9px] uppercase">Chars In</div>
+                            <div className="text-zinc-100 font-semibold text-xs mt-0.5">{sessionUsage.totalCharsProcessed.toLocaleString()}</div>
+                          </div>
+                          <div>
+                            <div className="text-zinc-500 text-[9px] uppercase">Files</div>
+                            <div className="text-zinc-100 font-semibold text-xs mt-0.5">{sessionUsage.totalAttachments}</div>
                           </div>
                         </div>
-                        <p className="text-[9px] text-zinc-500 font-sans pt-1 leading-relaxed">
-                          * Exact token counts from Google Gemini usageMetadata. Not estimated.
-                        </p>
                       </div>
-                    </div>
 
-                    {/* Section 4: System Constraints */}
-                    <div className="space-y-1.5">
-                      <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Operational Guardrails</span>
-                      <div className="bg-[#101217] p-2 rounded-lg border border-white/[0.05] grid grid-cols-2 gap-2 text-[10px] text-zinc-400">
-                        <div>Max Payload: <span className="text-zinc-200">25,000 chars</span></div>
-                        <div>Max Attachments: <span className="text-zinc-200">10 files (25 MB)</span></div>
-                        <div>Primary Budget: <span className="text-zinc-200">14,000ms</span></div>
-                        <div>Total Budget: <span className="text-zinc-200">26,500ms</span></div>
+                      {/* Section 3: Last Request Inference Telemetry */}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
+                          <span>Last Reconciliation Inference</span>
+                          <span className="text-zinc-500 font-normal text-[9px]">Real Telemetry</span>
+                        </div>
+                        <div className="bg-[#101217] p-2.5 rounded-lg border border-white/[0.05] space-y-1.5 text-[10px]">
+                          <div className="flex justify-between items-center text-zinc-300">
+                            <span className="text-zinc-400">Requested Model:</span>
+                            <span className="text-zinc-200">{lastMeta?.modelRequested ?? "—"}</span>
+                          </div>
+                          <div className="flex justify-between items-center text-zinc-300">
+                            <span className="text-zinc-400">Model Answered:</span>
+                            <span className="text-emerald-300 font-medium">{lastMeta?.modelUsed ?? "—"}</span>
+                          </div>
+                          <div className="flex justify-between items-center text-zinc-300">
+                            <span className="text-zinc-400">Failover Occurred:</span>
+                            <span className={lastMeta?.fallbackUsed ? "text-amber-400 font-semibold" : "text-zinc-300"}>
+                              {lastMeta?.fallbackUsed ? "Yes (Fallback Candidate)" : lastMeta?.modelUsed ? "No (Primary Succeeded)" : "—"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between items-center text-zinc-300">
+                            <span className="text-zinc-400">Total Latency:</span>
+                            <span className="text-zinc-200">{lastMeta?.durationMs !== undefined ? `${lastMeta.durationMs}ms` : "—"}</span>
+                          </div>
+
+                          {/* Token counts */}
+                          <div className="border-t border-white/[0.04] pt-1.5 space-y-1">
+                            <div className="flex justify-between items-center text-zinc-300">
+                              <span className="text-zinc-400">Prompt Tokens:</span>
+                              <span className="text-zinc-200">
+                                {lastMeta?.tokens?.promptTokens !== undefined ? lastMeta.tokens.promptTokens.toLocaleString() : "Not available"}
+                              </span>
+                            </div>
+                            <div className="flex justify-between items-center text-zinc-300">
+                              <span className="text-zinc-400">Candidate Tokens:</span>
+                              <span className="text-zinc-200">
+                                {lastMeta?.tokens?.candidateTokens !== undefined ? lastMeta.tokens.candidateTokens.toLocaleString() : "Not available"}
+                              </span>
+                            </div>
+                            <div className="flex justify-between items-center text-zinc-300 font-semibold text-emerald-300 pt-0.5">
+                              <span>Total Tokens:</span>
+                              <span>
+                                {lastMeta?.tokens?.totalTokens !== undefined ? lastMeta.tokens.totalTokens.toLocaleString() : "Not available"}
+                              </span>
+                            </div>
+                          </div>
+                          <p className="text-[9px] text-zinc-500 font-sans pt-1 leading-relaxed">
+                            * Exact token counts from Google Gemini usageMetadata. Not estimated.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Section 4: System Constraints */}
+                      <div className="space-y-1.5">
+                        <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Operational Guardrails</span>
+                        <div className="bg-[#101217] p-2 rounded-lg border border-white/[0.05] grid grid-cols-2 gap-2 text-[10px] text-zinc-400">
+                          <div>Max Payload: <span className="text-zinc-200">25,000 chars</span></div>
+                          <div>Max Attachments: <span className="text-zinc-200">10 files (25 MB)</span></div>
+                          <div>Primary Budget: <span className="text-zinc-200">14,000ms</span></div>
+                          <div>Total Budget: <span className="text-zinc-200">26,500ms</span></div>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              )}
-            </div>
-
-            {/* Real Status / Live Lifecycle Info */}
-            <div id="feedback-helper-text" className="text-[11px] font-mono ml-1 hidden sm:inline-flex items-center gap-2">
-              {isLoading ? (
-                <span className="text-emerald-400 font-medium flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-                  <span>
-                    {lifecycleStatus === "analyzing"
-                      ? "Analyzing client feedback…"
-                      : lifecycleStatus === "processing"
-                      ? "Processing response payload…"
-                      : "Preparing revision brief…"}
-                  </span>
-                  <span className="text-zinc-500 font-semibold">({elapsed.toFixed(1)}s)</span>
-                </span>
-              ) : charCount === 0 ? (
-                <span className="text-zinc-500">Separate distinct client messages with newlines</span>
-              ) : !isMinMet ? (
-                <span className="text-amber-400">Min 10 chars ({charCount}/10)</span>
-              ) : isMaxExceeded ? (
-                <span className="text-rose-400">Exceeds 25,000 char limit</span>
-              ) : (
-                <span className="text-zinc-400 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  <span>Ready to reconcile</span>
-                  {wordCount > 0 && <span className="text-zinc-600">&bull; {wordCount} words</span>}
-                  {lastAnalysisDuration && (
-                    <span className="text-zinc-500">&bull; Last: {lastAnalysisDuration}s</span>
-                  )}
-                </span>
+                </>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          {/* Real Status / Live Lifecycle Info (Wrapped cleanly below toolbar rows on mobile, inline on desktop) */}
+          <div id="feedback-helper-text" className="text-[11px] font-mono text-zinc-400 w-full md:w-auto flex items-center gap-2 flex-wrap pt-0.5">
+            {isLoading ? (
+              <span className="text-emerald-400 font-medium flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+                <span>
+                  {lifecycleStatus === "analyzing"
+                    ? "Analyzing client feedback…"
+                    : lifecycleStatus === "processing"
+                    ? "Processing response payload…"
+                    : "Preparing revision brief…"}
+                </span>
+                <span className="text-zinc-500 font-semibold">({elapsed.toFixed(1)}s)</span>
+              </span>
+            ) : charCount === 0 ? (
+              <span className="text-zinc-500">Separate distinct client messages with newlines</span>
+            ) : !isMinMet ? (
+              <span className="text-amber-400">Min 10 chars ({charCount}/10)</span>
+            ) : isMaxExceeded ? (
+              <span className="text-rose-400">Exceeds 25,000 char limit</span>
+            ) : (
+              <span className="text-zinc-400 flex items-center gap-1.5 flex-wrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
+                <span>Ready to reconcile</span>
+                {wordCount > 0 && <span className="text-zinc-600">&bull; {wordCount} words</span>}
+                {lastAnalysisDuration && (
+                  <span className="text-zinc-500">&bull; Last: {lastAnalysisDuration}s</span>
+                )}
+              </span>
+            )}
+          </div>
+
+          {/* Desktop Right Action Group (⌘K, shortcut hint, Send Button) */}
+          <div className="hidden md:flex items-center gap-2.5 shrink-0">
             {/* Command Palette Trigger */}
             <button
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
-              className="p-1 rounded text-zinc-500 hover:text-zinc-300 hidden md:inline-flex transition cursor-pointer"
+              className="p-1 rounded text-zinc-500 hover:text-zinc-300 inline-flex transition cursor-pointer"
               title="Open Command Palette (⌘+K)"
               aria-label="Open Command Palette"
             >
@@ -1337,7 +1410,7 @@ export function ReconciliationWorkspaceBar({
 
             {/* Keyboard shortcut hint */}
             {canSubmit && (
-              <span className="text-zinc-500 hidden md:inline-flex items-center gap-1 font-mono text-[10px]">
+              <span className="text-zinc-500 inline-flex items-center gap-1 font-mono text-[10px]">
                 <kbd className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-white/[0.08]">
                   ⌘+Enter
                 </kbd>

@@ -162,25 +162,25 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
       {/* 2. Main Workspace Editor */}
       <div className="p-5 sm:p-6 space-y-4">
         {/* Workspace Toolbar Header */}
-        <div className="flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 flex-wrap">
             <label htmlFor="rawFeedbackInput" className="font-semibold text-zinc-200 text-xs tracking-tight">
               Raw Client Feedback
             </label>
-            <span className="text-zinc-600" aria-hidden="true">&bull;</span>
+            <span className="text-zinc-600 hidden sm:inline" aria-hidden="true">&bull;</span>
             <span className="text-[11px] text-zinc-400 font-mono hidden md:inline">Unstructured Text Editor</span>
             <span className="text-zinc-600 hidden sm:inline" aria-hidden="true">&bull;</span>
             <ReconciliationThoughtLine status="idle" className="hidden sm:inline-flex" />
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
             {charCount > 0 && (
               <button
                 type="button"
                 onClick={onClear}
                 disabled={isLoading}
                 aria-label="Clear raw feedback text"
-                className="text-zinc-400 hover:text-zinc-200 text-[11px] flex items-center gap-1 transition cursor-pointer focus-ring px-1.5 py-0.5 rounded"
+                className="min-h-[36px] sm:min-h-0 text-zinc-400 hover:text-zinc-200 text-[11px] flex items-center gap-1 transition cursor-pointer focus-ring px-2 py-1 rounded bg-[#14161c] sm:bg-transparent border border-white/[0.06] sm:border-transparent"
               >
                 <Trash2 className="w-3 h-3" aria-hidden="true" />
                 <span>Clear</span>

@@ -16,6 +16,9 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
   useEffect(() => {
     if (!requirement) return;
 
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const previousActiveElement = document.activeElement as HTMLElement | null;
     closeButtonRef.current?.focus();
 
@@ -45,6 +48,7 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
+      document.body.style.overflow = originalOverflow;
       window.removeEventListener("keydown", handleKeyDown);
       previousActiveElement?.focus();
     };
