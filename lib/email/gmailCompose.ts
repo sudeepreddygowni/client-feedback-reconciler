@@ -1,3 +1,5 @@
+import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
+
 /**
  * Gmail Compose URL Construction & Validation
  *
@@ -37,6 +39,129 @@ export type BuildGmailComposeResult =
       reason: "empty_body" | "too_long";
       message: string;
     };
+
+export interface BuildGmailHandoffDraftOptions {
+  reconciliation: ReconciledFeedback;
+  rawFeedback?: string | null;
+  projectContext?: string | null;
+  existingDraft?: string | null;
+}
+
+/**
+ * Strips outer quotes and collapses internal whitespace while preserving verbatim content.
+ */
+function cleanQuoteText(quote: string): string {
+  if (!quote) return "";
+  let trimmed = quote.trim().replace(/\s+/g, " ");
+  // Strip outer quotes if enclosed in matching double or single quotes
+  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length > 2) {
+    trimmed = trimmed.slice(1, -1).trim();
+  } else if (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length > 2) {
+    trimmed = trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+/**
+ * Formats question string cleanly with an ending question mark.
+ */
+function cleanQuestionText(question: string): string {
+  if (!question) return "";
+  let trimmed = question.trim().replace(/\s+/g, " ");
+  if (trimmed.length > 0 && !trimmed.endsWith("?")) {
+    trimmed += "?";
+  }
+  return trimmed;
+}
+
+/**
+ * Builds a deterministic, compact clarification draft specifically tailored for
+ * Gmail web URL handoff.
+ *
+ * Characteristics:
+ * - Substantially shorter than the full revision brief email
+ * - Prioritizes hard contradictions and unresolved client decisions
+ * - Excludes ASCII decorative banners, implementation essays, and evidence dumps
+ * - Preserves source-grounded client quotes and question text without hallucination
+ * - Fits reliably within the conservative 2,000 character URL ceiling
+ */
+export function buildGmailHandoffDraft(
+  options: BuildGmailHandoffDraftOptions
+): string {
+  const { reconciliation } = options;
+  const conflicts = reconciliation.conflicts || [];
+  const ambiguities = reconciliation.ambiguities || [];
+  const tensions = reconciliation.tensions || [];
+
+  let draft = "Hi Team,\n\n";
+
+  if (conflicts.length > 0) {
+    draft +=
+      "Thanks for sending over the revision feedback. Before we begin implementation, we'd like to clarify a few points where the latest feedback conflicts with earlier instructions.\n\n";
+
+    conflicts.forEach((c, idx) => {
+      const topic = c.topic.trim();
+      const earlier = cleanQuoteText(c.earlierInstruction?.quote || "");
+      const later = cleanQuoteText(c.laterInstruction?.quote || "");
+      const question = cleanQuestionText(
+        c.recommendedQuestion || "Could you confirm which direction you'd like us to use?"
+      );
+
+      draft += `${idx + 1}. ${topic}\n`;
+      if (earlier) {
+        draft += `- Earlier: "${earlier}"\n`;
+      }
+      if (later) {
+        draft += `- Later: "${later}"\n`;
+      }
+      draft += `- Question: ${question}\n\n`;
+    });
+  } else if (ambiguities.length > 0) {
+    draft +=
+      "Thanks for sending over the revision feedback. Before we begin implementation, we'd like to clarify a few specific preferences:\n\n";
+
+    ambiguities.forEach((a, idx) => {
+      const phrase = cleanQuoteText(a.vaguePhrase || "");
+      const question = cleanQuestionText(
+        a.clarificationQuestion || "Could you provide additional details on this request?"
+      );
+      const options =
+        a.suggestedOptions && a.suggestedOptions.length > 0
+          ? `\n  - Options: ${a.suggestedOptions.join(" or ")}`
+          : "";
+
+      draft += `${idx + 1}. Regarding "${phrase}"\n- Question: ${question}${options}\n\n`;
+    });
+  } else if (tensions.length > 0) {
+    draft +=
+      "Thanks for sending over the revision feedback. Before we begin implementation, we'd like to calibrate a few stylistic preferences:\n\n";
+
+    tensions.forEach((t, idx) => {
+      const topic = t.topic.trim();
+      const question = cleanQuestionText(
+        t.clientQuestion || "Could you confirm your preference?"
+      );
+      const balance = t.competingPreferences
+        ? t.competingPreferences.map((p) => cleanQuoteText(p.aspect)).join(" vs ")
+        : "";
+
+      draft += `${idx + 1}. ${topic}\n`;
+      if (balance) {
+        draft += `- Balance: ${balance}\n`;
+      }
+      draft += `- Question: ${question}\n\n`;
+    });
+  } else {
+    draft +=
+      "Thanks for sending over the revision feedback. We have reviewed all requests and confirmed them into our implementation plan. If you have any further updates, please let us know!\n\nThanks,\nYour Creative Partner";
+    return draft;
+  }
+
+  draft +=
+    "Once we have these decisions confirmed, we'll proceed with the revisions.\n\nThanks,\nYour Creative Partner";
+
+  return draft;
+}
 
 /**
  * Derives a deterministic subject line locally without invoking AI generation.

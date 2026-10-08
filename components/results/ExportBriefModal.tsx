@@ -2,7 +2,11 @@ import React, { useState, useEffect, useRef } from "react";
 import { X, Copy, Check, FileText, Mail, Download, ExternalLink } from "lucide-react";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 import { useToast } from "@/lib/toastContext";
-import { buildGmailComposeUrl, openGmailComposeTab } from "@/lib/email/gmailCompose";
+import {
+  buildGmailComposeUrl,
+  buildGmailHandoffDraft,
+  openGmailComposeTab,
+} from "@/lib/email/gmailCompose";
 
 interface ExportBriefModalProps {
   reconciliation: ReconciledFeedback;
@@ -154,8 +158,14 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
   };
 
   const handleOpenInGmail = () => {
+    const compactDraft = buildGmailHandoffDraft({
+      reconciliation,
+      projectContext,
+      existingDraft: currentContent,
+    });
+
     const result = buildGmailComposeUrl({
-      body: currentContent,
+      body: compactDraft,
       projectContext,
     });
 
