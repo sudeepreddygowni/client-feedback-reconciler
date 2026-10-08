@@ -31,6 +31,7 @@ interface MobileResultsViewProps {
   onEditFeedback?: () => void;
   onReset?: () => void;
   analysisDuration?: number | null;
+  projectContext?: string;
 }
 
 export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
@@ -38,6 +39,7 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
   onEditFeedback,
   onReset,
   analysisDuration,
+  projectContext,
 }) => {
   const { showToast } = useToast();
   const [selectedReqForEvidence, setSelectedReqForEvidence] = useState<RequirementItem | null>(null);
@@ -468,6 +470,7 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
         isOpen={isExportOpen}
         onClose={() => setIsExportOpen(false)}
         reconciliation={reconciliation}
+        projectContext={projectContext}
       />
     </div>
   );

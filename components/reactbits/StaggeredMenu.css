@@ -377,7 +377,7 @@
   }
 
   .staggered-menu-header {
-    padding: 1.25rem 1.5rem;
+    padding: 1.25rem 1.25rem;
   }
 
   .staggered-menu-panel,
@@ -418,12 +418,12 @@
   }
 
   .staggered-menu-header {
-    padding: 0.65rem 0.75rem;
+    padding: 0.65rem 0.65rem;
   }
 
   .sm-toggle {
     min-height: 40px;
-    padding: 0.45rem 0.85rem;
+    padding: 0.45rem 0.75rem;
     font-size: 0.75rem;
     z-index: 50;
   }
@@ -486,6 +486,16 @@
   .sm-socials-link {
     font-size: 0.8rem;
     padding: 3px 0;
+  }
+}
+
+@media (max-width: 374px) {
+  .staggered-menu-header {
+    padding: 0.65rem 0.5rem;
+  }
+
+  .sm-toggle {
+    padding: 0.45rem 0.65rem;
   }
 }
 

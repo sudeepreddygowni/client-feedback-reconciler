@@ -30,6 +30,7 @@ interface TabletResultsViewProps {
   onEditFeedback?: () => void;
   onReset?: () => void;
   analysisDuration?: number | null;
+  projectContext?: string;
 }
 
 type TabletTabType = "requirements" | "conflicts" | "tensions" | "duplicates" | "ambiguities";
@@ -39,6 +40,7 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
   onEditFeedback,
   onReset,
   analysisDuration,
+  projectContext,
 }) => {
   const hasConflicts = Boolean(reconciliation.conflicts && reconciliation.conflicts.length > 0);
   const [activeTab, setActiveTab] = useState<TabletTabType>(
@@ -376,6 +378,7 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
         isOpen={isExportOpen}
         onClose={() => setIsExportOpen(false)}
         reconciliation={reconciliation}
+        projectContext={projectContext}
       />
     </div>
   );

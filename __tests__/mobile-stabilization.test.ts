@@ -16,14 +16,14 @@ const { EvidenceModal } = require("../components/results/EvidenceModal");
 
 describe("Mobile UX Stabilization & Responsive Architecture Hardening", () => {
   describe("1. LiquidGlassNavbar Mobile Constraints", () => {
-    test("navbar header includes safe mobile right padding to prevent collision with floating menu trigger", () => {
+    test("navbar header includes safe mobile horizontal padding to prevent collision with floating menu trigger", () => {
       const html = ReactDOMServer.renderToStaticMarkup(
         React.createElement(LiquidGlassNavbar, { hasResults: false })
       );
 
-      // Header container has pl-2.5 and pr-[5rem] on mobile viewports
+      // Header container has symmetric safe padding on mobile viewports
       assert.ok(
-        html.includes("pl-2.5") && html.includes("pr-[5rem]"),
+        html.includes("px-3") && html.includes("sm:px-4"),
         "Navbar must have safe mobile horizontal padding preventing collision with menu trigger"
       );
     });
@@ -34,11 +34,11 @@ describe("Mobile UX Stabilization & Responsive Architecture Hardening", () => {
       );
 
       assert.ok(
-        html.includes("min-h-[36px]") || html.includes("min-h-"),
+        html.includes("min-h-[44px]") || html.includes("min-h-"),
         "Brand link must have touch target sizing"
       );
       assert.ok(
-        html.includes("text-[10px]") && html.includes("sm:text-xs"),
+        html.includes("text-[9px]") && html.includes("sm:text-xs"),
         "Brand text must scale down gracefully on 360px viewports"
       );
     });

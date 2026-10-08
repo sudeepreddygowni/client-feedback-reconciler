@@ -39,15 +39,16 @@ export interface RateLimitResult {
   retryAfter: number; // in seconds
 }
 
-export function checkRateLimit(ip: string): RateLimitResult {
+export function checkRateLimit(ip: string, namespace?: string): RateLimitResult {
   cleanupStaleRecords();
 
+  const key = namespace ? `${namespace}:${ip}` : ip;
   const now = Date.now();
-  let record = rateLimitMap.get(ip);
+  let record = rateLimitMap.get(key);
 
   if (!record) {
     record = { timestamps: [] };
-    rateLimitMap.set(ip, record);
+    rateLimitMap.set(key, record);
   }
 
   // Filter timestamps within the current sliding window

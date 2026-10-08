@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Check,
   Sliders,
+  Bot,
 } from "lucide-react";
 import { ReconciledFeedback, RequirementItem } from "@/lib/schemas/reconciliation";
 import { ExecutiveSummary } from "./ExecutiveSummary";
@@ -20,12 +21,15 @@ import { EvidenceModal } from "./EvidenceModal";
 import { ExportBriefModal } from "./ExportBriefModal";
 import { MobileResultsView } from "./MobileResultsView";
 import { TabletResultsView } from "./TabletResultsView";
-
 interface ResultsContainerProps {
   reconciliation: ReconciledFeedback;
   onEditFeedback?: () => void;
   onReset?: () => void;
   analysisDuration?: number | null;
+  rawFeedback?: string;
+  projectContext?: string;
+  isAgentOpen?: boolean;
+  onOpenAgent?: () => void;
 }
 
 type TabType = "conflicts" | "tensions" | "requirements" | "ambiguities" | "duplicates";
@@ -35,6 +39,10 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
   onEditFeedback,
   onReset,
   analysisDuration,
+  rawFeedback,
+  projectContext,
+  isAgentOpen = false,
+  onOpenAgent,
 }) => {
   const hasConflicts = reconciliation.conflicts && reconciliation.conflicts.length > 0;
   const hasTensions = reconciliation.tensions && reconciliation.tensions.length > 0;
@@ -92,6 +100,7 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
           onEditFeedback={onEditFeedback}
           onReset={onReset}
           analysisDuration={analysisDuration}
+          projectContext={projectContext}
         />
       </div>
 
@@ -102,6 +111,7 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
           onEditFeedback={onEditFeedback}
           onReset={onReset}
           analysisDuration={analysisDuration}
+          projectContext={projectContext}
         />
       </div>
 
@@ -111,7 +121,8 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
         <ExecutiveSummary summary={reconciliation.summary} analysisDuration={analysisDuration} />
 
         {/* 2. Primary Results Workspace */}
-        <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 sm:p-7 shadow-xl space-y-6">
+        <div className="flex items-start gap-6">
+          <div className="flex-1 min-w-0 bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 sm:p-7 shadow-xl space-y-6">
         {/* Navigation Tabs + Action Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.07] pb-4">
           <div
@@ -251,6 +262,22 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium text-zinc-300 bg-[#15181e] hover:bg-[#1d2128] border border-white/[0.08] hover:border-white/[0.14] transition-colors cursor-pointer focus-ring"
               >
                 <span>Edit Raw Feedback</span>
+              </button>
+            )}
+            {onOpenAgent && (
+              <button
+                type="button"
+                onClick={onOpenAgent}
+                aria-pressed={isAgentOpen}
+                aria-label="Toggle Reconcile Agent"
+                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer focus-ring ${
+                  isAgentOpen
+                    ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shadow-sm"
+                    : "bg-[#15181e] text-zinc-300 hover:text-zinc-100 border border-white/[0.08] hover:border-white/[0.16]"
+                }`}
+              >
+                <Bot className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                <span>Reconcile Agent</span>
               </button>
             )}
             <button
@@ -421,13 +448,15 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
         onClose={() => setSelectedReqForEvidence(null)}
       />
 
-        {/* Export Brief Modal */}
-        <ExportBriefModal
-          reconciliation={reconciliation}
-          isOpen={isExportOpen}
-          onClose={() => setIsExportOpen(false)}
-        />
-      </div>
+      {/* Export Brief Modal */}
+      <ExportBriefModal
+        reconciliation={reconciliation}
+        isOpen={isExportOpen}
+        onClose={() => setIsExportOpen(false)}
+        projectContext={projectContext}
+      />
     </div>
-  );
+  </div>
+</div>
+);
 };

@@ -1,18 +1,21 @@
 import React, { useState, useEffect, useRef } from "react";
-import { X, Copy, Check, FileText, Mail, Download } from "lucide-react";
+import { X, Copy, Check, FileText, Mail, Download, ExternalLink } from "lucide-react";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 import { useToast } from "@/lib/toastContext";
+import { buildGmailComposeUrl, openGmailComposeTab } from "@/lib/email/gmailCompose";
 
 interface ExportBriefModalProps {
   reconciliation: ReconciledFeedback;
   isOpen: boolean;
   onClose: () => void;
+  projectContext?: string;
 }
 
 export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
   reconciliation,
   isOpen,
   onClose,
+  projectContext,
 }) => {
   const [activeTab, setActiveTab] = useState<"markdown" | "email">("markdown");
   const [copied, setCopied] = useState(false);
@@ -150,6 +153,48 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
     });
   };
 
+  const handleOpenInGmail = () => {
+    const result = buildGmailComposeUrl({
+      body: currentContent,
+      projectContext,
+    });
+
+    if (!result.ok) {
+      if (result.reason === "too_long") {
+        showToast({
+          title: "Draft too long for URL handoff",
+          description:
+            "This draft is too long for a reliable Gmail handoff. Use Copy Content to paste it into Gmail.",
+          variant: "warning",
+        });
+        return;
+      }
+      showToast({
+        title: "Cannot open Gmail",
+        description: result.message,
+        variant: "error",
+      });
+      return;
+    }
+
+    const popupResult = openGmailComposeTab(result.url);
+    if (popupResult.blocked) {
+      showToast({
+        title: "Pop-up blocked",
+        description: popupResult.message,
+        variant: "warning",
+      });
+      return;
+    }
+
+    showToast({
+      title: "Draft opened in Gmail",
+      description: popupResult.message,
+      variant: "success",
+      icon: <Mail className="w-4 h-4 text-emerald-400" />,
+    });
+  };
+
   return (
     <div
       role="dialog"
@@ -218,34 +263,64 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={handleDownload}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-[#15181e] hover:bg-[#1d2128] text-zinc-300 text-xs font-medium border border-white/[0.08] transition-colors cursor-pointer focus-ring min-h-[40px] sm:min-h-0"
-              title="Download content as text/markdown file"
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Download</span>
-            </button>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+            {activeTab === "email" && (
+              <button
+                type="button"
+                onClick={handleOpenInGmail}
+                aria-label="Open clarification draft in Gmail"
+                title="Open this draft in Gmail"
+                className="order-1 sm:order-3 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2 sm:py-1.5 rounded-lg bg-[#161a22] hover:bg-[#1f2532] text-emerald-300 hover:text-emerald-200 text-xs font-medium border border-emerald-500/35 hover:border-emerald-500/55 shadow-sm shadow-emerald-950/20 transition-colors cursor-pointer focus-ring min-h-[40px] sm:min-h-0"
+              >
+                <Mail className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                <span>Open in Gmail</span>
+                <ExternalLink className="w-3 h-3 text-emerald-400/60" aria-hidden="true" />
+              </button>
+            )}
 
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium text-xs transition-colors shadow-md shadow-emerald-500/10 cursor-pointer focus-ring min-h-[40px] sm:min-h-0"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-950" aria-hidden="true" />
-                  <span>Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5 text-zinc-950" aria-hidden="true" />
-                  <span>Copy Content</span>
-                </>
-              )}
-            </button>
+            <div className="order-2 sm:order-1 flex items-center gap-2 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={handleDownload}
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-[#15181e] hover:bg-[#1d2128] text-zinc-300 text-xs font-medium border border-white/[0.08] transition-colors cursor-pointer focus-ring min-h-[40px] sm:min-h-0"
+                title="Download content as text/markdown file"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Download</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopy}
+                className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-lg font-medium text-xs transition-colors cursor-pointer focus-ring min-h-[40px] sm:min-h-0 ${
+                  activeTab === "email"
+                    ? "bg-[#15181e] hover:bg-[#1d2128] text-zinc-300 hover:text-zinc-100 border border-white/[0.08]"
+                    : "bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-md shadow-emerald-500/10"
+                }`}
+              >
+                {copied ? (
+                  <>
+                    <Check
+                      className={`w-3.5 h-3.5 ${
+                        activeTab === "email" ? "text-emerald-400" : "text-emerald-950"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy
+                      className={`w-3.5 h-3.5 ${
+                        activeTab === "email" ? "text-zinc-400" : "text-zinc-950"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>Copy Content</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
 

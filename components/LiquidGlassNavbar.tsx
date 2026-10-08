@@ -174,9 +174,9 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
   return (
     <header
       ref={navRef}
-      className={`sticky top-2.5 sm:top-4 z-30 w-full pl-2.5 pr-[5rem] sm:pl-4 sm:pr-24 md:pl-4 md:pr-32 lg:pr-28 xl:px-6 transition-all duration-300 pointer-events-none no-print ${className}`}
+      className={`sticky top-2.5 sm:top-4 z-30 w-full px-3 sm:px-4 md:px-6 xl:px-6 transition-all duration-300 pointer-events-none no-print ${className}`}
     >
-      <div className="w-full max-w-[620px] md:max-w-[650px] lg:max-w-[780px] xl:max-w-[930px] mx-auto pointer-events-auto">
+      <div className="w-fit md:w-full max-w-[620px] md:max-w-[550px] lg:max-w-[780px] xl:max-w-[930px] mx-auto pointer-events-auto">
         {/* Outer Specular Rim Pill */}
         <div
           className="relative rounded-full transition-all duration-300"
@@ -193,7 +193,7 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
           {/* Inner Liquid Glass Container */}
           <nav
             aria-label="Main Navigation"
-            className="flex items-center justify-between gap-1.5 sm:gap-2.5 lg:gap-3 rounded-full px-2.5 sm:px-3.5 md:px-4 lg:px-5 py-1.5 sm:py-2"
+            className="flex items-center justify-between gap-1 sm:gap-2 lg:gap-3 rounded-full px-1.5 min-[375px]:px-2 sm:px-3 md:px-3 lg:px-5 py-1.5 sm:py-2"
             style={{
               background:
                 "linear-gradient(180deg, rgba(18, 20, 26, 0.85) 0%, rgba(10, 11, 15, 0.93) 100%)",
@@ -207,12 +207,12 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
             <a
               href={isHomePage ? "#prologue" : "/"}
               onClick={handleBrandClick}
-              className="flex items-center gap-1.5 sm:gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-full py-0.5 sm:py-1 px-1 transition-opacity duration-150 shrink-0 min-h-[36px] sm:min-h-0"
+              className="flex items-center gap-1.5 sm:gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-full py-0.5 sm:py-1 px-1 transition-opacity duration-150 shrink-0 min-h-[44px] sm:min-h-0"
               aria-label="Client Feedback Reconciler - return to overview"
             >
               {/* Official Brand Mark */}
               <div
-                className="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center shrink-0 rounded-md overflow-hidden bg-black/40 border border-white/[0.08]"
+                className="w-[18px] h-[18px] min-[375px]:w-5 min-[375px]:h-5 sm:w-6 sm:h-6 flex items-center justify-center shrink-0 rounded-md overflow-hidden bg-black/40 border border-white/[0.08]"
                 aria-hidden="true"
               >
                 <img
@@ -226,7 +226,7 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
 
               {/* Brand Typography */}
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="font-sans font-semibold text-[10px] sm:text-xs tracking-tight text-zinc-100 uppercase whitespace-nowrap">
+                <span className="font-sans font-semibold text-[9px] min-[375px]:text-[9.5px] min-[390px]:text-[10px] sm:text-xs tracking-tight text-zinc-100 uppercase whitespace-nowrap">
                   Client Feedback Reconciler
                 </span>
                 <span
@@ -261,7 +261,7 @@ export const LiquidGlassNavbar: React.FC<LiquidGlassNavbarProps> = ({
                     onClick={(e) => handleNavClick(e, section.id)}
                     role="menuitem"
                     aria-current={isActive ? "true" : undefined}
-                    className={`relative px-2 md:px-2 lg:px-2.5 xl:px-3 py-1 text-[11px] xl:text-xs font-medium font-sans whitespace-nowrap rounded-full transition-all duration-200 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                    className={`relative px-1.5 md:px-1.5 lg:px-2.5 xl:px-3 py-1 text-[10px] md:text-[10.5px] lg:text-[11px] xl:text-xs font-medium font-sans whitespace-nowrap rounded-full transition-all duration-200 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                       isActive
                         ? "text-zinc-100 font-semibold"
                         : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.05]"

@@ -18,9 +18,12 @@ import { DEFAULT_MODEL_ID } from "@/lib/models";
 import { createRequestContext, RequestContext } from "@/lib/requestContext";
 import { ArrowLeft, RotateCcw, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/lib/toastContext";
+import { ReconcileAgentLauncher } from "@/components/copilot/ReconcileAgentLauncher";
+import { CopilotPanel } from "@/components/copilot/CopilotPanel";
 
 export default function Home() {
   const { showToast } = useToast();
+  const [isAgentOpen, setIsAgentOpen] = useState(false);
   const [rawFeedback, setRawFeedback] = useState("");
   const [projectContext, setProjectContext] = useState("");
   const [selectedModelId, setSelectedModelId] = useState<string>(DEFAULT_MODEL_ID);
@@ -560,9 +563,13 @@ export default function Home() {
 
             <ResultsContainer
               reconciliation={reconciliation}
+              rawFeedback={rawFeedback}
+              projectContext={projectContext}
               onEditFeedback={handleEditFeedback}
               onReset={handleReset}
               analysisDuration={analysisDuration}
+              isAgentOpen={isAgentOpen}
+              onOpenAgent={() => setIsAgentOpen((prev) => !prev)}
             />
           </div>
         ) : (
@@ -1193,6 +1200,22 @@ export default function Home() {
 
       {/* Footer */}
       <Footer />
+
+      {/* Persistent Global Reconcile Agent */}
+      <ReconcileAgentLauncher
+        isOpen={isAgentOpen}
+        onClick={() => setIsAgentOpen(true)}
+        hasUnresolved={Boolean(reconciliation && reconciliation.conflicts && reconciliation.conflicts.length > 0)}
+        hasReconciliation={Boolean(reconciliation)}
+      />
+
+      <CopilotPanel
+        isOpen={isAgentOpen}
+        onClose={() => setIsAgentOpen(false)}
+        reconciliation={reconciliation}
+        rawFeedback={rawFeedback}
+        projectContext={projectContext}
+      />
     </div>
   );
 }
