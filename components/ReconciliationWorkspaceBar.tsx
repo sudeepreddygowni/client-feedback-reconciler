@@ -655,11 +655,7 @@ export function ReconciliationWorkspaceBar({
       data-busy={isLoading ? "" : undefined}
       style={
         {
-          "--pb-bg": "#0c0e12",
-          "--pb-ink": "#f4f4f6",
-          "--pb-menu": "#15181e",
           "--pb-radius": "12px",
-          "--pb-spark": "#10b981",
         } as React.CSSProperties
       }
     >
@@ -912,7 +908,7 @@ export function ReconciliationWorkspaceBar({
           <textarea
             ref={inputRef}
             id={id}
-            className="prompt-bar__input w-full bg-transparent px-4 py-3 text-sm text-zinc-100 placeholder-zinc-500 resize-none outline-none font-sans"
+            className="prompt-bar__input w-full bg-transparent px-4 py-3 text-sm text-[#101C3B] placeholder-[#94A3B8] resize-none outline-none font-sans"
             rows={5}
             value={rawFeedback}
             disabled={isLoading}

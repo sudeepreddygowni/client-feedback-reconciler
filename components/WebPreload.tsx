@@ -28,12 +28,12 @@ export interface WebPreloadProps {
   sloganIntervalMs?: number;
 
   /**
-   * Duration in ms on desktop before exit sequence begins. Default is 3200ms.
+   * Duration in ms on desktop before exit sequence begins. Default is 1200ms.
    */
   desktopDurationMs?: number;
 
   /**
-   * Duration in ms on mobile before exit sequence begins. Default is 3400ms.
+   * Duration in ms on mobile before exit sequence begins. Default is 1100ms.
    */
   mobileDurationMs?: number;
 
@@ -53,11 +53,10 @@ export function WebPreload({
   taglines,
   slogans,
   sloganIntervalMs = 1600,
-  desktopDurationMs = 3200,
-  mobileDurationMs = 3400,
+  desktopDurationMs = 1200,
+  mobileDurationMs = 1100,
   onComplete,
 }: WebPreloadProps) {
-  // Use taglines prop, slogans prop, or defaults
   const activeTaglines = useMemo(() => {
     if (taglines && taglines.length > 0) return taglines;
     if (slogans && slogans.length > 0) return slogans;
@@ -72,13 +71,20 @@ export function WebPreload({
 
   // Split title into words and characters for tokenized staggered entry
   const words = useMemo(() => brandName.split(' '), [brandName]);
-
   const currentTagline = activeTaglines[taglineIndex] || activeTaglines[0] || '';
 
   const handleFinish = () => {
     if (completedRef.current) return;
     completedRef.current = true;
     setIsDismissed(true);
+
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem('cfr_preloader_viewed', 'true');
+      } catch {
+        // Ignore private browsing storage quota errors
+      }
+    }
 
     if (typeof document !== 'undefined') {
       document.body.style.overflow = '';
@@ -97,17 +103,31 @@ export function WebPreload({
   };
 
   useEffect(() => {
+    // Session Caching: bypass preloader on repeat visits in the same session
+    // (unless ?preload=true is explicitly set in query string for testing/review)
+    if (typeof window !== 'undefined') {
+      try {
+        const forcePreload = window.location.search.includes('preload=true');
+        if (!forcePreload && sessionStorage.getItem('cfr_preloader_viewed') === 'true') {
+          handleFinish();
+          return;
+        }
+      } catch {
+        // Ignore storage access errors
+      }
+    }
+
     // Lock background scroll during preloader
     if (typeof document !== 'undefined') {
       document.body.style.overflow = 'hidden';
       document.documentElement.style.overflow = 'hidden';
     }
 
-    // Accessible reduced-motion handling: exit rapidly without disorienting motion
+    // Accessible reduced-motion handling: exit rapidly without motion
     if (reducedMotion) {
       const rmTimer = setTimeout(() => {
         setIsExiting(true);
-      }, 350);
+      }, 200);
       return () => {
         clearTimeout(rmTimer);
         if (typeof document !== 'undefined') {
@@ -120,7 +140,7 @@ export function WebPreload({
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     const duration = isMobile ? mobileDurationMs : desktopDurationMs;
 
-    // Tagline cycle
+    // Optional subtle tagline cycle if preloader stays longer
     const taglineTimer = setInterval(() => {
       setTaglineIndex(prev => (prev + 1) % activeTaglines.length);
     }, sloganIntervalMs);
@@ -133,7 +153,7 @@ export function WebPreload({
     // Bounded safety timeout: ensure preloader NEVER remains stuck
     const safetyTimer = setTimeout(() => {
       handleFinish();
-    }, duration + 1500);
+    }, duration + 800);
 
     return () => {
       clearInterval(taglineTimer);
@@ -156,6 +176,12 @@ export function WebPreload({
     return null;
   }
 
+  // Split words into lines for dramatic two-line studio composition:
+  // "CLIENT FEEDBACK" on Line 1, "RECONCILER" on Line 2
+  const isDefaultBrand = brandName === 'CLIENT FEEDBACK RECONCILER';
+  const line1Words = isDefaultBrand ? words.slice(0, 2) : words.slice(0, Math.ceil(words.length / 2));
+  const line2Words = isDefaultBrand ? words.slice(2) : words.slice(Math.ceil(words.length / 2));
+
   return (
     <AnimatePresence mode="wait" onExitComplete={handleFinish}>
       {!isExiting && (
@@ -169,7 +195,7 @@ export function WebPreload({
                   y: '-100%',
                   transition: {
                     duration: 0.75,
-                    ease: [0.76, 0, 0.24, 1], // Framer cubic bezier curve
+                    ease: [0.76, 0, 0.24, 1], // Editorial cubic bezier curve
                   },
                 }
           }
@@ -183,87 +209,104 @@ export function WebPreload({
             Loading Client Feedback Reconciler...
           </span>
 
-          {/* Centered content block */}
-          <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 max-w-4xl mx-auto -translate-y-2 sm:-translate-y-4">
-            {/* Restrained mint-green status indicator consistent with landing page */}
-            <div
-              className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-[10px] sm:text-[11px] font-mono tracking-widest text-zinc-400 uppercase mb-6 select-none"
-              data-testid="status-indicator"
+          {/* Minimal Cinematic Content Canvas */}
+          <div className="relative z-10 flex flex-col items-center justify-center text-center px-6 max-w-5xl mx-auto">
+            
+            {/* Top Atmospheric Studio Marker with Restrained Mint Accent Dot */}
+            <motion.div
+              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.25, 1, 0.5, 1] }}
+              className="inline-flex items-center gap-2 mb-6 sm:mb-8 text-[11px] font-mono tracking-[0.2em] uppercase text-zinc-500"
             >
               <span
                 className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"
                 aria-hidden="true"
                 data-testid="mint-accent"
               />
-              <span>System Initializing</span>
-            </div>
+              <span>STUDIO EDITION</span>
+            </motion.div>
 
-            {/* Main brand heading with clean, readable tokenized entry */}
+            {/* Monumental Typographic Brand Reveal */}
             <h1
-              className="font-sans font-bold tracking-tight text-3xl sm:text-5xl md:text-6xl uppercase leading-none text-zinc-100"
+              className="font-display font-extrabold tracking-[-0.035em] text-4xl sm:text-6xl md:text-7xl lg:text-8xl uppercase leading-[0.95] text-zinc-100 max-w-4xl"
               data-testid="preloader-heading"
             >
-              {words.map((word, wIdx) => (
-                <span
-                  key={wIdx}
-                  className="inline-block whitespace-nowrap mr-[0.28em] last:mr-0"
+              {/* Line 1: CLIENT FEEDBACK */}
+              <span className="block overflow-hidden mb-1 sm:mb-2">
+                <motion.span
+                  initial={reducedMotion ? { y: 0, opacity: 1 } : { y: '100%', opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{
+                    duration: 0.7,
+                    ease: [0.25, 1, 0.5, 1],
+                  }}
+                  className="block"
                 >
-                  {Array.from(word).map((char, cIdx) => (
-                    <motion.span
-                      key={cIdx}
-                      initial={
-                        reducedMotion
-                          ? { opacity: 1 }
-                          : {
-                              opacity: 0,
-                              y: 12,
-                            }
-                      }
-                      animate={{
-                        opacity: 1,
-                        y: 0,
-                      }}
-                      transition={{
-                        duration: 0.45,
-                        delay: reducedMotion ? 0 : 0.08 + (wIdx * 6 + cIdx) * 0.018,
-                        ease: [0.215, 0.61, 0.355, 1],
-                      }}
-                      className="inline-block"
+                  {line1Words.map((word, wIdx) => (
+                    <span
+                      key={wIdx}
+                      className="inline-block whitespace-nowrap mr-[0.28em] last:mr-0"
                     >
-                      {char}
-                    </motion.span>
+                      {Array.from(word).map((char, cIdx) => (
+                        <span key={cIdx} className="inline-block">
+                          {char}
+                        </span>
+                      ))}
+                    </span>
                   ))}
+                </motion.span>
+              </span>
+
+              {/* Line 2: RECONCILER */}
+              {line2Words.length > 0 && (
+                <span className="block overflow-hidden">
+                  <motion.span
+                    initial={reducedMotion ? { y: 0, opacity: 1 } : { y: '100%', opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{
+                      duration: 0.75,
+                      delay: reducedMotion ? 0 : 0.08,
+                      ease: [0.25, 1, 0.5, 1],
+                    }}
+                    className="block text-[#2146E8] dark:text-[#3B62FF]"
+                  >
+                    {line2Words.map((word, wIdx) => (
+                      <span
+                        key={wIdx}
+                        className="inline-block whitespace-nowrap mr-[0.28em] last:mr-0"
+                      >
+                        {Array.from(word).map((char, cIdx) => (
+                          <span key={cIdx} className="inline-block">
+                            {char}
+                          </span>
+                        ))}
+                      </span>
+                    ))}
+                  </motion.span>
                 </span>
-              ))}
+              )}
             </h1>
 
-            {/* Rotating taglines (subtle, readable crossfade without distracting blur) */}
-            <div className="h-8 sm:h-10 mt-4 sm:mt-6 flex items-center justify-center overflow-hidden">
-              <AnimatePresence mode="wait">
-                <motion.p
-                  key={taglineIndex}
-                  initial={
-                    reducedMotion
-                      ? { opacity: 1 }
-                      : { opacity: 0, y: 8 }
-                  }
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={
-                    reducedMotion
-                      ? { opacity: 0 }
-                      : { opacity: 0, y: -8 }
-                  }
-                  transition={{
-                    duration: 0.28,
-                    ease: [0.23, 1, 0.32, 1],
-                  }}
-                  className="font-sans text-xs sm:text-sm md:text-base font-normal tracking-tight text-zinc-400 text-center"
-                  data-testid="preloader-tagline"
-                >
-                  {currentTagline}
-                </motion.p>
-              </AnimatePresence>
-            </div>
+            {/* Subtle Poetic Tagline: Understated editorial sub-note */}
+            <motion.div
+              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.6,
+                delay: reducedMotion ? 0 : 0.25,
+                ease: [0.25, 1, 0.5, 1],
+              }}
+              className="mt-6 sm:mt-8 flex items-center justify-center overflow-hidden"
+            >
+              <p
+                className="font-editorial italic text-base sm:text-lg md:text-xl text-zinc-400 text-center tracking-normal font-normal"
+                data-testid="preloader-tagline"
+              >
+                {currentTagline}
+              </p>
+            </motion.div>
+
           </div>
         </motion.div>
       )}

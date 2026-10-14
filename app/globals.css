@@ -3,60 +3,158 @@
 @tailwind utilities;
 
 :root {
-  /* Surface and Background Tokens */
-  --bg-canvas: #090a0d;
-  --bg-surface: #0f1115;
-  --bg-surface-elevated: #15181e;
-  --bg-surface-subtle: #1a1e26;
-  --bg-surface-hover: #1f242d;
+  /* Core Masterplan Palette Tokens */
+  --color-canvas: #F7F6F2;
+  --color-canvas-dark: #0F1A35;
+  --color-navy: #101C3B;
+  --color-cobalt-struct: #1F3FD8;
+  --color-cobalt: #2146E8;
+  --color-cobalt-dim: #1A2E8C;
+  --color-lime: #C8F44D;
+  --color-lime-hover: #A8D438;
+  --color-border-subtle: #E5E3DC;
+  --color-border-mid: #D4D1C8;
+  --color-lavender: #EAE6FF;
+  --color-amber: #F59E0B;
+  --color-amber-bg: #FEF3C7;
+  --color-green-brand: #10B981;
+  --color-green-bg: #D1FAE5;
+  --color-code: #1E293B;
+  --color-code-text: #E2E8F0;
+
+  /* Surface and Background Tokens (Reference B & D: Warm Ivory Foundation) */
+  --bg-canvas: #F7F6F2;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #FFFFFF;
+  --bg-surface-subtle: #F0EFEA;
+  --bg-surface-hover: #EBE8DF;
 
   /* Border Tokens */
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-default: rgba(255, 255, 255, 0.10);
-  --border-emphasis: rgba(255, 255, 255, 0.18);
+  --border-subtle: #E5E3DC;
+  --border-default: #D4D1C8;
+  --border-emphasis: rgba(16, 28, 59, 0.24);
 
   /* Font Family Tokens */
-  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-inter), "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-syne), "Syne", var(--font-space-grotesk), sans-serif;
+  --font-editorial: var(--font-instrument-serif), Georgia, serif;
+  --font-human: var(--font-bricolage), "Bricolage Grotesque", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Typography Hierarchy Tracking Tokens */
   --tracking-display: -0.035em;
-  --tracking-heading: -0.02em;
+  --tracking-heading: -0.022em;
   --tracking-body: -0.011em;
   --tracking-mono: 0.04em;
   --tracking-mono-wide: 0.08em;
 
   /* Typography Tokens */
-  --text-primary: #f4f4f6;
-  --text-secondary: #9ca3af;
-  --text-tertiary: #6b7280;
-  --text-muted: #4b5563;
+  --text-primary: #101C3B;
+  --text-secondary: #334155;
+  --text-tertiary: #64748B;
+  --text-muted: #94A3B8;
+
+  /* Accent Tokens (Electric Cobalt & Vibrant Highlights) */
+  --accent-primary: #2146E8;
+  --accent-hover: #1238F5;
+  --accent-subtle: #EEF2FF;
+  --accent-lime: #C8F44D;
+  --accent-lavender: #E8E4FF;
+  --accent-sky: #DDEEFF;
+
+  /* Semantic State Tokens */
+  --state-conflict: #E7A53D;
+  --state-conflict-bg: #FEF7EB;
+  --state-conflict-border: rgba(231, 165, 61, 0.35);
+
+  --state-tension: #8A55F7;
+  --state-tension-bg: #F5F3FF;
+  --state-tension-border: rgba(138, 85, 247, 0.30);
+
+  --state-ambiguity: #0284C7;
+  --state-ambiguity-bg: #F0F9FF;
+  --state-ambiguity-border: rgba(2, 132, 199, 0.30);
+
+  --state-duplicate: #64748B;
+  --state-duplicate-bg: #F8FAFC;
+  --state-duplicate-border: rgba(100, 116, 139, 0.25);
+
+  --state-actionable: #159B76;
+  --state-actionable-bg: #E8F7F2;
+  --state-actionable-border: rgba(21, 155, 118, 0.30);
+}
+
+.dark {
+  /* Dark Masterplan Palette Tokens */
+  --color-canvas: #080E20;
+  --color-canvas-dark: #050914;
+  --color-navy: #F7F6F2;
+  --color-cobalt-struct: #3B62FF;
+  --color-cobalt: #3B62FF;
+  --color-cobalt-dim: #2146E8;
+  --color-lime: #C8F44D;
+  --color-lime-hover: #D4FB60;
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
+  --color-border-mid: rgba(255, 255, 255, 0.16);
+  --color-lavender: #2A244D;
+  --color-amber: #F59E0B;
+  --color-amber-bg: rgba(245, 158, 11, 0.15);
+  --color-green-brand: #10B981;
+  --color-green-bg: rgba(16, 185, 129, 0.15);
+  --color-code: #0A1024;
+  --color-code-text: #E2E8F0;
+
+  /* Surface and Background Tokens (Deep Midnight Navy Foundation) */
+  --bg-canvas: #080E20;
+  --bg-surface: #0E172F;
+  --bg-surface-elevated: #15244C;
+  --bg-surface-subtle: #182854;
+  --bg-surface-hover: #1E3168;
+
+  /* Border Tokens */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-default: rgba(255, 255, 255, 0.16);
+  --border-emphasis: rgba(255, 255, 255, 0.30);
+
+  /* Typography Tokens */
+  --text-primary: #F7F6F2;
+  --text-secondary: #94A3B8;
+  --text-tertiary: #64748B;
+  --text-muted: #475467;
 
   /* Accent Tokens */
-  --accent-primary: #10b981;
-  --accent-hover: #34d399;
-  --accent-subtle: rgba(16, 185, 129, 0.10);
+  --accent-primary: #3B62FF;
+  --accent-hover: #5B7FFF;
+  --accent-subtle: rgba(59, 98, 255, 0.16);
+  --accent-lime: #C8F44D;
+  --accent-lavender: rgba(138, 85, 247, 0.2);
+  --accent-sky: rgba(2, 132, 199, 0.2);
 
-  /* Semantic State Tokens (Quiet / Editorial) */
-  --state-conflict: #f59e0b;
-  --state-conflict-bg: rgba(245, 158, 11, 0.04);
-  --state-conflict-border: rgba(245, 158, 11, 0.24);
+  /* Semantic State Tokens in Dark Mode */
+  --state-conflict: #E7A53D;
+  --state-conflict-bg: rgba(231, 165, 61, 0.14);
+  --state-conflict-border: rgba(231, 165, 61, 0.40);
 
-  --state-tension: #a855f7;
-  --state-tension-bg: rgba(168, 85, 247, 0.04);
-  --state-tension-border: rgba(168, 85, 247, 0.22);
+  --state-tension: #A77DFF;
+  --state-tension-bg: rgba(138, 85, 247, 0.14);
+  --state-tension-border: rgba(138, 85, 247, 0.35);
 
-  --state-ambiguity: #38bdf8;
-  --state-ambiguity-bg: rgba(56, 189, 248, 0.04);
-  --state-ambiguity-border: rgba(56, 189, 248, 0.22);
+  --state-ambiguity: #38BDF8;
+  --state-ambiguity-bg: rgba(2, 132, 199, 0.14);
+  --state-ambiguity-border: rgba(2, 132, 199, 0.35);
 
-  --state-duplicate: #94a3b8;
-  --state-duplicate-bg: rgba(148, 163, 184, 0.04);
-  --state-duplicate-border: rgba(148, 163, 184, 0.16);
+  --state-duplicate: #94A3B8;
+  --state-duplicate-bg: rgba(100, 116, 139, 0.14);
+  --state-duplicate-border: rgba(100, 116, 139, 0.30);
 
-  --state-actionable: #10b981;
-  --state-actionable-bg: rgba(16, 185, 129, 0.04);
-  --state-actionable-border: rgba(16, 185, 129, 0.18);
+  --state-actionable: #34D399;
+  --state-actionable-bg: rgba(21, 155, 118, 0.14);
+  --state-actionable-border: rgba(21, 155, 118, 0.35);
+}
+
+/* Dark Mode Image Grading for Alpine Landscape */
+.dark .hero-landscape-img {
+  filter: brightness(0.78) contrast(1.15) saturate(0.92);
 }
 
 html {
@@ -105,7 +203,7 @@ pre {
 
 /* Accessible focus ring utility */
 .focus-ring {
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/80 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950;
+  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt/80 focus-visible:ring-offset-2 focus-visible:ring-offset-white;
 }
 
 /* Subtle border animation helper */
@@ -226,3 +324,32 @@ pre {
     page-break-inside: avoid;
   }
 }
+
+/* Display expressive sans-serif font (Space Grotesk) */
+.font-display {
+  font-family: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  font-weight: 700;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fullscreen hero video styling */
+.hero-video-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #000000;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-video-element {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  pointer-events: none;
+}
+

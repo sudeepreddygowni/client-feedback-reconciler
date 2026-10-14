@@ -63,13 +63,13 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
   const ambiguities = reconciliation.ambiguities || [];
 
   return (
-    <div className="space-y-6 text-zinc-100">
+    <div className="space-y-6 text-[#101C3B] dark:text-[#F7F6F2]">
       {/* 1. Executive Summary adapted for touch screens */}
       <ExecutiveSummary summary={summary} analysisDuration={analysisDuration} />
 
       {/* 2. Hybrid Touch Navigation Tabs */}
-      <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 shadow-lg space-y-5">
-        <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] pb-3.5 flex-wrap">
+      <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-5 shadow-sm space-y-5 text-[#101C3B] dark:text-[#F7F6F2]">
+        <div className="flex items-center justify-between gap-3 border-b border-[#E5E3DC] dark:border-white/10 pb-3.5 flex-wrap">
           <div
             role="tablist"
             aria-label="Tablet reconciliation view selection"
@@ -81,15 +81,15 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
                 role="tab"
                 aria-selected={activeTab === "conflicts"}
                 onClick={() => setActiveTab("conflicts")}
-                className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium transition cursor-pointer focus-ring shrink-0 ${
+                className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer focus-ring shrink-0 ${
                   activeTab === "conflicts"
-                    ? "bg-amber-500/15 text-amber-300 border border-amber-500/35 shadow-sm"
-                    : "bg-[#14161a] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
+                    ? "bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 shadow-sm"
+                    : "bg-[#F7F6F2] dark:bg-[#0A1024] text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2] border border-[#E5E3DC] dark:border-white/10"
                 }`}
               >
-                <AlertTriangle className="w-4 h-4 text-amber-400" aria-hidden="true" />
+                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                 <span>Conflicts</span>
-                <span className="font-mono text-[10px] bg-amber-950 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/30 font-bold">
+                <span className="font-mono text-[10px] bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300 px-1.5 py-0.5 rounded border border-amber-300 dark:border-amber-700 font-bold">
                   {conflicts.length}
                 </span>
               </button>
@@ -100,15 +100,15 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
               role="tab"
               aria-selected={activeTab === "requirements"}
               onClick={() => setActiveTab("requirements")}
-              className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium transition cursor-pointer focus-ring shrink-0 ${
+              className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer focus-ring shrink-0 ${
                 activeTab === "requirements"
-                  ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shadow-sm"
-                  : "bg-[#14161a] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
+                  ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 shadow-sm"
+                  : "bg-[#F7F6F2] dark:bg-[#0A1024] text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2] border border-[#E5E3DC] dark:border-white/10"
               }`}
             >
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               <span>Requirements</span>
-              <span className="font-mono text-[10px] bg-emerald-950 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-500/30 font-bold">
+              <span className="font-mono text-[10px] bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-300 dark:border-emerald-700 font-bold">
                 {requirements.length}
               </span>
             </button>
@@ -119,15 +119,15 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
                 role="tab"
                 aria-selected={activeTab === "duplicates"}
                 onClick={() => setActiveTab("duplicates")}
-                className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium transition cursor-pointer focus-ring shrink-0 ${
+                className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer focus-ring shrink-0 ${
                   activeTab === "duplicates"
-                    ? "bg-zinc-200 text-zinc-950 font-semibold shadow-sm"
-                    : "bg-[#14161a] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
+                    ? "bg-[#F0EEF9] dark:bg-[#1E3168] text-[#2146E8] dark:text-[#90B0FF] border border-[#2146E8]/30 dark:border-[#3B62FF]/40 shadow-sm"
+                    : "bg-[#F7F6F2] dark:bg-[#0A1024] text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2] border border-[#E5E3DC] dark:border-white/10"
                 }`}
               >
-                <Layers className="w-4 h-4" aria-hidden="true" />
+                <Layers className="w-4 h-4 text-[#2146E8] dark:text-[#3B62FF]" aria-hidden="true" />
                 <span>Duplicates</span>
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-black/40 text-inherit font-bold">
+                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#E8E4FF] dark:bg-[#2A438C] text-[#2146E8] dark:text-[#90B0FF] font-bold">
                   {duplicates.length}
                 </span>
               </button>
@@ -139,15 +139,15 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
                 role="tab"
                 aria-selected={activeTab === "ambiguities"}
                 onClick={() => setActiveTab("ambiguities")}
-                className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium transition cursor-pointer focus-ring shrink-0 ${
+                className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer focus-ring shrink-0 ${
                   activeTab === "ambiguities"
-                    ? "bg-sky-500/15 text-sky-300 border border-sky-500/35 shadow-sm"
-                    : "bg-[#14161a] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
+                    ? "bg-[#F0EEF9] dark:bg-[#1E3168] text-[#2146E8] dark:text-[#90B0FF] border border-[#2146E8]/30 dark:border-[#3B62FF]/40 shadow-sm"
+                    : "bg-[#F7F6F2] dark:bg-[#0A1024] text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2] border border-[#E5E3DC] dark:border-white/10"
                 }`}
               >
-                <HelpCircle className="w-4 h-4 text-sky-400" aria-hidden="true" />
+                <HelpCircle className="w-4 h-4 text-[#2146E8] dark:text-[#3B62FF]" aria-hidden="true" />
                 <span>Ambiguities</span>
-                <span className="font-mono text-[10px] bg-sky-950 text-sky-300 px-1.5 py-0.5 rounded border border-sky-500/30 font-bold">
+                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#E8E4FF] dark:bg-[#2A438C] text-[#2146E8] dark:text-[#90B0FF] font-bold">
                   {ambiguities.length}
                 </span>
               </button>
@@ -157,14 +157,14 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
           {/* Action & Layout Switcher */}
           <div className="flex items-center gap-2.5 ml-auto">
             {activeTab === "requirements" && (
-              <div className="inline-flex items-center p-1 rounded-lg bg-[#14161a] border border-white/[0.06] text-xs">
+              <div className="inline-flex items-center p-1 rounded-xl bg-[#F7F6F2] dark:bg-[#0A1024] border border-[#E5E3DC] dark:border-white/10 text-xs">
                 <button
                   type="button"
                   onClick={() => setViewMode("stacked")}
-                  className={`min-h-[34px] px-2.5 py-1 rounded flex items-center gap-1.5 transition cursor-pointer ${
+                  className={`min-h-[34px] px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition cursor-pointer font-semibold ${
                     viewMode === "stacked"
-                      ? "bg-zinc-800 text-zinc-100 font-medium shadow-sm"
-                      : "text-zinc-400 hover:text-zinc-200"
+                      ? "bg-white dark:bg-[#15244C] text-[#101C3B] dark:text-[#F7F6F2] shadow-sm border border-[#E5E3DC] dark:border-white/10"
+                      : "text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2]"
                   }`}
                   title="Single column stacked card view"
                 >
@@ -174,10 +174,10 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setViewMode("split")}
-                  className={`min-h-[34px] px-2.5 py-1 rounded flex items-center gap-1.5 transition cursor-pointer ${
+                  className={`min-h-[34px] px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition cursor-pointer font-semibold ${
                     viewMode === "split"
-                      ? "bg-zinc-800 text-zinc-100 font-medium shadow-sm"
-                      : "text-zinc-400 hover:text-zinc-200"
+                      ? "bg-white dark:bg-[#15244C] text-[#101C3B] dark:text-[#F7F6F2] shadow-sm border border-[#E5E3DC] dark:border-white/10"
+                      : "text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2]"
                   }`}
                   title="Two-column master-detail split view"
                 >
@@ -190,9 +190,9 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
             <button
               type="button"
               onClick={() => setIsExportOpen(true)}
-              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-black active:scale-[0.99] transition cursor-pointer shadow-md focus-ring"
+              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-[#2146E8] hover:bg-[#1A38BA] dark:bg-[#3B62FF] dark:hover:bg-[#2A52EE] text-white active:scale-[0.99] transition cursor-pointer shadow-sm focus-ring"
             >
-              <FileDown className="w-4 h-4" aria-hidden="true" />
+              <FileDown className="w-4 h-4 text-white" aria-hidden="true" />
               <span>Export Brief</span>
             </button>
           </div>
@@ -214,7 +214,7 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
               <div className="grid grid-cols-12 gap-5 items-start">
                 {/* Left Column: Requirements Selector List */}
                 <div className="col-span-7 space-y-3">
-                  <div className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider font-semibold">
+                  <div className="text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8] uppercase tracking-wider font-semibold">
                     Select a Requirement to inspect verbatim source evidence:
                   </div>
                   {requirements.map((req) => {
@@ -226,33 +226,33 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
                         onClick={() => setSelectedReq(req)}
                         className={`w-full text-left p-4 rounded-xl border transition-all cursor-pointer focus-ring flex items-start justify-between gap-3 ${
                           isSelected
-                            ? "bg-[#141820] border-emerald-500/40 shadow-md ring-1 ring-emerald-500/30"
-                            : "bg-[#101217] border-white/[0.06] hover:bg-[#15171d] hover:border-white/[0.12]"
+                            ? "bg-[#F0EEF9] dark:bg-[#1E3168]/60 border-[#2146E8] dark:border-[#3B62FF] shadow-sm ring-1 ring-[#2146E8]/30 dark:ring-[#3B62FF]/40"
+                            : "bg-[#F7F6F2] dark:bg-[#0A1024] border-[#E5E3DC] dark:border-white/10 hover:bg-white dark:hover:bg-[#15244C]/50 hover:border-[#CBD5E1] dark:hover:border-white/20"
                         }`}
                       >
                         <div className="space-y-1.5 min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                            <span className="font-mono text-[10px] text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-700 font-bold">
                               {req.id}
                             </span>
-                            <span className="font-mono text-[10px] uppercase text-zinc-400 bg-[#16181f] px-1.5 py-0.5 rounded border border-white/[0.06]">
+                            <span className="font-mono text-[10px] uppercase text-[#64748B] dark:text-[#94A3B8] bg-white dark:bg-[#15244C] px-1.5 py-0.5 rounded border border-[#E5E3DC] dark:border-white/10">
                               {req.category}
                             </span>
-                            <span className="font-mono text-[10px] uppercase text-zinc-400">
+                            <span className="font-mono text-[10px] uppercase text-[#64748B] dark:text-[#94A3B8] font-semibold">
                               [{req.priority}]
                             </span>
                           </div>
-                          <h4 className="text-sm font-semibold text-zinc-100 leading-snug">
+                          <h4 className="text-sm font-semibold text-[#101C3B] dark:text-[#F7F6F2] leading-snug">
                             {req.title}
                           </h4>
-                          <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] line-clamp-2 leading-relaxed">
                             {req.description}
                           </p>
                         </div>
 
                         <ChevronRight
                           className={`w-4 h-4 shrink-0 mt-1 transition-transform ${
-                            isSelected ? "text-emerald-400 translate-x-1" : "text-zinc-600"
+                            isSelected ? "text-[#2146E8] dark:text-[#3B62FF] translate-x-1" : "text-[#94A3B8]"
                           }`}
                           aria-hidden="true"
                         />
@@ -262,23 +262,23 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
                 </div>
 
                 {/* Right Column: Sticky Evidence Inspection Panel */}
-                <div className="col-span-5 sticky top-20 bg-[#12141a] border border-white/[0.08] rounded-xl p-5 space-y-4 shadow-xl">
+                <div className="col-span-5 sticky top-20 bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-xl p-5 space-y-4 shadow-sm text-[#101C3B] dark:text-[#F7F6F2]">
                   {selectedReq ? (
                     <>
-                      <div className="border-b border-white/[0.07] pb-3 space-y-1">
-                        <div className="flex items-center justify-between text-[11px] font-mono text-zinc-400">
-                          <span className="text-emerald-400 font-semibold">{selectedReq.id}</span>
+                      <div className="border-b border-[#E5E3DC] dark:border-white/10 pb-3 space-y-1">
+                        <div className="flex items-center justify-between text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8]">
+                          <span className="text-emerald-800 dark:text-emerald-300 font-bold">{selectedReq.id}</span>
                           <span>{selectedReq.category}</span>
                         </div>
-                        <h4 className="text-base font-semibold text-zinc-100 leading-snug">
+                        <h4 className="text-base font-bold text-[#101C3B] dark:text-[#F7F6F2] leading-snug">
                           {selectedReq.title}
                         </h4>
                       </div>
 
                       <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
-                        <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 flex items-center justify-between">
+                        <div className="text-[11px] font-mono uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] flex items-center justify-between font-semibold">
                           <span className="flex items-center gap-1.5">
-                            <Quote className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                            <Quote className="w-3.5 h-3.5 text-[#2146E8] dark:text-[#3B62FF]" aria-hidden="true" />
                             <span>Verbatim Citations</span>
                           </span>
                           <span>{selectedReq.evidence.length} sources</span>
@@ -287,24 +287,24 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
                         {selectedReq.evidence.map((ev, idx) => (
                           <div
                             key={idx}
-                            className="bg-[#0b0c10] border border-white/[0.06] rounded-lg p-3 space-y-2 text-xs"
+                            className="bg-[#F7F6F2] dark:bg-[#0A1024] border border-[#E5E3DC] dark:border-white/10 rounded-xl p-3 space-y-2 text-xs text-[#101C3B] dark:text-[#F7F6F2]"
                           >
-                            <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
-                              <span className="text-emerald-400 font-semibold">Citation #{idx + 1}</span>
+                            <div className="flex items-center justify-between text-[10px] font-mono text-[#64748B] dark:text-[#94A3B8]">
+                              <span className="text-[#2146E8] dark:text-[#90B0FF] font-bold">Citation #{idx + 1}</span>
                               <span>Message #{ev.messageIndex}</span>
                             </div>
-                            <blockquote className="italic text-zinc-300 text-xs bg-[#121419] p-2.5 rounded border border-white/[0.04]">
+                            <blockquote className="italic text-[#475569] dark:text-[#CBD5E1] text-xs bg-white dark:bg-[#0E172F] p-2.5 rounded-lg border border-[#E5E3DC] dark:border-white/10">
                               &ldquo;{ev.quote}&rdquo;
                             </blockquote>
                             {ev.contextNote && (
-                              <p className="text-[11px] text-zinc-400">{ev.contextNote}</p>
+                              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{ev.contextNote}</p>
                             )}
                           </div>
                         ))}
                       </div>
                     </>
                   ) : (
-                    <div className="py-12 text-center text-xs text-zinc-400">
+                    <div className="py-12 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                       Select a requirement from the list to view citations.
                     </div>
                   )}
@@ -316,32 +316,32 @@ export const TabletResultsView: React.FC<TabletResultsViewProps> = ({
                 {requirements.map((req) => (
                   <div
                     key={req.id}
-                    className="bg-[#101217] border border-white/[0.08] rounded-xl p-4 space-y-3"
+                    className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-xl p-4 space-y-3 text-[#101C3B] dark:text-[#F7F6F2] shadow-sm"
                   >
                     <div className="flex items-center justify-between text-[11px] font-mono">
                       <div className="flex items-center gap-2">
-                        <span className="text-emerald-400 font-semibold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+                        <span className="text-emerald-800 dark:text-emerald-300 font-bold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-700">
                           {req.id}
                         </span>
-                        <span className="text-zinc-400 px-2 py-0.5 rounded bg-[#16181f] border border-white/[0.06]">
+                        <span className="text-[#64748B] dark:text-[#94A3B8] px-2 py-0.5 rounded bg-[#F7F6F2] dark:bg-[#15244C]/50 border border-[#E5E3DC] dark:border-white/10">
                           {req.category}
                         </span>
                       </div>
-                      <span className="text-zinc-400 uppercase">[{req.priority}]</span>
+                      <span className="text-[#64748B] dark:text-[#94A3B8] uppercase font-semibold">[{req.priority}]</span>
                     </div>
 
                     <div className="space-y-1">
-                      <h4 className="text-sm font-semibold text-zinc-100">{req.title}</h4>
-                      <p className="text-xs text-zinc-400 leading-relaxed">{req.description}</p>
+                      <h4 className="text-sm font-semibold text-[#101C3B] dark:text-[#F7F6F2]">{req.title}</h4>
+                      <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] leading-relaxed">{req.description}</p>
                     </div>
 
-                    <div className="pt-2 border-t border-white/[0.05] flex items-center justify-end">
+                    <div className="pt-2 border-t border-[#E5E3DC] dark:border-white/10 flex items-center justify-end">
                       <button
                         type="button"
                         onClick={() => setSelectedReqForDrawer(req)}
-                        className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-emerald-300 hover:text-emerald-200 bg-emerald-950/40 border border-emerald-500/25 transition cursor-pointer focus-ring"
+                        className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#2146E8] dark:text-[#90B0FF] hover:text-[#1A38BA] bg-[#F0EEF9] dark:bg-[#1E3168]/50 hover:bg-[#E8E4FF] dark:hover:bg-[#1E3168]/80 border border-[#2146E8]/20 dark:border-[#3B62FF]/30 transition cursor-pointer focus-ring"
                       >
-                        <Quote className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                        <Quote className="w-3.5 h-3.5 text-[#2146E8] dark:text-[#3B62FF]" aria-hidden="true" />
                         <span>View Evidence ({req.evidence.length})</span>
                       </button>
                     </div>

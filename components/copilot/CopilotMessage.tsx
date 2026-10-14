@@ -34,12 +34,12 @@ export const CopilotMessage: React.FC<CopilotMessageProps> = ({ message, onRetry
     // User Message: Restrained technical query card, not a generic green chatbot bubble
     return (
       <div className="flex flex-col items-end gap-1.5 self-end max-w-[88%] sm:max-w-[82%]">
-        <div className="flex items-center gap-1.5 px-1 text-[10px] font-mono tracking-wider text-zinc-400">
-          <span className="font-semibold text-zinc-300">YOU</span>
+        <div className="flex items-center gap-1.5 px-1 text-[10px] font-mono tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+          <span className="font-bold text-[#101C3B] dark:text-[#F7F6F2]">YOU</span>
           <span>&bull;</span>
           <span>{formattedTime}</span>
         </div>
-        <div className="bg-[#13151b] border border-white/[0.08] text-zinc-100 rounded-lg px-3.5 py-2.5 text-[13px] sm:text-[14px] leading-relaxed shadow-sm font-sans whitespace-pre-wrap break-words">
+        <div className="bg-[#F0EEF9] dark:bg-[#15244C] border border-[#2146E8]/20 dark:border-[#3B62FF]/30 text-[#101C3B] dark:text-[#F7F6F2] rounded-2xl px-4 py-2.5 text-[13px] sm:text-[14px] leading-relaxed shadow-sm font-sans whitespace-pre-wrap break-words">
           {message.content}
         </div>
       </div>
@@ -50,10 +50,10 @@ export const CopilotMessage: React.FC<CopilotMessageProps> = ({ message, onRetry
   return (
     <div className="flex flex-col items-start gap-1.5 w-full self-start">
       {/* Header Attribution */}
-      <div className="flex items-center justify-between w-full px-1 text-[10px] font-mono tracking-wider text-zinc-400 select-none">
+      <div className="flex items-center justify-between w-full px-1 text-[10px] font-mono tracking-wider text-[#64748B] dark:text-[#94A3B8] select-none">
         <div className="flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-sm bg-zinc-400" aria-hidden="true" />
-          <span className="font-semibold text-zinc-300">RECONCILE AGENT</span>
+          <span className="w-2 h-2 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
+          <span className="font-bold text-[#101C3B] dark:text-[#F7F6F2]">RECONCILE AGENT</span>
           <span>&bull;</span>
           <span>{formattedTime}</span>
         </div>
@@ -63,16 +63,16 @@ export const CopilotMessage: React.FC<CopilotMessageProps> = ({ message, onRetry
             onClick={handleCopy}
             title="Copy response"
             aria-label="Copy analysis response"
-            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04] transition cursor-pointer focus-ring"
+            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2] hover:bg-[#F7F6F2] dark:hover:bg-white/5 transition cursor-pointer focus-ring"
           >
             {copied ? (
               <>
-                <Check className="w-3 h-3 text-emerald-400" aria-hidden="true" />
-                <span className="text-emerald-400 font-mono">Copied</span>
+                <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <span className="text-emerald-700 dark:text-emerald-300 font-mono font-medium">Copied</span>
               </>
             ) : (
               <>
-                <Copy className="w-3 h-3" aria-hidden="true" />
+                <Copy className="w-3 h-3 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                 <span className="font-mono">Copy</span>
               </>
             )}
@@ -82,19 +82,19 @@ export const CopilotMessage: React.FC<CopilotMessageProps> = ({ message, onRetry
 
       {/* Response Analysis Card */}
       <div
-        className={`w-full rounded-xl p-4 sm:p-5 border transition-colors ${
+        className={`w-full rounded-2xl p-4 sm:p-5 border transition-colors ${
           isError
-            ? "bg-[#160d0e] border-rose-500/30 text-rose-200"
-            : "bg-[#0d0f14] border-white/[0.07] text-zinc-200 shadow-sm"
+            ? "bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-800/40 text-rose-900 dark:text-rose-200"
+            : "bg-white dark:bg-[#080E20]/60 border-[#E5E3DC] dark:border-white/10 text-[#101C3B] dark:text-[#F7F6F2] shadow-sm"
         }`}
       >
         {isError ? (
           <div className="space-y-3">
-            <div className="flex items-start gap-2 text-xs font-mono text-rose-300">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="flex items-start gap-2 text-xs font-mono text-rose-800">
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <p className="font-semibold">Couldn&rsquo;t complete the analysis.</p>
-                <p className="text-rose-400/80 text-[11px] mt-0.5">
+                <p className="text-rose-700 text-[11px] mt-0.5">
                   {message.errorInfo?.message || "Please check your network and try again."}
                 </p>
               </div>
@@ -104,7 +104,7 @@ export const CopilotMessage: React.FC<CopilotMessageProps> = ({ message, onRetry
                 type="button"
                 onClick={onRetry}
                 aria-label="Retry analysis"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-200 text-xs font-mono transition cursor-pointer focus-ring"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-900 text-xs font-mono font-semibold transition cursor-pointer focus-ring"
               >
                 <RotateCcw className="w-3 h-3" aria-hidden="true" />
                 <span>Try again</span>
@@ -117,7 +117,7 @@ export const CopilotMessage: React.FC<CopilotMessageProps> = ({ message, onRetry
 
         {/* Aborted Notice */}
         {isAborted && (
-          <div className="mt-3 pt-2.5 border-t border-white/[0.06] text-[11px] font-mono text-zinc-400">
+          <div className="mt-3 pt-2.5 border-t border-[#E5E3DC] text-[11px] font-mono text-[#64748B]">
             [Analysis stopped by user]
           </div>
         )}

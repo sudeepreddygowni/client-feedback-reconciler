@@ -46,8 +46,8 @@ export const CopilotInputBar: React.FC<CopilotInputBarProps> = ({
   };
 
   return (
-    <div className="p-3 bg-[#0a0b0e] border-t border-white/[0.08] shrink-0">
-      <div className="relative flex items-end gap-2 rounded-xl bg-[#12141a] border border-white/[0.08] focus-within:border-white/[0.20] transition-colors p-2 shadow-inner">
+    <div className="p-3 bg-white dark:bg-[#0E172F] border-t border-[#E5E3DC] dark:border-white/10 shrink-0">
+      <div className="relative flex items-end gap-2 rounded-xl bg-[#F7F6F2] dark:bg-[#080E20] border border-[#E5E3DC] dark:border-white/10 focus-within:border-[#2146E8] dark:focus-within:border-[#3B62FF] focus-within:bg-white dark:focus-within:bg-[#0E172F] transition-all p-2 shadow-inner">
         <textarea
           ref={textareaRef}
           value={input}
@@ -56,14 +56,14 @@ export const CopilotInputBar: React.FC<CopilotInputBarProps> = ({
           placeholder={placeholder}
           rows={1}
           aria-label="Ask Reconcile Agent a question"
-          className="flex-1 bg-transparent text-xs sm:text-[13px] text-zinc-100 placeholder-zinc-500 resize-none outline-none px-1.5 py-1 leading-relaxed scrollbar-none min-h-[36px] max-h-[140px] font-sans"
+          className="flex-1 bg-transparent text-xs sm:text-[13px] text-[#101C3B] dark:text-[#F7F6F2] placeholder-[#94A3B8] dark:placeholder-zinc-500 resize-none outline-none px-1.5 py-1 leading-relaxed scrollbar-none min-h-[36px] max-h-[140px] font-sans"
         />
 
         <div className="flex items-center gap-1.5 shrink-0 pb-0.5 pr-0.5">
           {charCount > 1500 && (
             <span
               className={`text-[10px] font-mono mr-1 select-none ${
-                isTooLong ? "text-rose-400 font-bold" : "text-zinc-500"
+                isTooLong ? "text-rose-600 dark:text-rose-400 font-bold" : "text-[#64748B] dark:text-[#94A3B8]"
               }`}
             >
               {charCount} / 2000
@@ -75,7 +75,7 @@ export const CopilotInputBar: React.FC<CopilotInputBarProps> = ({
               type="button"
               onClick={onStop}
               aria-label="Stop analysis"
-              className="p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/[0.10] flex items-center justify-center transition cursor-pointer focus-ring"
+              className="p-1.5 rounded-lg bg-[#E5E3DC] dark:bg-white/10 hover:bg-[#D5D3CB] dark:hover:bg-white/20 text-[#101C3B] dark:text-[#F7F6F2] border border-[#D5D3CB] dark:border-white/10 flex items-center justify-center transition cursor-pointer focus-ring"
             >
               <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
             </button>
@@ -87,8 +87,8 @@ export const CopilotInputBar: React.FC<CopilotInputBarProps> = ({
               aria-label="Send query"
               className={`p-1.5 rounded-lg flex items-center justify-center transition focus-ring ${
                 canSend
-                  ? "bg-zinc-200 hover:bg-white text-zinc-950 shadow-sm cursor-pointer active:scale-95"
-                  : "bg-white/[0.04] text-zinc-600 border border-white/[0.04] cursor-not-allowed"
+                  ? "bg-[#2146E8] hover:bg-[#1A38BA] text-white shadow-sm cursor-pointer active:scale-95"
+                  : "bg-[#E5E3DC]/60 dark:bg-white/5 text-[#94A3B8] dark:text-zinc-600 cursor-not-allowed"
               }`}
             >
               <ArrowUp className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />

@@ -21,24 +21,24 @@ export const CopilotHeader: React.FC<CopilotHeaderProps> = ({
   onToggleExpand,
 }) => {
   return (
-    <div className="flex items-center justify-between px-4 py-3 bg-[#0a0b0e] border-b border-white/[0.08] select-none shrink-0">
+    <div className="flex items-center justify-between px-4 py-3 bg-[#101C3B] border-b border-[#101C3B] select-none shrink-0 text-white">
       {/* Title & Restrained Identity */}
       <div className="flex items-center gap-2.5">
-        <div className="w-5 h-5 rounded flex items-center justify-center bg-white/[0.04] border border-white/[0.08] text-zinc-300">
-          <span className="w-2 h-2 rounded-[2px] bg-zinc-300" aria-hidden="true" />
+        <div className="w-5 h-5 rounded-full flex items-center justify-center bg-[#2146E8] text-white shadow-sm">
+          <span className="w-2 h-2 rounded-full bg-[#C8F44D]" aria-hidden="true" />
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-[11px] font-mono uppercase tracking-wider text-zinc-100 font-semibold">
+            <h3 className="text-[11px] font-mono uppercase tracking-wider text-white font-bold">
               Reconcile Agent
             </h3>
             {isStreaming && (
-              <span className="text-[10px] font-mono text-zinc-400">
+              <span className="text-[10px] font-mono text-[#C8F44D]">
                 &bull; Analyzing&hellip;
               </span>
             )}
           </div>
-          <p className="text-[10px] font-sans text-zinc-400">
+          <p className="text-[10px] font-sans text-[#CBD5E1]">
             {hasReconciliation
               ? "Grounded in current reconciliation"
               : "Workspace guidance"}
@@ -55,7 +55,7 @@ export const CopilotHeader: React.FC<CopilotHeaderProps> = ({
             disabled={isStreaming}
             title="Clear conversation"
             aria-label="Clear conversation"
-            className="p-1.5 rounded text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04] transition cursor-pointer focus-ring disabled:opacity-40 disabled:cursor-not-allowed"
+            className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition cursor-pointer focus-ring disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -67,7 +67,7 @@ export const CopilotHeader: React.FC<CopilotHeaderProps> = ({
             onClick={onToggleExpand}
             title={isExpanded ? "Collapse width" : "Expand width"}
             aria-label={isExpanded ? "Collapse width" : "Expand width"}
-            className="hidden sm:inline-flex p-1.5 rounded text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04] transition cursor-pointer focus-ring"
+            className="hidden sm:inline-flex p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition cursor-pointer focus-ring"
           >
             {isExpanded ? (
               <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -82,7 +82,7 @@ export const CopilotHeader: React.FC<CopilotHeaderProps> = ({
           onClick={onClose}
           title="Close Reconcile Agent"
           aria-label="Close Reconcile Agent"
-          className="p-1.5 rounded text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04] transition cursor-pointer focus-ring"
+          className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition cursor-pointer focus-ring"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>

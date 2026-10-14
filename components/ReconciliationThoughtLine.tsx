@@ -86,14 +86,14 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
       : contextual.steps;
 
     return (
-      <div className="space-y-3">
+      <div className="space-y-3 text-[#101C3B] dark:text-[#F7F6F2]">
         <ThoughtLine
           working={true}
           label={contextual.label}
           doneLabel="Reconciliation complete"
           glyph="sparkle"
-          glyphColor="#10b981"
-          color="#f4f4f6"
+          glyphColor="#2146E8"
+          color="currentColor"
           fontSize={fontSize ?? 14}
           showTimer={true}
           collapsible={true}
@@ -103,13 +103,13 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
         />
         {/* Contextual Task Description & Status Line */}
         {context && (
-          <div className="pt-2 border-t border-white/[0.06] text-xs space-y-1.5 font-mono">
-            <p className="text-zinc-300 font-sans font-normal leading-relaxed text-[13px]">
+          <div className="pt-2 border-t border-[#E5E3DC] dark:border-white/10 text-xs space-y-1.5 font-mono">
+            <p className="text-[#101C3B] dark:text-[#F7F6F2] font-sans font-normal leading-relaxed text-[13px]">
               {contextual.supportingLine}
             </p>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 pt-0.5">
-              <span className="text-zinc-400">{contextual.statusLine}</span>
-              <span className="text-zinc-500">{contextual.metadataLine}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5A6578] dark:text-[#94A3B8] pt-0.5">
+              <span className="text-[#5A6578] dark:text-[#94A3B8]">{contextual.statusLine}</span>
+              <span className="text-[#94A3B8] dark:text-zinc-400">{contextual.metadataLine}</span>
             </div>
           </div>
         )}
@@ -190,15 +190,15 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
   const dynamicSteps = summary ? getDynamicTraceSteps(summary) : [];
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 text-[#101C3B] dark:text-[#F7F6F2]">
       <ThoughtLine
         working={false}
         label="Reconciliation complete"
         doneLabel="Reconciliation complete"
         elapsed={elapsed ?? undefined}
         glyph="sparkle"
-        glyphColor="#10b981"
-        color="#f4f4f6"
+        glyphColor="#2146E8"
+        color="currentColor"
         fontSize={fontSize ?? 14}
         showTimer={true}
         collapsible={dynamicSteps.length > 0}
@@ -207,8 +207,8 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
         className={className}
       />
       {summary?.keyTakeaway && (
-        <div className="pt-2 border-t border-white/[0.06] text-xs font-mono">
-          <p className="text-emerald-400/90 font-sans text-[13px] leading-relaxed">
+        <div className="pt-2 border-t border-[#E5E3DC] dark:border-white/10 text-xs font-mono">
+          <p className="text-[#101C3B] dark:text-[#F7F6F2] font-sans text-[13px] leading-relaxed">
             {summary.keyTakeaway}
           </p>
         </div>

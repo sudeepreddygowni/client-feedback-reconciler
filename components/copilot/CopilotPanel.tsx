@@ -355,7 +355,7 @@ export const CopilotPanel: React.FC<CopilotPanelProps> = ({
         role="dialog"
         aria-label="Reconcile Agent"
         aria-modal="true"
-        className={`fixed inset-x-0 bottom-0 top-12 sm:top-auto sm:inset-x-auto sm:bottom-6 sm:right-6 z-40 flex flex-col bg-[#08090c] border-t sm:border border-white/[0.10] rounded-t-2xl sm:rounded-xl shadow-2xl shadow-black/90 overflow-hidden pb-[env(safe-area-inset-bottom)] sm:pb-0 transition-all duration-150 motion-reduce:transition-none ${
+        className={`fixed inset-x-0 bottom-0 top-12 sm:top-auto sm:inset-x-auto sm:bottom-6 sm:right-6 z-40 flex flex-col bg-white dark:bg-[#0E172F] border-t sm:border border-[#E5E3DC] dark:border-white/10 rounded-t-2xl sm:rounded-2xl shadow-2xl shadow-[#101C3B]/20 overflow-hidden pb-[env(safe-area-inset-bottom)] sm:pb-0 transition-all duration-150 motion-reduce:transition-none ${
           isExpanded ? "sm:w-[500px]" : "sm:w-[410px] lg:w-[420px]"
         } sm:h-[600px] sm:max-h-[calc(100vh-5rem)] ${className}`}
       >
@@ -371,13 +371,13 @@ export const CopilotPanel: React.FC<CopilotPanelProps> = ({
 
         {/* Stale context notice banner */}
         {staleNotice && (
-          <div className="px-3 py-2 bg-white/[0.03] border-b border-white/[0.06] flex items-center justify-between text-[11px] font-sans text-zinc-300 shrink-0">
-            <span className="truncate pr-1">{staleNotice}</span>
+          <div className="px-3 py-2 bg-[#F0EEF9] dark:bg-[#15244C] border-b border-[#2146E8]/20 dark:border-white/10 flex items-center justify-between text-[11px] font-sans text-[#2146E8] dark:text-[#A5B4FC] shrink-0">
+            <span className="truncate pr-1 font-medium">{staleNotice}</span>
             <button
               type="button"
               onClick={() => setStaleNotice(null)}
               aria-label="Dismiss notice"
-              className="p-0.5 text-zinc-400 hover:text-zinc-200 cursor-pointer"
+              className="p-0.5 text-[#2146E8]/70 dark:text-[#A5B4FC]/70 hover:text-[#2146E8] dark:hover:text-[#A5B4FC] cursor-pointer"
             >
               <X className="w-3 h-3" aria-hidden="true" />
             </button>
@@ -392,12 +392,14 @@ export const CopilotPanel: React.FC<CopilotPanelProps> = ({
           onSelectPrompt={handleSendMessage}
         />
 
-        {/* Suggested Actions product action area */}
-        <CopilotSuggestedActions
-          onSelectAction={handleSendMessage}
-          disabled={isStreaming}
-          hasReconciliation={Boolean(reconciliation)}
-        />
+        {/* Suggested Actions product action area (shown during conversation) */}
+        {messages.length > 0 && (
+          <CopilotSuggestedActions
+            onSelectAction={handleSendMessage}
+            disabled={isStreaming}
+            hasReconciliation={Boolean(reconciliation)}
+          />
+        )}
 
         <CopilotInputBar
           input={input}

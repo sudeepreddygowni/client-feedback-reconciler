@@ -122,14 +122,14 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
 
         {/* 2. Primary Results Workspace */}
         <div className="flex items-start gap-6">
-          <div className="flex-1 min-w-0 bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 sm:p-7 shadow-xl space-y-6">
+          <div className="flex-1 min-w-0 bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-5 sm:p-6 shadow-sm space-y-6 text-[#101C3B] dark:text-[#F7F6F2]">
         {/* Navigation Tabs + Action Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.07] pb-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E5E3DC] dark:border-white/10 pb-4">
           <div
             ref={tabListRef}
             role="tablist"
             aria-label="Reconciliation findings breakdown"
-            className="flex items-center gap-2 overflow-x-auto pb-1 text-xs"
+            className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs"
           >
             {/* Conflicts Tab */}
             <button
@@ -141,15 +141,19 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
               tabIndex={activeTab === "conflicts" ? 0 : -1}
               onClick={() => setActiveTab("conflicts")}
               onKeyDown={(e) => handleTabKeyDown(e, "conflicts")}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
                 activeTab === "conflicts"
-                  ? "bg-amber-500/15 text-amber-300 border border-amber-500/35 shadow-sm"
-                  : "bg-[#14161a] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] hover:border-white/[0.12]"
+                  ? "bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700/50 shadow-sm"
+                  : "bg-[#F7F6F2] dark:bg-white/5 text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-white border border-[#E5E3DC] dark:border-white/10 hover:border-[#CBD5E1]"
               }`}
             >
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />
               <span>Contradictions &amp; Decisions</span>
-              <span className="font-mono text-[10px] bg-amber-950/80 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/25 font-semibold">
+              <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded border font-semibold ${
+                activeTab === "conflicts"
+                  ? "bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700/50"
+                  : "bg-white dark:bg-white/10 text-[#64748B] dark:text-[#94A3B8] border-[#E5E3DC] dark:border-white/10"
+              }`}>
                 {reconciliation.conflicts.length}
               </span>
             </button>
@@ -165,15 +169,19 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
                 tabIndex={activeTab === "tensions" ? 0 : -1}
                 onClick={() => setActiveTab("tensions")}
                 onKeyDown={(e) => handleTabKeyDown(e, "tensions")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
                   activeTab === "tensions"
-                    ? "bg-purple-500/15 text-purple-300 border border-purple-500/35 shadow-sm"
-                    : "bg-[#14161a] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] hover:border-white/[0.12]"
+                    ? "bg-[#F0EEF9] dark:bg-[#1E3168] text-[#2146E8] dark:text-[#3B62FF] border border-[#2146E8]/30 dark:border-[#3B62FF]/40 shadow-sm"
+                    : "bg-[#F7F6F2] dark:bg-white/5 text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-white border border-[#E5E3DC] dark:border-white/10 hover:border-[#CBD5E1]"
                 }`}
               >
-                <Sliders className="w-3.5 h-3.5 text-purple-400 shrink-0" aria-hidden="true" />
+                <Sliders className="w-3.5 h-3.5 text-[#2146E8] dark:text-[#3B62FF] shrink-0" aria-hidden="true" />
                 <span>Stylistic Tensions</span>
-                <span className="font-mono text-[10px] bg-purple-950/80 text-purple-300 px-1.5 py-0.5 rounded border border-purple-500/25 font-semibold">
+                <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded border font-semibold ${
+                  activeTab === "tensions"
+                    ? "bg-[#E8E4FF] dark:bg-[#2A4FE8]/30 text-[#2146E8] dark:text-[#3B62FF] border-[#2146E8]/20 dark:border-[#3B62FF]/30"
+                    : "bg-white dark:bg-white/10 text-[#64748B] dark:text-[#94A3B8] border-[#E5E3DC] dark:border-white/10"
+                }`}>
                   {reconciliation.tensions.length}
                 </span>
               </button>
@@ -189,15 +197,19 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
               tabIndex={activeTab === "requirements" ? 0 : -1}
               onClick={() => setActiveTab("requirements")}
               onKeyDown={(e) => handleTabKeyDown(e, "requirements")}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
                 activeTab === "requirements"
-                  ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shadow-sm"
-                  : "bg-[#14161a] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] hover:border-white/[0.12]"
+                  ? "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700/50 shadow-sm"
+                  : "bg-[#F7F6F2] dark:bg-white/5 text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-white border border-[#E5E3DC] dark:border-white/10 hover:border-[#CBD5E1]"
               }`}
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
               <span>Actionable Tasks</span>
-              <span className="font-mono text-[10px] bg-emerald-950/80 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-500/25 font-semibold">
+              <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded border font-semibold ${
+                activeTab === "requirements"
+                  ? "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700/50"
+                  : "bg-white dark:bg-white/10 text-[#64748B] dark:text-[#94A3B8] border-[#E5E3DC] dark:border-white/10"
+              }`}>
                 {reconciliation.requirements.length}
               </span>
             </button>
@@ -213,15 +225,19 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
                 tabIndex={activeTab === "ambiguities" ? 0 : -1}
                 onClick={() => setActiveTab("ambiguities")}
                 onKeyDown={(e) => handleTabKeyDown(e, "ambiguities")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
                   activeTab === "ambiguities"
-                    ? "bg-sky-500/15 text-sky-300 border border-sky-500/35 shadow-sm"
-                    : "bg-[#14161a] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] hover:border-white/[0.12]"
+                    ? "bg-[#F0EEF9] dark:bg-[#1E3168] text-[#2146E8] dark:text-[#3B62FF] border border-[#2146E8]/30 dark:border-[#3B62FF]/40 shadow-sm"
+                    : "bg-[#F7F6F2] dark:bg-white/5 text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-white border border-[#E5E3DC] dark:border-white/10 hover:border-[#CBD5E1]"
                 }`}
               >
-                <HelpCircle className="w-3.5 h-3.5 text-sky-400 shrink-0" aria-hidden="true" />
+                <HelpCircle className="w-3.5 h-3.5 text-[#2146E8] dark:text-[#3B62FF] shrink-0" aria-hidden="true" />
                 <span>Subjective Traps</span>
-                <span className="font-mono text-[10px] bg-sky-950/80 text-sky-300 px-1.5 py-0.5 rounded border border-sky-500/25 font-semibold">
+                <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded border font-semibold ${
+                  activeTab === "ambiguities"
+                    ? "bg-[#E8E4FF] dark:bg-[#2A4FE8]/30 text-[#2146E8] dark:text-[#3B62FF] border-[#2146E8]/20 dark:border-[#3B62FF]/30"
+                    : "bg-white dark:bg-white/10 text-[#64748B] dark:text-[#94A3B8] border-[#E5E3DC] dark:border-white/10"
+                }`}>
                   {reconciliation.ambiguities.length}
                 </span>
               </button>
@@ -238,15 +254,19 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
                 tabIndex={activeTab === "duplicates" ? 0 : -1}
                 onClick={() => setActiveTab("duplicates")}
                 onKeyDown={(e) => handleTabKeyDown(e, "duplicates")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer focus-ring shrink-0 ${
                   activeTab === "duplicates"
-                    ? "bg-[#1c2027] text-zinc-100 border border-white/[0.14] shadow-sm"
-                    : "bg-[#14161a] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] hover:border-white/[0.12]"
+                    ? "bg-[#F0EEF9] dark:bg-[#1E3168] text-[#2146E8] dark:text-[#3B62FF] border border-[#2146E8]/30 dark:border-[#3B62FF]/40 shadow-sm"
+                    : "bg-[#F7F6F2] dark:bg-white/5 text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-white border border-[#E5E3DC] dark:border-white/10 hover:border-[#CBD5E1]"
                 }`}
               >
-                <Layers className="w-3.5 h-3.5 text-zinc-400 shrink-0" aria-hidden="true" />
+                <Layers className="w-3.5 h-3.5 text-[#2146E8] dark:text-[#3B62FF] shrink-0" aria-hidden="true" />
                 <span>Repeated Mentions</span>
-                <span className="font-mono text-[10px] bg-[#0c0d10] text-zinc-400 px-1.5 py-0.5 rounded border border-white/[0.06] font-semibold">
+                <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded border font-semibold ${
+                  activeTab === "duplicates"
+                    ? "bg-[#E8E4FF] dark:bg-[#2A4FE8]/30 text-[#2146E8] dark:text-[#3B62FF] border-[#2146E8]/20 dark:border-[#3B62FF]/30"
+                    : "bg-white dark:bg-white/10 text-[#64748B] dark:text-[#94A3B8] border-[#E5E3DC] dark:border-white/10"
+                }`}>
                   {reconciliation.duplicates.length}
                 </span>
               </button>
@@ -259,7 +279,7 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
               <button
                 type="button"
                 onClick={onEditFeedback}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium text-zinc-300 bg-[#15181e] hover:bg-[#1d2128] border border-white/[0.08] hover:border-white/[0.14] transition-colors cursor-pointer focus-ring"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#101C3B] dark:text-[#F7F6F2] bg-white dark:bg-[#0E172F] hover:bg-[#F7F6F2] dark:hover:bg-[#15244C] border border-[#E5E3DC] dark:border-white/10 hover:border-[#CBD5E1] dark:hover:border-white/20 transition-colors cursor-pointer focus-ring"
               >
                 <span>Edit Raw Feedback</span>
               </button>
@@ -270,13 +290,13 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
                 onClick={onOpenAgent}
                 aria-pressed={isAgentOpen}
                 aria-label="Toggle Reconcile Agent"
-                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer focus-ring ${
+                className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer focus-ring ${
                   isAgentOpen
-                    ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shadow-sm"
-                    : "bg-[#15181e] text-zinc-300 hover:text-zinc-100 border border-white/[0.08] hover:border-white/[0.16]"
+                    ? "bg-[#2146E8] text-white border border-[#2146E8] shadow-sm"
+                    : "bg-[#F0EEF9] dark:bg-[#15244C] text-[#2146E8] dark:text-[#A5B4FC] hover:bg-[#E8E4FF] dark:hover:bg-[#1E3168] border border-[#2146E8]/20 dark:border-white/10"
                 }`}
               >
-                <Bot className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                <Bot className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Reconcile Agent</span>
               </button>
             )}
@@ -284,9 +304,9 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
               type="button"
               onClick={() => setIsExportOpen(true)}
               aria-label="Export revision brief and clarification email"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition-colors shadow-md shadow-emerald-500/10 cursor-pointer self-start sm:self-auto shrink-0 focus-ring"
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#2146E8] hover:bg-[#1A38BA] text-white transition-colors shadow-sm cursor-pointer self-start sm:self-auto shrink-0 focus-ring"
             >
-              <FileDown className="w-4 h-4" aria-hidden="true" />
+              <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Export Revision Brief</span>
             </button>
           </div>
@@ -304,25 +324,25 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
               className="space-y-4 focus-ring rounded-lg"
             >
               {/* Human-in-the-Loop Decision Workspace Banner */}
-              <div className="bg-amber-500/[0.04] border border-amber-500/20 rounded-xl p-4 flex items-start gap-3 text-xs leading-relaxed">
-                <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-700/30 rounded-xl p-4 flex items-start gap-3 text-xs leading-relaxed text-amber-950 dark:text-amber-200">
+                <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <strong className="text-amber-300 font-semibold block mb-0.5">
+                  <strong className="text-amber-900 dark:text-amber-300 font-semibold block mb-0.5">
                     Human-in-the-Loop Decision Principle
                   </strong>
-                  <span className="text-zinc-300">
+                  <span className="text-amber-900/80 dark:text-amber-200/80">
                     The engine flags contradictory or changed client directives for team review. In compliance with strict AI safety, the model isolates discrepancies and formulates clarifying inquiries rather than making unverified guesses about client intent.
                   </span>
                 </div>
               </div>
 
               {reconciliation.conflicts.length === 0 ? (
-                <div className="text-center py-12 bg-[#13161a] rounded-xl border border-white/[0.07] p-6 space-y-2">
-                  <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto text-emerald-400">
+                <div className="text-center py-12 bg-[#F7F6F2] dark:bg-[#080E20]/60 rounded-xl border border-[#E5E3DC] dark:border-white/10 p-6 space-y-2">
+                  <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-700 flex items-center justify-center mx-auto text-emerald-700 dark:text-emerald-300">
                     <Check className="w-4 h-4" aria-hidden="true" />
                   </div>
-                  <h4 className="text-sm font-semibold text-zinc-200">No Contradictions Detected</h4>
-                  <p className="text-xs text-zinc-400 max-w-md mx-auto">
+                  <h4 className="text-sm font-semibold text-[#101C3B] dark:text-[#F7F6F2]">No Contradictions Detected</h4>
+                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8] max-w-md mx-auto">
                     No conflicting instructions detected in this feedback batch. Directives appear sequential or compatible without opposing statements.
                   </p>
                 </div>
@@ -345,22 +365,22 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
               tabIndex={0}
               className="space-y-4 focus-ring rounded-lg"
             >
-              <div className="bg-purple-500/[0.04] border border-purple-500/20 rounded-xl p-4 flex items-start gap-3 text-xs leading-relaxed">
-                <Sliders className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="bg-[#F7F6F2] dark:bg-[#080E20]/60 border border-[#E5E3DC] dark:border-white/10 rounded-xl p-4 flex items-start gap-3 text-xs leading-relaxed text-[#101C3B] dark:text-[#F7F6F2]">
+                <Sliders className="w-4 h-4 text-[#2146E8] dark:text-[#A5B4FC] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <strong className="text-purple-300 font-semibold block mb-0.5">
+                  <strong className="text-[#101C3B] dark:text-[#F7F6F2] font-semibold block mb-0.5">
                     Design Hierarchy &amp; Stylistic Calibration
                   </strong>
-                  <span className="text-zinc-300">
+                  <span className="text-[#64748B] dark:text-[#94A3B8]">
                     Unlike hard contradictions that require mutually exclusive client choices, these reflect competing aesthetic directions that can be balanced harmoniously through deliberate visual hierarchy and design craft.
                   </span>
                 </div>
               </div>
 
               {reconciliation.tensions.length === 0 ? (
-                <div className="text-center py-12 bg-[#13161a] rounded-xl border border-white/[0.07] p-6 space-y-2">
-                  <h4 className="text-sm font-semibold text-zinc-200">No Stylistic Tensions Identified</h4>
-                  <p className="text-xs text-zinc-400 max-w-md mx-auto">
+                <div className="text-center py-12 bg-[#F7F6F2] dark:bg-[#080E20]/60 rounded-xl border border-[#E5E3DC] dark:border-white/10 p-6 space-y-2">
+                  <h4 className="text-sm font-semibold text-[#101C3B] dark:text-[#F7F6F2]">No Stylistic Tensions Identified</h4>
+                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8] max-w-md mx-auto">
                     All aesthetic preferences in this batch are aligned in a single direction.
                   </p>
                 </div>
@@ -400,11 +420,11 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
               tabIndex={0}
               className="space-y-4 focus-ring rounded-lg"
             >
-              <div className="bg-sky-500/[0.04] border border-sky-500/20 rounded-xl p-4 text-xs leading-relaxed text-zinc-300">
-                <strong className="text-sky-300 font-semibold block mb-0.5">
+              <div className="bg-[#F7F6F2] dark:bg-[#080E20]/60 border border-[#E5E3DC] dark:border-white/10 rounded-xl p-4 text-xs leading-relaxed text-[#101C3B] dark:text-[#F7F6F2]">
+                <strong className="text-[#101C3B] dark:text-[#F7F6F2] font-semibold block mb-0.5">
                   Subjective Buzzword Protection
                 </strong>
-                <span>
+                <span className="text-[#64748B] dark:text-[#94A3B8]">
                   Vague phrases like &ldquo;make it pop&rdquo; or &ldquo;clean modern look&rdquo; trigger scope creep and endless revision loops. Below are isolated phrases with concrete interpretation choices and client questions.
                 </span>
               </div>
@@ -421,11 +441,11 @@ export const ResultsContainer: React.FC<ResultsContainerProps> = ({
               tabIndex={0}
               className="space-y-4 focus-ring rounded-lg"
             >
-              <div className="bg-[#13161a] border border-white/[0.07] rounded-xl p-4 text-xs leading-relaxed text-zinc-300">
-                <strong className="text-zinc-200 font-semibold block mb-0.5">
+              <div className="bg-[#F7F6F2] dark:bg-[#080E20]/60 border border-[#E5E3DC] dark:border-white/10 rounded-xl p-4 text-xs leading-relaxed text-[#101C3B] dark:text-[#F7F6F2]">
+                <strong className="text-[#101C3B] dark:text-[#F7F6F2] font-semibold block mb-0.5">
                   Deduplication Summary
                 </strong>
-                <span>
+                <span className="text-[#64748B] dark:text-[#94A3B8]">
                   Multiple mentions across separate messages have been consolidated into single canonical work items to eliminate duplicate Jira/Linear tickets.
                 </span>
               </div>

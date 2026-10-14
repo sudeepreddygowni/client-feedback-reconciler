@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
+import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import './StaggeredMenu.css';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -11,6 +12,9 @@ export interface StaggeredMenuItem {
   ariaLabel?: string;
   link: string;
   onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  isActive?: boolean;
+  isPrimary?: boolean;
+  badge?: string;
 }
 
 export interface StaggeredMenuSocialItem {
@@ -27,6 +31,8 @@ export interface StaggeredMenuProps {
   displayItemNumbering?: boolean;
   className?: string;
   logoUrl?: string;
+  brandNode?: React.ReactNode;
+  headerActions?: React.ReactNode;
   menuButtonColor?: string;
   openMenuButtonColor?: string;
   accentColor?: string;
@@ -46,6 +52,8 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   displayItemNumbering = true,
   className,
   logoUrl,
+  brandNode,
+  headerActions,
   menuButtonColor = '#f4f4f6',
   openMenuButtonColor = '#10b981',
   accentColor = '#10b981',
@@ -431,7 +439,9 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       </div>
 
       <header className="staggered-menu-header" aria-label="Main navigation header">
-        {logoUrl ? (
+        {brandNode ? (
+          <div className="sm-brand-node">{brandNode}</div>
+        ) : logoUrl ? (
           <div className="sm-logo" aria-label="Logo">
             <img
               src={logoUrl}
@@ -450,29 +460,32 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
           <div className="sm-logo-spacer" />
         )}
 
-        <button
-          ref={toggleBtnRef}
-          className="sm-toggle"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          aria-controls="staggered-menu-panel"
-          onClick={toggleMenu}
-          type="button"
-        >
-          <span ref={textWrapRef} className="sm-toggle-textWrap" aria-hidden="true">
-            <span ref={textInnerRef} className="sm-toggle-textInner">
-              {textLines.map((l, i) => (
-                <span className="sm-toggle-line" key={i}>
-                  {l}
-                </span>
-              ))}
+        <div className="sm-header-controls flex items-center gap-3">
+          {headerActions && <div className="sm-header-actions">{headerActions}</div>}
+          <button
+            ref={toggleBtnRef}
+            className="sm-toggle"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            aria-controls="staggered-menu-panel"
+            onClick={toggleMenu}
+            type="button"
+          >
+            <span ref={textWrapRef} className="sm-toggle-textWrap" aria-hidden="true">
+              <span ref={textInnerRef} className="sm-toggle-textInner">
+                {textLines.map((l, i) => (
+                  <span className="sm-toggle-line" key={i}>
+                    {l}
+                  </span>
+                ))}
+              </span>
             </span>
-          </span>
-          <span ref={iconRef} className="sm-icon" aria-hidden="true">
-            <span ref={plusHRef} className="sm-icon-line" />
-            <span ref={plusVRef} className="sm-icon-line sm-icon-line-v" />
-          </span>
-        </button>
+            <span ref={iconRef} className="sm-icon" aria-hidden="true">
+              <span ref={plusHRef} className="sm-icon-line" />
+              <span ref={plusVRef} className="sm-icon-line sm-icon-line-v" />
+            </span>
+          </button>
+        </div>
       </header>
 
       <aside id="staggered-menu-panel" ref={panelRef} className="staggered-menu-panel" aria-hidden={!open}>
@@ -482,9 +495,10 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
               items.map((it, idx) => (
                 <li className="sm-panel-itemWrap" key={it.label + idx}>
                   <a
-                    className="sm-panel-item"
+                    className={`sm-panel-item ${it.isActive ? 'sm-item-active' : ''} ${it.isPrimary ? 'sm-item-primary' : ''}`}
                     href={it.link}
                     aria-label={it.ariaLabel}
+                    aria-current={it.isActive ? 'page' : undefined}
                     data-index={idx + 1}
                     onClick={(e) => {
                       if (it.onClick) {
@@ -493,7 +507,14 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                       closeMenu();
                     }}
                   >
-                    <span className="sm-panel-itemLabel">{it.label}</span>
+                    <span className="sm-panel-itemLabel">
+                      {it.label}
+                      {it.badge && (
+                        <span className="sm-badge ml-2.5 text-[11px] font-mono tracking-wider uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 align-middle inline-block">
+                          {it.badge}
+                        </span>
+                      )}
+                    </span>
                   </a>
                 </li>
               ))
@@ -520,6 +541,11 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
               </ul>
             </div>
           )}
+
+          {/* Theme Switcher in Navigation Drawer */}
+          <div className="mt-8 pt-6 border-t border-white/10">
+            <ThemeSwitcher variant="drawer" />
+          </div>
         </div>
       </aside>
     </div>

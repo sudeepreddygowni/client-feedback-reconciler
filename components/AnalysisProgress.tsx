@@ -80,45 +80,45 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
       role="region"
       aria-label="Reconciliation Progress"
       aria-busy={!isCancelled && status !== "error"}
-      className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-2xl my-6 space-y-5"
+      className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-5 sm:p-6 shadow-sm my-6 space-y-5 text-[#101C3B] dark:text-[#F7F6F2]"
     >
       <span className="sr-only">
         Reconciliation analysis in progress. {contextual.headline}. Elapsed time: {displayElapsed.toFixed(1)} seconds.
       </span>
 
       {/* 1. Header Bar: Engine Status & Overall Elapsed Metric */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-white/[0.06] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-[#E5E3DC] dark:border-white/10 pb-4">
         <div className="flex items-start gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#15181e] border border-white/[0.1] flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
-            <Activity className={`w-4 h-4 ${isCancelled ? "text-amber-400" : isSuccess ? "text-emerald-400" : "animate-pulse-subtle"}`} aria-hidden="true" />
+          <div className="w-8 h-8 rounded-lg bg-[#F0EEF9] dark:bg-[#1E3168]/60 border border-[#2146E8]/20 dark:border-[#3B62FF]/30 flex items-center justify-center text-[#2146E8] dark:text-[#90B0FF] shrink-0 mt-0.5">
+            <Activity className={`w-4 h-4 ${isCancelled ? "text-amber-600 dark:text-amber-400" : isSuccess ? "text-[#2146E8] dark:text-[#3B62FF]" : "animate-pulse-subtle"}`} aria-hidden="true" />
           </div>
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-xs font-semibold text-zinc-100 uppercase tracking-wider font-mono">
+              <h3 className="text-xs font-semibold text-[#101C3B] dark:text-[#F7F6F2] uppercase tracking-wider font-mono">
                 {contextual.headline}
               </h3>
               <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-medium border ${
                 isCancelled
-                  ? "bg-amber-500/10 text-amber-300 border-amber-500/25"
+                  ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-700"
                   : isCancelling
-                  ? "bg-rose-500/10 text-rose-300 border-rose-500/25"
+                  ? "bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-700"
                   : isSuccess
-                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-                  : "bg-emerald-500/10 text-emerald-300 border-emerald-500/25"
+                  ? "bg-[#F0EEF9] dark:bg-[#1E3168]/60 text-[#2146E8] dark:text-[#90B0FF] border-[#2146E8]/30 dark:border-[#3B62FF]/40 font-semibold"
+                  : "bg-[#F0EEF9] dark:bg-[#1E3168]/60 text-[#2146E8] dark:text-[#90B0FF] border-[#2146E8]/20 dark:border-[#3B62FF]/30"
               }`}>
                 {contextual.badgeText}
               </span>
             </div>
-            <p className="text-[11px] text-zinc-400 leading-relaxed">
+            <p className="text-[11px] text-[#5A6578] dark:text-[#94A3B8] leading-relaxed">
               {contextual.stageSubtitle}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3 text-xs font-mono self-start sm:self-center shrink-0">
-          <div className="flex items-center gap-1.5 text-zinc-400">
-            <span className="text-zinc-500">ELAPSED:</span>
-            <span className="text-emerald-400 font-semibold" aria-hidden="true">
+          <div className="flex items-center gap-1.5 text-[#5A6578] dark:text-[#94A3B8]">
+            <span className="text-[#94A3B8] dark:text-zinc-500">ELAPSED:</span>
+            <span className="text-[#101C3B] dark:text-[#F7F6F2] font-semibold" aria-hidden="true">
               {displayElapsed.toFixed(1)}s
             </span>
           </div>
@@ -131,8 +131,8 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
               aria-label={isCancelling ? "Cancelling reconciliation" : "Cancel active reconciliation"}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] transition focus-ring ${
                 isCancelling
-                  ? "bg-amber-500/10 text-amber-300 border border-amber-500/30 cursor-wait"
-                  : "bg-[#16181f] hover:bg-rose-500/15 border border-white/[0.08] hover:border-rose-500/30 text-zinc-400 hover:text-rose-300 cursor-pointer"
+                  ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-700 cursor-wait"
+                  : "bg-[#FAF9F5] dark:bg-[#15244C] hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-[#E5E3DC] dark:border-white/10 hover:border-rose-300 text-[#5A6578] dark:text-[#94A3B8] hover:text-rose-700 dark:hover:text-rose-300 cursor-pointer"
               }`}
             >
               <X className="w-3 h-3" aria-hidden="true" />
@@ -144,23 +144,23 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
 
       {/* 2. Compact Context Summary: Real Input Statistics */}
       {context && (
-        <div className="bg-[#121419] border border-white/[0.05] rounded-lg px-3.5 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-mono text-zinc-300">
-          <div className="flex items-center gap-1.5 text-zinc-400">
-            <span className="text-zinc-500">Input Tier:</span>
-            <span className="text-emerald-400 font-medium px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+        <div className="bg-[#FAF9F5] dark:bg-[#080E20]/60 border border-[#E5E3DC] dark:border-white/10 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-mono text-[#101C3B] dark:text-[#F7F6F2]">
+          <div className="flex items-center gap-1.5 text-[#5A6578] dark:text-[#94A3B8]">
+            <span className="text-[#94A3B8] dark:text-zinc-500">Input Tier:</span>
+            <span className="text-[#2146E8] dark:text-[#A5B4FC] font-medium px-1.5 py-0.5 rounded bg-[#F0EEF9] dark:bg-[#15244C] border border-[#2146E8]/20 dark:border-white/10">
               {context.inputSize.label}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <FileText className="w-3 h-3 text-zinc-500" aria-hidden="true" />
+            <FileText className="w-3 h-3 text-[#5A6578] dark:text-[#94A3B8]" aria-hidden="true" />
             <span>{context.characterCount.toLocaleString()} chars</span>
-            <span className="text-zinc-600">•</span>
+            <span className="text-[#94A3B8] dark:text-zinc-500">•</span>
             <span>{context.wordCount.toLocaleString()} words</span>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <Layers className="w-3 h-3 text-zinc-500" aria-hidden="true" />
+            <Layers className="w-3 h-3 text-[#5A6578] dark:text-[#94A3B8]" aria-hidden="true" />
             <span>
               {context.hasDistinctMessages
                 ? `${context.messageCount} discrete messages`
@@ -169,17 +169,17 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
           </div>
 
           {context.attachmentCount > 0 && (
-            <div className="flex items-center gap-1.5 text-zinc-300">
-              <Paperclip className="w-3 h-3 text-zinc-500" aria-hidden="true" />
+            <div className="flex items-center gap-1.5 text-[#101C3B] dark:text-[#F7F6F2]">
+              <Paperclip className="w-3 h-3 text-[#5A6578] dark:text-[#94A3B8]" aria-hidden="true" />
               <span>{context.attachmentSummary.summaryLabel}</span>
             </div>
           )}
 
-          <div className="ml-auto hidden md:flex items-center gap-1 text-zinc-400">
-            <span className="text-zinc-500">Model:</span>
-            <span className="text-zinc-300">{context.selectedModelLabel}</span>
+          <div className="ml-auto hidden md:flex items-center gap-1 text-[#5A6578] dark:text-[#94A3B8]">
+            <span className="text-[#94A3B8] dark:text-zinc-500">Model:</span>
+            <span className="text-[#101C3B] dark:text-[#F7F6F2]">{context.selectedModelLabel}</span>
             {fallbackUsed && modelUsed && (
-              <span className="text-amber-400 text-[10px]">(failover: {modelUsed})</span>
+              <span className="text-amber-600 dark:text-amber-400 text-[10px]">(failover: {modelUsed})</span>
             )}
           </div>
         </div>
@@ -189,11 +189,11 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
       <div
         role="group"
         aria-label="Reconciliation Workflow Stages"
-        className="bg-[#111318] border border-white/[0.06] rounded-xl p-3 sm:p-4"
+        className="bg-[#FAF9F5] dark:bg-[#080E20]/60 border border-[#E5E3DC] dark:border-white/10 rounded-xl p-3 sm:p-4"
       >
         {/* Mobile Vertical Stepper (< sm) */}
         <div className="sm:hidden space-y-2 py-1">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold mb-2">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-[#5A6578] dark:text-[#94A3B8] font-semibold mb-2">
             Reconciliation Pipeline Steps
           </div>
           {RECONCILIATION_WORKFLOW_STAGES.map((stage) => {
@@ -206,31 +206,31 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
                 key={stage.id}
                 className={`flex items-center justify-between p-2 rounded-lg text-xs font-mono transition-colors ${
                   isActive
-                    ? "bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-medium"
+                    ? "bg-[#F0EEF9] dark:bg-[#15244C] border border-[#2146E8]/30 dark:border-[#3B62FF]/40 text-[#2146E8] dark:text-[#F7F6F2] font-medium"
                     : isDone
-                    ? "text-zinc-300"
-                    : "text-zinc-400"
+                    ? "text-[#101C3B] dark:text-[#F7F6F2]"
+                    : "text-[#94A3B8] dark:text-zinc-500"
                 }`}
                 aria-current={isActive ? "step" : undefined}
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="text-[10px] text-zinc-400">0{stage.stageNumber}</span>
-                  <span className={isActive ? "text-emerald-200 font-semibold font-sans" : "font-sans"}>
+                  <span className="text-[10px] text-[#5A6578] dark:text-[#94A3B8]">0{stage.stageNumber}</span>
+                  <span className={isActive ? "text-[#2146E8] dark:text-[#A5B4FC] font-semibold font-sans" : "font-sans"}>
                     {stage.name}
                   </span>
                 </div>
                 <div className="shrink-0 flex items-center">
                   {isDone ? (
-                    <span className="text-emerald-400 font-bold flex items-center gap-1 text-[11px]">
+                    <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1 text-[11px]">
                       <Check className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
                   ) : isActive ? (
-                    <span className="flex items-center gap-1 text-[11px] text-emerald-400 font-semibold animate-pulse-subtle">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block" />
+                    <span className="flex items-center gap-1 text-[11px] text-[#2146E8] dark:text-[#A5B4FC] font-semibold animate-pulse-subtle">
+                      <span className="w-2 h-2 rounded-full bg-[#2146E8] dark:bg-[#3B62FF] animate-ping inline-block" />
                       <span>in progress</span>
                     </span>
                   ) : (
-                    <span className="text-zinc-600 text-[11px]">&bull;</span>
+                    <span className="text-[#94A3B8] dark:text-zinc-500 text-[11px]">&bull;</span>
                   )}
                 </div>
               </div>
@@ -257,17 +257,17 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
                       stage.stageNumber === 1
                         ? "invisible"
                         : isDone || isActive
-                        ? "bg-emerald-500/50"
-                        : "bg-white/[0.06]"
+                        ? "bg-[#2146E8]/40 dark:bg-[#3B62FF]/40"
+                        : "bg-[#E5E3DC] dark:bg-white/10"
                     }`}
                   />
                   <div
                     className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-[11px] font-mono shrink-0 font-medium transition-all ${
                       isDone
-                        ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
+                        ? "bg-[#F0EEF9] dark:bg-[#15244C] text-[#2146E8] dark:text-[#A5B4FC] border border-[#2146E8]/40 dark:border-[#3B62FF]/40"
                         : isActive
-                        ? "bg-emerald-500 text-black border border-emerald-400 font-bold shadow-[0_0_12px_rgba(16,185,129,0.35)]"
-                        : "bg-[#181a20] text-zinc-500 border border-white/[0.06]"
+                        ? "bg-[#2146E8] dark:bg-[#3B62FF] text-white border border-[#2146E8] dark:border-[#3B62FF] font-bold shadow-sm"
+                        : "bg-white dark:bg-[#0E172F] text-[#94A3B8] dark:text-zinc-500 border border-[#E5E3DC] dark:border-white/10"
                     }`}
                   >
                     {isDone ? (
@@ -281,8 +281,8 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
                       stage.stageNumber === 5
                         ? "invisible"
                         : isDone
-                        ? "bg-emerald-500/50"
-                        : "bg-white/[0.06]"
+                        ? "bg-[#2146E8]/40 dark:bg-[#3B62FF]/40"
+                        : "bg-[#E5E3DC] dark:bg-white/10"
                     }`}
                   />
                 </div>
@@ -290,10 +290,10 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
                   <p
                     className={`text-[10px] sm:text-xs font-mono font-medium truncate sm:whitespace-normal leading-tight ${
                       isActive
-                        ? "text-emerald-300"
+                        ? "text-[#2146E8] dark:text-[#A5B4FC] font-semibold"
                         : isDone
-                        ? "text-zinc-300"
-                        : "text-zinc-500"
+                        ? "text-[#101C3B] dark:text-[#F7F6F2]"
+                        : "text-[#94A3B8] dark:text-zinc-500"
                     }`}
                   >
                     {stage.shortName}
@@ -307,7 +307,7 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
 
       {/* 4. Prominent React Bits ThoughtLine & Sweep Bar */}
       <div className="space-y-3">
-        <div className="bg-[#13151b] border border-emerald-500/20 rounded-xl p-4 sm:p-5 shadow-lg">
+        <div className="bg-[#FAF9F5] dark:bg-[#080E20]/60 border border-[#E5E3DC] dark:border-white/10 rounded-xl p-4 sm:p-5 shadow-sm">
           <ReconciliationThoughtLine
             status={status}
             context={context}
@@ -323,11 +323,11 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
 
         {/* Sweep / Completion Bar */}
         {!isCancelled && (
-          <div className="w-full h-1.5 bg-[#090a0d] rounded-full overflow-hidden border border-white/[0.05] relative">
+          <div className="w-full h-1.5 bg-[#E5E3DC] dark:bg-white/10 rounded-full overflow-hidden border border-[#E5E3DC] dark:border-white/10 relative">
             {isSuccess ? (
-              <div className="w-full h-full bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+              <div className="w-full h-full bg-emerald-500 rounded-full shadow-sm" />
             ) : (
-              <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-emerald-400 to-transparent rounded-full animate-indeterminate" />
+              <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-[#2146E8] dark:via-[#3B62FF] to-transparent rounded-full animate-indeterminate" />
             )}
           </div>
         )}
@@ -335,44 +335,44 @@ export const AnalysisProgress: React.FC<AnalysisProgressProps> = ({
 
       {/* 5. Operational Telemetry: Truthful Architecture Parameters */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-        <div className="bg-[#121418] border border-white/[0.05] rounded-lg p-3 space-y-1">
-          <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase text-zinc-400 font-medium">
-            <Cpu className="w-3 h-3 text-emerald-400" aria-hidden="true" />
+        <div className="bg-[#FAF9F5] dark:bg-[#080E20]/60 border border-[#E5E3DC] dark:border-white/10 rounded-xl p-3 space-y-1">
+          <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase text-[#5A6578] dark:text-[#94A3B8] font-medium">
+            <Cpu className="w-3 h-3 text-[#2146E8] dark:text-[#A5B4FC]" aria-hidden="true" />
             <span>Requested Model</span>
           </div>
-          <p className="text-xs text-zinc-200 font-mono font-medium">
+          <p className="text-xs text-[#101C3B] dark:text-[#F7F6F2] font-mono font-medium">
             {context?.selectedModelLabel || requestedModel.displayName}
           </p>
-          <p className="text-[10px] text-zinc-500">
+          <p className="text-[10px] text-[#5A6578] dark:text-[#94A3B8]">
             {fallbackUsed && modelUsed
               ? `Failover active: ${modelUsed}`
               : "Attempt #1 target • Automated failover configured"}
           </p>
         </div>
 
-        <div className="bg-[#121418] border border-white/[0.05] rounded-lg p-3 space-y-1">
-          <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase text-zinc-400 font-medium">
-            <ShieldCheck className="w-3 h-3 text-emerald-400" aria-hidden="true" />
+        <div className="bg-[#FAF9F5] dark:bg-[#080E20]/60 border border-[#E5E3DC] dark:border-white/10 rounded-xl p-3 space-y-1">
+          <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase text-[#5A6578] dark:text-[#94A3B8] font-medium">
+            <ShieldCheck className="w-3 h-3 text-[#2146E8] dark:text-[#A5B4FC]" aria-hidden="true" />
             <span>Schema Boundary</span>
           </div>
-          <p className="text-xs text-zinc-200 font-mono font-medium">Zod Deterministic</p>
-          <p className="text-[10px] text-zinc-500">Strict structural validation</p>
+          <p className="text-xs text-[#101C3B] dark:text-[#F7F6F2] font-mono font-medium">Zod Deterministic</p>
+          <p className="text-[10px] text-[#5A6578] dark:text-[#94A3B8]">Strict structural validation</p>
         </div>
 
-        <div className="bg-[#121418] border border-white/[0.05] rounded-lg p-3 space-y-1">
-          <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase text-zinc-400 font-medium">
-            <Scale className="w-3 h-3 text-emerald-400" aria-hidden="true" />
+        <div className="bg-[#FAF9F5] dark:bg-[#080E20]/60 border border-[#E5E3DC] dark:border-white/10 rounded-xl p-3 space-y-1">
+          <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase text-[#5A6578] dark:text-[#94A3B8] font-medium">
+            <Scale className="w-3 h-3 text-[#2146E8] dark:text-[#A5B4FC]" aria-hidden="true" />
             <span>Audit Policy</span>
           </div>
-          <p className="text-xs text-zinc-200 font-mono font-medium">Human-in-the-Loop</p>
-          <p className="text-[10px] text-zinc-500">No silent winners chosen</p>
+          <p className="text-xs text-[#101C3B] dark:text-[#F7F6F2] font-mono font-medium">Human-in-the-Loop</p>
+          <p className="text-[10px] text-[#5A6578] dark:text-[#94A3B8]">No silent winners chosen</p>
         </div>
       </div>
 
       {/* 6. Product Truth Guidance Callout */}
-      <div className="bg-[#090a0d] border border-white/[0.06] rounded-lg p-3 text-[11px] text-zinc-400 flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-mono">
+      <div className="bg-[#FAF9F5] dark:bg-[#080E20]/60 border border-[#E5E3DC] dark:border-white/10 rounded-xl p-3 text-[11px] text-[#5A6578] dark:text-[#94A3B8] flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-mono">
         <span>Pipeline evaluates feedback for requirements, conflicts, stylistic tensions, duplicates, and ambiguities.</span>
-        <span className="text-zinc-600 hidden md:inline">NO SILENT WINNERS CHOSEN</span>
+        <span className="text-[#94A3B8] dark:text-zinc-500 hidden md:inline">NO SILENT WINNERS CHOSEN</span>
       </div>
     </div>
   );

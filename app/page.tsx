@@ -1,15 +1,15 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Header } from "@/components/Header";
+import Link from "next/link";
+import { StaggeredMenu, StaggeredMenuItem } from "@/components/reactbits/StaggeredMenu";
+import { gsap } from "gsap";
 import { FeedbackInput } from "@/components/FeedbackInput";
 import { AnalysisProgress } from "@/components/AnalysisProgress";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { ResultsContainer } from "@/components/results/ResultsContainer";
-import { StaggeredMenu } from "@/components/StaggeredMenu";
 import { Footer } from "@/components/Footer";
-import { INFORMATIONAL_NAV_ITEMS, STAGGERED_SOCIAL_ITEMS } from "@/lib/navigation";
-import { ScrollReveal } from "@/components/ScrollReveal";
+import { DEMO_PRESETS } from "@/lib/presets";
 import { ReconciledFeedback } from "@/lib/schemas/reconciliation";
 import { ReconciliationLifecycleStatus } from "@/lib/reconciliationTrace";
 import { storage } from "@/lib/storage/localStorageAdapter";
@@ -20,6 +20,7 @@ import { ArrowLeft, RotateCcw, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/lib/toastContext";
 import { ReconcileAgentLauncher } from "@/components/copilot/ReconcileAgentLauncher";
 import { CopilotPanel } from "@/components/copilot/CopilotPanel";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 
 export default function Home() {
   const { showToast } = useToast();
@@ -449,6 +450,59 @@ export default function Home() {
     }
   };
 
+  const [activeSection, setActiveSection] = useState("prologue");
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  // Track active section and scroll state on scroll
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sectionIds = ["prologue", "problem", "how-it-works", "workspace", "philosophy", "limitations"];
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 40);
+      const scrollPos = window.scrollY + 200;
+      for (let i = sectionIds.length - 1; i >= 0; i--) {
+        const el = document.getElementById(sectionIds[i]);
+        if (el && el.offsetTop <= scrollPos) {
+          setActiveSection(sectionIds[i]);
+          break;
+        }
+      }
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // GSAP hero headline and cards entrance animation
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".hero-meta",
+        { opacity: 0, y: 15 },
+        { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" }
+      );
+      gsap.fromTo(
+        ".hero-headline-1",
+        { opacity: 0, y: 35 },
+        { opacity: 1, y: 0, duration: 0.85, delay: 0.1, ease: "power3.out" }
+      );
+      gsap.fromTo(
+        ".hero-headline-2",
+        { opacity: 0, y: 35 },
+        { opacity: 1, y: 0, duration: 0.85, delay: 0.22, ease: "power3.out" }
+      );
+      gsap.fromTo(
+        ".hero-cobalt-block",
+        { opacity: 0, y: 25, scale: 0.98 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.85, delay: 0.35, ease: "power2.out" }
+      );
+    });
+    return () => ctx.revert();
+  }, [reconciliation]);
+
   const navigateToSection = (sectionId: string) => {
     if (reconciliation) {
       setReconciliation(null);
@@ -464,54 +518,163 @@ export default function Home() {
     navigateToSection("workspace");
   };
 
-  return (
-    <div className="min-h-screen flex flex-col bg-[#090a0d] text-zinc-100 selection:bg-emerald-500/20 selection:text-emerald-300">
-      <Header
-        hasResults={Boolean(reconciliation)}
-        onReset={handleReset}
-        onNavigate={navigateToSection}
-      />
+  const menuItems: StaggeredMenuItem[] = [
+    {
+      label: "Overview",
+      ariaLabel: "Overview - Landing page introduction",
+      link: "#prologue",
+      isActive: activeSection === "prologue",
+      onClick: (e) => {
+        e.preventDefault();
+        navigateToSection("prologue");
+      },
+    },
+    {
+      label: "The Problem",
+      ariaLabel: "The Problem - Why fragmented feedback creates confusion",
+      link: "#problem",
+      isActive: activeSection === "problem",
+      onClick: (e) => {
+        e.preventDefault();
+        navigateToSection("problem");
+      },
+    },
+    {
+      label: "How It Works",
+      ariaLabel: "How It Works - The 5-stage reconciliation pipeline",
+      link: "#how-it-works",
+      isActive: activeSection === "how-it-works",
+      onClick: (e) => {
+        e.preventDefault();
+        navigateToSection("how-it-works");
+      },
+    },
+    {
+      label: "Workspace",
+      ariaLabel: "Workspace - Jump directly to the functional reconciliation interface",
+      link: "#workspace",
+      isActive: activeSection === "workspace",
+      isPrimary: true,
+      badge: "Tool",
+      onClick: (e) => {
+        e.preventDefault();
+        scrollToWorkspace();
+      },
+    },
+    {
+      label: "Why This Exists",
+      ariaLabel: "Why This Exists - Human-in-the-loop philosophy",
+      link: "#philosophy",
+      isActive: activeSection === "philosophy",
+      onClick: (e) => {
+        e.preventDefault();
+        navigateToSection("philosophy");
+      },
+    },
+    {
+      label: "Limitations",
+      ariaLabel: "Limitations - What the system can and cannot determine",
+      link: "#limitations",
+      isActive: activeSection === "limitations",
+      onClick: (e) => {
+        e.preventDefault();
+        navigateToSection("limitations");
+      },
+    },
+  ];
 
+  const socialItems = [
+    { label: "Project Brief (/brief)", link: "/brief" },
+    { label: "FAQ (/faq)", link: "/faq" },
+    { label: "YIIC 8.0 Scaler Track", link: "https://scaler.com" },
+    { label: "Google Gemini 2.5", link: "https://ai.google.dev" },
+  ];
+
+  const brandElement = (
+    <a
+      href="#prologue"
+      onClick={(e) => {
+        e.preventDefault();
+        navigateToSection("prologue");
+      }}
+      className={`inline-flex items-center gap-2.5 transition-all duration-200 focus-ring group ${
+        isScrolled
+          ? "px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-[#0E172F]/90 backdrop-blur-md border border-[#E5E3DC] dark:border-white/10 text-[#101C3B] dark:text-[#F7F6F2] shadow-sm"
+          : "px-1 py-1 text-[#101C3B] dark:text-[#F7F6F2]"
+      }`}
+      aria-label="Client Feedback Reconciler - return to overview"
+    >
+      <img
+        src="/brand/fluid-symbol-transparent.png"
+        alt="Client Feedback Reconciler brand symbol"
+        className="w-6 h-6 object-contain group-hover:scale-105 transition-transform"
+      />
+      <span className="text-xs sm:text-sm font-display font-bold tracking-tight uppercase text-[#101C3B] dark:text-[#F7F6F2]">
+        Client Feedback Reconciler
+      </span>
+    </a>
+  );
+
+  const headerActions = (
+    <div className="flex items-center gap-2 sm:gap-2.5">
+      <ThemeSwitcher variant="compact" />
+      <button
+        type="button"
+        onClick={scrollToWorkspace}
+        className={`hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm cursor-pointer focus-ring ${
+          isScrolled
+            ? "text-white bg-[#2146E8] hover:bg-[#1A38BF]"
+            : "text-[#101C3B] bg-[#C8F44D] hover:bg-[#B6E838]"
+        }`}
+        aria-label="Jump directly to reconciliation workspace"
+      >
+        <span>Reconcile</span>
+        <span aria-hidden="true">&rarr;</span>
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2] dark:bg-[#080E20] text-[#101C3B] dark:text-[#F7F6F2] selection:bg-[#2146E8]/15 selection:text-[#2146E8] transition-colors duration-200">
       <StaggeredMenu
         position="right"
         isFixed={true}
-        items={INFORMATIONAL_NAV_ITEMS}
-        socialItems={STAGGERED_SOCIAL_ITEMS}
         displaySocials={true}
         displayItemNumbering={true}
-        menuButtonColor="#f4f4f6"
-        openMenuButtonColor="#10b981"
-        changeMenuColorOnOpen={true}
-        colors={['#14161d', '#10b981']}
-        accentColor="#10b981"
+        accentColor="#2146E8"
+        colors={["#101C3B", "#2146E8"]}
+        brandNode={brandElement}
+        headerActions={headerActions}
+        items={menuItems}
+        socialItems={socialItems}
       />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 pb-8 sm:py-6 space-y-10 sm:space-y-16">
+      <main className="flex-1 w-full flex flex-col">
         {/* Results View (when reconciliation is active) */}
         {reconciliation ? (
-          <div id="results-view" className="space-y-6 pt-2">
+          <div id="results-view" className="max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-24 pb-8 sm:py-24 space-y-6">
             {/* Top Results Navigation Bar (Tablet md+ and Desktop lg+) */}
-            <div className="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#0f1115] border border-white/[0.08] rounded-xl px-4 sm:px-5 py-3 shadow-md no-print">
+            <div className="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-xl px-4 sm:px-5 py-3 shadow-sm no-print">
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleEditFeedback}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 bg-[#15181e] hover:bg-[#1f232b] border border-white/[0.08] hover:border-white/[0.16] transition-colors cursor-pointer focus-ring"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#101C3B] dark:text-[#F7F6F2] bg-[#F7F6F2] dark:bg-[#15244C] hover:bg-[#EBE8DF] dark:hover:bg-[#1E3168] border border-[#E5E3DC] dark:border-white/10 transition-colors cursor-pointer focus-ring"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Edit Raw Feedback</span>
                 </button>
-                <span className="text-zinc-600 hidden sm:inline" aria-hidden="true">&bull;</span>
-                <span className="text-xs font-mono text-zinc-400 truncate max-w-xs">
+                <span className="text-[#94A3B8] dark:text-zinc-600 hidden sm:inline" aria-hidden="true">&bull;</span>
+                <span className="text-xs font-mono text-[#5A6578] dark:text-[#94A3B8] truncate max-w-xs">
                   {projectContext || "Feedback Batch Analysis"}
                 </span>
                 {lastMeta?.modelUsed && (
                   <>
-                    <span className="text-zinc-600 hidden md:inline" aria-hidden="true">&bull;</span>
-                    <span className="text-xs font-mono text-emerald-400 hidden md:inline">
+                    <span className="text-[#94A3B8] dark:text-zinc-600 hidden md:inline" aria-hidden="true">&bull;</span>
+                    <span className="text-xs font-mono text-[#2146E8] dark:text-[#3B62FF] hidden md:inline">
                       Model: {lastMeta.modelUsed}
                       {lastMeta.fallbackUsed && (
-                        <span className="text-amber-400 ml-1.5">(Fallback from {lastMeta.modelRequested})</span>
+                        <span className="text-[#E7A53D] dark:text-[#F59E0B] ml-1.5">(Fallback from {lastMeta.modelRequested})</span>
                       )}
                     </span>
                   </>
@@ -522,7 +685,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 bg-transparent hover:bg-zinc-800/60 border border-white/[0.06] transition-colors cursor-pointer focus-ring"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#5A6578] dark:text-zinc-300 hover:text-[#101C3B] dark:hover:text-white bg-transparent hover:bg-[#F7F6F2] dark:hover:bg-white/5 border border-[#E5E3DC] dark:border-white/10 transition-colors cursor-pointer focus-ring"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Start New Batch</span>
@@ -548,15 +711,15 @@ export default function Home() {
             </div>
 
             {/* Mobile Completed Status Banner (< 768px) */}
-            <div className="md:hidden flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#0f1115] border border-white/[0.08] text-xs font-mono shadow-sm">
+            <div className="md:hidden flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 text-xs font-mono shadow-sm">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
-                <span className="text-zinc-200 font-medium">Reconciled</span>
+                <span className="w-2 h-2 rounded-full bg-[#159B76]" aria-hidden="true" />
+                <span className="text-[#101C3B] dark:text-[#F7F6F2] font-medium">Reconciled</span>
                 {analysisDuration != null && (
-                  <span className="text-zinc-500">({analysisDuration}s)</span>
+                  <span className="text-[#5A6578] dark:text-[#94A3B8]">({analysisDuration}s)</span>
                 )}
               </div>
-              <span className="text-[10px] text-emerald-400 font-medium bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+              <span className="text-[10px] text-[#159B76] font-medium bg-[#E8F7F2] dark:bg-[#159B76]/15 px-2 py-0.5 rounded border border-[#159B76]/30">
                 Stage 5/5 Complete
               </span>
             </div>
@@ -573,73 +736,126 @@ export default function Home() {
             />
           </div>
         ) : (
-          <>
+          <div className="w-full flex flex-col">
             {/* ======================================================== */}
-            {/* SECTION 01 — OPENING ATMOSPHERE                          */}
+            {/* 00 / HERO — NATURE × EDITORIAL × GRAPHIC CONFIDENCE      */}
             {/* ======================================================== */}
-            <section id="prologue" className="pt-4 sm:pt-8 pb-16 sm:pb-24 border-b border-white/[0.06] scroll-mt-24">
-              <div className="flex flex-col space-y-8 sm:space-y-12">
-                <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  <span className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                    <span>01 / Prologue</span>
-                  </span>
-                  <span>Authentic Client Threads &bull; Temporal Directives</span>
-                </div>
+            <section
+              id="prologue"
+              className="relative w-full min-h-[96vh] lg:min-h-screen flex flex-col justify-between overflow-hidden bg-[#F7F6F2] dark:bg-[#080E20] text-[#101C3B] dark:text-[#F7F6F2] pt-28 sm:pt-36 pb-16 sm:pb-20 px-4 sm:px-8 lg:px-14 scroll-mt-0 transition-colors duration-200"
+            >
+              {/* Full-bleed Alpine Dawn Landscape with Natural Color Grading */}
+              <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+                <img
+                  src="/images/hero-alpine-dawn.jpg"
+                  alt="Alpine dawn mountain landscape"
+                  className="hero-landscape-img w-full h-full object-cover object-[center_62%] sm:object-[center_60%] lg:object-[center_55%] scale-100 transition-all duration-300"
+                />
+                {/* Intentional sky exposure: subtle, transparent top breathing gradient for immaculate legibility */}
+                <div className="absolute inset-0 bg-gradient-to-b from-[#F7F6F2]/30 dark:from-[#080E20]/40 via-transparent to-transparent pointer-events-none" />
+                {/* Seamless subtle lower seam feathering into section background */}
+                <div className="absolute bottom-0 inset-x-0 h-10 sm:h-14 bg-gradient-to-t from-[#F7F6F2] dark:from-[#080E20] to-transparent pointer-events-none" />
+              </div>
 
-                <div className="max-w-4xl space-y-4">
-                  <h1 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-zinc-100 leading-[1.08] font-sans">
-                    Client feedback is rarely a single instruction.
-                  </h1>
-                  <p className="text-sm sm:text-base text-zinc-400 max-w-2xl font-normal leading-relaxed">
-                    It arrives across fragmented channels at all hours. Unorganized, overlapping, and constantly revising itself.
-                  </p>
-                </div>
-
-                {/* Static Fine-Art Opening Visual */}
-                <div className="relative rounded-xl overflow-hidden border border-white/[0.08] bg-[#0f1115] shadow-2xl aspect-[16/9] max-h-[520px]">
-                  <img
-                    src="/images/opening_atmosphere.jpg"
-                    alt="Architectural still life of scattered revision notes, drafts, and typography studies"
-                    className="w-full h-full object-cover object-center filter brightness-[0.92] contrast-[1.05]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#090a0d] via-transparent to-transparent opacity-80" />
-                  <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 flex items-center gap-3 font-mono text-[10px] sm:text-xs text-zinc-300 tracking-wider">
-                    <span className="px-2 py-0.5 rounded bg-black/70 backdrop-blur-md border border-white/10">
-                      FIG. 01 — UNSTRUCTURED DIRECTIVES IN FLUX
+              {/* Asymmetric Editorial Header Structure */}
+              <div className="relative z-10 max-w-7xl w-full mx-auto flex-1 flex flex-col justify-between">
+                
+                {/* Top Discipline Tag / Chapter Indicator */}
+                <div className="hero-meta flex items-center justify-between text-xs font-mono text-[#101C3B]/80 dark:text-zinc-300 pt-2 pb-6">
+                  <div className="inline-flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
+                    <span className="uppercase font-semibold tracking-widest text-[#101C3B] dark:text-white">
+                      01 // Editorial Reconciliation System
                     </span>
                   </div>
+                  <span className="hidden sm:inline font-mono text-[11px] text-[#101C3B]/60 dark:text-zinc-400 tracking-wider">
+                    HUMAN-IN-THE-LOOP &bull; ZOD SCHEMA GUARANTEE
+                  </span>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 text-xs font-mono text-zinc-400">
-                  <span>EXPLORE THE ANATOMY OF FEEDBACK BREAKDOWN</span>
-                  <a
-                    href="#problem"
-                    className="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 transition-colors focus-ring rounded"
-                  >
-                    <span>Read the thesis</span>
-                    <span aria-hidden="true">&darr;</span>
-                  </a>
+                {/* Monumental Asymmetric Editorial Typography */}
+                <div className="my-auto py-6 sm:py-8 lg:py-12 flex flex-col items-start text-left">
+                  <h1 className="hero-headline select-none">
+                    <span className="hero-headline-1 block font-display font-extrabold text-4xl sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.75rem] leading-[0.92] tracking-[-0.03em] uppercase text-[#101C3B] dark:text-[#F7F6F2]">
+                      Too Many Words.
+                    </span>
+                    <span className="hero-headline-2 block mt-2 sm:mt-3 md:mt-4">
+                      <span className="font-display font-extrabold text-4xl sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.75rem] leading-[0.92] tracking-[-0.03em] uppercase text-[#101C3B] dark:text-[#F7F6F2]">
+                        One Clear{" "}
+                      </span>
+                      <span className="font-editorial italic font-normal text-5xl sm:text-7xl md:text-8xl lg:text-[6.5rem] xl:text-[8rem] leading-[0.88] text-[#2146E8] dark:text-[#3B62FF] align-baseline">
+                        Brief.
+                      </span>
+                    </span>
+                  </h1>
                 </div>
+
+                {/* Bottom Asymmetric Composition: Cobalt Structural Block (Graphic Confidence) + Scenic Horizon */}
+                <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pt-4 sm:pt-8">
+                  {/* Left Column: Bold Cobalt Structural Anchor */}
+                  <div className="lg:col-span-7 xl:col-span-6 hero-cobalt-block">
+                    <div className="bg-[#2146E8] text-white p-6 sm:p-7 md:p-8 rounded-2xl shadow-2xl shadow-[#101C3B]/25 border border-white/20 backdrop-blur-md">
+                      <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#C8F44D] mb-3">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#C8F44D] animate-pulse" />
+                        <span>Contradiction Detection &bull; Audit Trail</span>
+                      </div>
+
+                      <p className="text-sm sm:text-base font-sans text-white/95 leading-relaxed font-normal mb-6">
+                        Paste scattered feedback across WhatsApp, email, and docs. Surface direct contradictions, trace exact source evidence, and prepare human-in-the-loop revision briefs before you touch the code.
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-4">
+                        <button
+                          type="button"
+                          onClick={scrollToWorkspace}
+                          className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-sm sm:text-base font-bold text-[#101C3B] bg-[#C8F44D] hover:bg-[#B6E838] transition-all cursor-pointer shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-95 focus-ring"
+                        >
+                          <span>Start Reconciling</span>
+                          <span aria-hidden="true">&rarr;</span>
+                        </button>
+
+                        <a
+                          href="#problem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigateToSection("problem");
+                          }}
+                          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-white/80 hover:text-white transition-colors underline-offset-4 hover:underline py-2"
+                        >
+                          <span>Explore the Problem</span>
+                          <span aria-hidden="true">&darr;</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Column: Natural Expanse (Empty on desktop to let alpine peaks and lake breathe) */}
+                  <div className="lg:col-span-5 xl:col-span-6 hidden lg:block" aria-hidden="true" />
+                </div>
+
               </div>
             </section>
 
-            {/* ======================================================== */}
-            {/* SECTION 02 — THE PROBLEM                                 */}
-            {/* ======================================================== */}
-            <section id="problem" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
-              <div className="space-y-10 sm:space-y-14">
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  <span>02 / The Problem</span>
+            {/* Container for Narrative Sections & Real Workbench */}
+            <div className="max-w-7xl w-full mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-20 space-y-24 sm:space-y-36">
+              {/* ======================================================== */}
+              {/* SECTION 01 — THE PROBLEM                                 */}
+              {/* ======================================================== */}
+              <section id="problem" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/10 scroll-mt-24 space-y-10 sm:space-y-14">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#2146E8] dark:text-[#3B62FF]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
+                  <span>01 / The Problem</span>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
                   <div className="lg:col-span-6 space-y-6">
-                    <h2 className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-zinc-100 leading-tight">
-                      Feedback doesn&rsquo;t arrive as a specification.
+                    <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F7F6F2] leading-[1.05]">
+                      Feedback doesn&rsquo;t arrive as a{" "}
+                      <span className="font-editorial italic font-normal text-[#2146E8] dark:text-[#3B62FF]">
+                        specification.
+                      </span>
                     </h2>
-                    <div className="space-y-4 text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
+                    <div className="space-y-4 text-base sm:text-lg text-[#475467] dark:text-[#94A3B8] leading-relaxed font-normal">
                       <p>
                         It arrives as quick messages. Corrections sent at midnight. Annotated screenshots. Follow-ups that contradict earlier emails. Changes of mind.
                       </p>
@@ -649,552 +865,488 @@ export default function Home() {
                     </div>
                   </div>
 
-                  {/* Composition of Authentic Feedback Snippets */}
+                  {/* Multi-Channel Message Stream */}
                   <div className="lg:col-span-6 space-y-3">
-                    <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-2">
-                      Typical client thread &bull; 72 hours of revisions
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#5A6578] dark:text-zinc-400 mb-2 font-semibold flex items-center justify-between">
+                      <span>Authentic client thread &bull; 72 hours of revisions</span>
+                      <span className="text-[10px] text-[#E7A53D] dark:text-[#F59E0B]">4 Sources Detected</span>
                     </div>
 
-                    <div className="space-y-2.5 font-mono text-xs">
-                      <div className="bg-[#121418] border border-white/[0.07] rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
-                        <div className="flex items-center justify-between text-[10px] text-zinc-400">
-                          <span>SLACK #GENERAL &bull; SENDER: SARAH (CLIENT)</span>
+                    <div className="space-y-3 font-mono text-xs">
+                      <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-4 sm:p-5 text-[#101C3B] dark:text-[#F7F6F2] flex flex-col gap-1.5 shadow-sm">
+                        <div className="flex items-center justify-between text-[10px] text-[#5A6578] dark:text-zinc-400">
+                          <span className="font-semibold text-[#2146E8] dark:text-[#3B62FF]">SLACK #GENERAL &bull; SENDER: SARAH (CLIENT)</span>
                           <span>MON 10:14 AM</span>
                         </div>
-                        <p className="text-zinc-200 font-sans text-sm">&ldquo;Make the hero section bigger and minimal.&rdquo;</p>
+                        <p className="text-[#101C3B] dark:text-[#F7F6F2] font-sans text-sm sm:text-base">&ldquo;Make the hero section bigger and minimal.&rdquo;</p>
                       </div>
 
-                      <div className="bg-[#121418] border border-white/[0.07] rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
-                        <div className="flex items-center justify-between text-[10px] text-zinc-400">
-                          <span>EMAIL THREAD &bull; SENDER: MARK (STAKEHOLDER)</span>
+                      <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-4 sm:p-5 text-[#101C3B] dark:text-[#F7F6F2] flex flex-col gap-1.5 shadow-sm">
+                        <div className="flex items-center justify-between text-[10px] text-[#5A6578] dark:text-zinc-400">
+                          <span className="font-semibold text-[#101C3B] dark:text-white">EMAIL THREAD &bull; SENDER: MARK (STAKEHOLDER)</span>
                           <span>MON 11:20 AM</span>
                         </div>
-                        <p className="text-zinc-200 font-sans text-sm">&ldquo;Use the old navy blue for the CTA.&rdquo;</p>
+                        <p className="text-[#101C3B] dark:text-[#F7F6F2] font-sans text-sm sm:text-base">&ldquo;Use the old navy blue for the CTA.&rdquo;</p>
                       </div>
 
-                      <div className="bg-[#14161b] border border-amber-500/20 rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
-                        <div className="flex items-center justify-between text-[10px] text-amber-300">
-                          <span>WHATSAPP VOICE NOTE &bull; SENDER: SARAH</span>
-                          <span>TUE 02:45 PM &bull; CONTRADICTION</span>
+                      <div className="bg-[#FEF7EB] dark:bg-[#F59E0B]/10 border border-[#E7A53D]/40 dark:border-[#F59E0B]/30 rounded-2xl p-4 sm:p-5 text-[#101C3B] dark:text-[#F7F6F2] flex flex-col gap-1.5 shadow-sm">
+                        <div className="flex items-center justify-between text-[10px] text-[#B45309] dark:text-[#F59E0B]">
+                          <span className="font-semibold">WHATSAPP NOTE &bull; SENDER: SARAH</span>
+                          <span className="font-bold">TUE 02:45 PM &bull; CONTRADICTION</span>
                         </div>
-                        <p className="text-zinc-200 font-sans text-sm">&ldquo;Actually wait, the new electric green CTA looks much punchier. Let&rsquo;s stick with that.&rdquo;</p>
+                        <p className="text-[#101C3B] dark:text-[#F7F6F2] font-sans text-sm sm:text-base font-medium">&ldquo;Actually wait, the new electric green CTA looks much punchier. Let&rsquo;s stick with that.&rdquo;</p>
                       </div>
 
-                      <div className="bg-[#14161b] border border-rose-500/20 rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
-                        <div className="flex items-center justify-between text-[10px] text-rose-300">
-                          <span>SLACK DM &bull; SENDER: FOUNDER</span>
-                          <span>WED 09:12 AM &bull; PARADOX</span>
+                      <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-4 sm:p-5 text-[#101C3B] dark:text-[#F7F6F2] flex flex-col gap-1.5 shadow-sm">
+                        <div className="flex items-center justify-between text-[10px] text-[#5A6578] dark:text-zinc-400">
+                          <span className="font-semibold text-[#101C3B] dark:text-white">SLACK DM &bull; SENDER: FOUNDER</span>
+                          <span>WED 09:12 AM</span>
                         </div>
-                        <p className="text-zinc-200 font-sans text-sm">&ldquo;Move the button below the hero — wait, don&rsquo;t change the hero at all.&rdquo;</p>
-                      </div>
-
-                      <div className="bg-[#121418] border border-white/[0.07] rounded-lg p-3 sm:p-4 text-zinc-200 flex flex-col gap-1">
-                        <div className="flex items-center justify-between text-[10px] text-zinc-400">
-                          <span>EMAIL THREAD &bull; SENDER: SARAH</span>
-                          <span>WED 05:30 PM</span>
-                        </div>
-                        <p className="text-zinc-200 font-sans text-sm">&ldquo;Remove the pricing table, wait scratch that, keep it compact with 2 tiers.&rdquo;</p>
+                        <p className="text-[#101C3B] dark:text-[#F7F6F2] font-sans text-sm sm:text-base">&ldquo;Move the button below the hero — wait, don&rsquo;t change the hero at all.&rdquo;</p>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            </section>
 
-            {/* ======================================================== */}
-            {/* SECTION 03 — THE TENSION                                 */}
-            {/* ======================================================== */}
-            <section id="tension" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
-              <div className="space-y-12 sm:space-y-16">
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  <span>03 / The Tension</span>
+                {/* ======================================================== */}
+                {/* SECTION 02 — THE CONTRADICTION (TANGIBLE BREAKDOWN)      */}
+                {/* ======================================================== */}
+                <div id="contradiction" className="pt-10 border-t border-[#E5E3DC] dark:border-white/10 space-y-8">
+                  <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#B45309] dark:text-[#F59E0B]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#E7A53D] dark:bg-[#F59E0B]" aria-hidden="true" />
+                    <span>02 / The Contradiction &bull; Opposing Directives</span>
+                  </div>
+
+                  <h3 className="text-2xl sm:text-4xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F7F6F2]">
+                    Opposing directives cannot both be built.
+                  </h3>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 space-y-4 shadow-sm">
+                      <div className="flex items-center justify-between text-[11px] font-mono text-[#5A6578] dark:text-zinc-400">
+                        <span>EMAIL THREAD &bull; MON 11:20 AM</span>
+                        <span className="px-2.5 py-1 rounded bg-[#F0EEF9] dark:bg-[#2146E8]/20 text-[#2146E8] dark:text-[#3B62FF] font-bold">DIRECTIVE A</span>
+                      </div>
+                      <p className="font-mono text-sm sm:text-base text-[#101C3B] dark:text-[#F7F6F2]">&ldquo;Keep the original navy CTA for consistency with brand.&rdquo;</p>
+                      <div className="text-xs text-[#5A6578] dark:text-[#94A3B8] pt-3 border-t border-[#E5E3DC] dark:border-white/10">
+                        Requirement: Maintain established brand design system tokens.
+                      </div>
+                    </div>
+
+                    <div className="bg-[#FEF7EB] dark:bg-[#F59E0B]/10 border border-[#E7A53D]/40 dark:border-[#F59E0B]/30 rounded-2xl p-6 space-y-4 shadow-sm">
+                      <div className="flex items-center justify-between text-[11px] font-mono text-[#B45309] dark:text-[#F59E0B]">
+                        <span>WHATSAPP NOTE &bull; TUE 02:45 PM</span>
+                        <span className="px-2.5 py-1 rounded bg-[#E7A53D]/25 dark:bg-[#F59E0B]/25 text-[#B45309] dark:text-[#F59E0B] font-bold">DIRECTIVE B (CLASH)</span>
+                      </div>
+                      <p className="font-mono text-sm sm:text-base text-[#101C3B] dark:text-[#F7F6F2]">&ldquo;The new electric green CTA looks much punchier. Stick with that.&rdquo;</p>
+                      <div className="text-xs text-[#B45309] dark:text-[#F59E0B] pt-3 border-t border-[#E7A53D]/20 dark:border-[#F59E0B]/20">
+                        Conflict: Direct contradiction of Directive A received 27 hours later.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 text-xs font-mono shadow-sm">
+                    <div className="space-y-1.5 max-w-2xl">
+                      <span className="text-[#B45309] dark:text-[#F59E0B] font-semibold block uppercase">The Freelancer Trap</span>
+                      <p className="text-[#475467] dark:text-[#94A3B8] font-sans text-sm sm:text-base leading-relaxed">
+                        If you guess, you risk rebuilding it for free. If a standard chatbot answers, it picks one silently. Client Feedback Reconciler flags the friction for human review before you code.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={scrollToWorkspace}
+                      className="shrink-0 px-5 py-2.5 rounded-full bg-[#2146E8] hover:bg-[#1A38BF] dark:bg-[#3B62FF] dark:hover:bg-[#2A4FE8] text-white font-semibold transition-all cursor-pointer shadow-md focus-ring"
+                    >
+                      <span>Try with real input &rarr;</span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              {/* ======================================================== */}
+              {/* SECTION 03 — HOW IT WORKS (5-STAGE PIPELINE)             */}
+              {/* ======================================================== */}
+              <section id="how-it-works" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/10 scroll-mt-24 space-y-10 sm:space-y-14">
+                <div id="system" className="relative -top-24 pointer-events-none" />
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#2146E8] dark:text-[#3B62FF]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
+                  <span>03 / How It Works &bull; The 5-Stage System</span>
                 </div>
 
-                <div className="max-w-3xl space-y-6">
-                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-zinc-100 leading-[1.08]">
-                    Volume isn&rsquo;t the problem.
-                    <br />
-                    <span className="text-zinc-400">Uncertainty is.</span>
-                  </h2>
-                  <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
-                    One message is easy. Twenty messages crossing over WhatsApp, Slack, and email threads are not. When feedback diverges, the cost of guessing wrong is hours of unbillable rework.
-                  </p>
-                </div>
-
-                {/* Technical Converging Lines Visual */}
-                <div className="relative rounded-xl overflow-hidden border border-white/[0.08] bg-[#0f1115] shadow-2xl aspect-[16/9] max-h-[460px]">
-                  <img
-                    src="/images/converging_systems.jpg"
-                    alt="Technical schematic illustrating intersecting feedback coordinate vectors"
-                    className="w-full h-full object-cover object-center filter brightness-[0.88] contrast-[1.05]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#090a0d] via-transparent to-transparent opacity-70" />
-                  <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 flex items-center gap-3 font-mono text-[10px] sm:text-xs text-zinc-300 tracking-wider">
-                    <span className="px-2 py-0.5 rounded bg-black/70 backdrop-blur-md border border-white/10">
-                      FIG. 02 — VECTOR INTERSECTION & CONFLICT RESOLUTION
+                <div className="max-w-4xl space-y-4">
+                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F7F6F2] leading-[1.05]">
+                    Clarity emerging from{" "}
+                    <span className="font-editorial italic font-normal text-[#2146E8] dark:text-[#3B62FF]">
+                      complexity.
                     </span>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* ======================================================== */}
-            {/* SECTION 04 — THE BREAKDOWN                               */}
-            {/* ======================================================== */}
-            <section id="breakdown" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
-              <div className="space-y-12 sm:space-y-16">
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  <span>04 / The Breakdown</span>
-                </div>
-
-                <div className="max-w-3xl space-y-4">
-                  <h2 className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-zinc-100 leading-tight">
-                    When instructions change, the latest message isn&rsquo;t always the clearest one.
                   </h2>
-                  <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
-                    Repeated requests look like new work. Old instructions stay mixed with fresh ones. Two valid messages point in opposite directions. And subjective traps hide inside otherwise simple sentences.
-                  </p>
-                </div>
-
-                {/* Pure HTML/CSS Relational Diagram */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between space-y-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
-                        <span>RELATION 01</span>
-                        <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-white/[0.08]">REPEATS</span>
-                      </div>
-                      <h4 className="text-sm font-semibold text-zinc-100">Semantic Duplication</h4>
-                      <p className="text-xs text-zinc-400 leading-relaxed font-mono">
-                        MSG 01 &rarr; &ldquo;Keep layout clean&rdquo;<br />
-                        MSG 04 &rarr; &ldquo;Don&rsquo;t clutter page&rdquo;
-                      </p>
-                    </div>
-                    <div className="text-[11px] text-zinc-400 border-t border-white/[0.06] pt-3">
-                      Collapsed into 1 requirement with multi-source citation.
-                    </div>
-                  </div>
-
-                  <div className="bg-[#0f1115] border border-amber-500/25 rounded-xl p-5 flex flex-col justify-between space-y-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
-                        <span>RELATION 02</span>
-                        <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25">CONTRADICTS</span>
-                      </div>
-                      <h4 className="text-sm font-semibold text-zinc-100">Hard Contradiction</h4>
-                      <p className="text-xs text-zinc-400 leading-relaxed font-mono">
-                        MSG 02 &rarr; &ldquo;Use classic navy blue&rdquo;<br />
-                        MSG 05 &rarr; &ldquo;Electric green looks better&rdquo;
-                      </p>
-                    </div>
-                    <div className="text-[11px] text-zinc-400 border-t border-white/[0.06] pt-3">
-                      Flagged as unresolved. Requires human confirmation before code changes.
-                    </div>
-                  </div>
-
-                  <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between space-y-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
-                        <span>RELATION 03</span>
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">SUPERSEDES</span>
-                      </div>
-                      <h4 className="text-sm font-semibold text-zinc-100">Temporal Supersession</h4>
-                      <p className="text-xs text-zinc-400 leading-relaxed font-mono">
-                        MSG 06 &rarr; &ldquo;Remove pricing table&rdquo;<br />
-                        MSG 07 &rarr; &ldquo;Scratch that, keep 2 tiers&rdquo;
-                      </p>
-                    </div>
-                    <div className="text-[11px] text-zinc-400 border-t border-white/[0.06] pt-3">
-                      Earlier directive invalidated by explicit subsequent correction.
-                    </div>
-                  </div>
-
-                  <div className="bg-[#0f1115] border border-sky-500/25 rounded-xl p-5 flex flex-col justify-between space-y-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
-                        <span>RELATION 04</span>
-                        <span className="px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/25">AMBIGUOUS</span>
-                      </div>
-                      <h4 className="text-sm font-semibold text-zinc-100">Subjective Buzzword</h4>
-                      <p className="text-xs text-zinc-400 leading-relaxed font-mono">
-                        MSG 08 &rarr; &ldquo;Make it pop&rdquo;<br />
-                        MSG 09 &rarr; &ldquo;Feel more corporate&rdquo;
-                      </p>
-                    </div>
-                    <div className="text-[11px] text-zinc-400 border-t border-white/[0.06] pt-3">
-                      Identified as ungrounded aesthetic intent. Formulates clarification prompt.
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* ======================================================== */}
-            {/* SECTION 05 — THE INSIGHT                                 */}
-            {/* ======================================================== */}
-            <section id="philosophy" className="py-20 sm:py-32 border-b border-white/[0.06] scroll-mt-24">
-              <div className="max-w-4xl space-y-8 sm:space-y-12">
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-emerald-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  <span>05 / The Insight</span>
-                </div>
-
-                <div className="space-y-4 sm:space-y-6">
-                  <ScrollReveal
-                    as="h2"
-                    baseOpacity={0.25}
-                    baseRotation={1.5}
-                    enableBlur={false}
-                    containerClassName="max-w-4xl"
-                    textClassName="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-zinc-100 leading-[1.08]"
-                  >
-                    Don’t make the AI decide.
-                    <br />
-                    <span className="text-emerald-400">Make the uncertainty visible.</span>
-                  </ScrollReveal>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4 border-t border-white/[0.08] text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
-                  <div className="space-y-4">
-                    <p className="text-zinc-100 font-medium text-lg">
-                      Standard generative AI silently hallucinates a choice.
-                    </p>
-                    <p>
-                      When given two conflicting instructions, standard chatbots pick one without telling you, invent an ungrounded middle ground, or guess client intent. That results in wasted engineering hours and awkward client reviews.
-                    </p>
-                  </div>
-
-                  <div className="space-y-4">
-                    <p className="text-zinc-100 font-medium text-lg">
-                      Client Feedback Reconciler isolates opposing statements for human review.
-                    </p>
-                    <p>
-                      The model extracts atomic requirements, maps temporal relationships, and produces verbatim quotation citations. It flags unresolved conflicts so the freelancer can confirm intent with the client before rework begins.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* ======================================================== */}
-            {/* SECTION 06 — THE PRODUCT & 5-STAGE PIPELINE              */}
-            {/* ======================================================== */}
-            <section id="system" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
-              <div className="space-y-12 sm:space-y-16">
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  <span>06 / The System</span>
-                </div>
-
-                <div className="max-w-3xl space-y-4">
-                  <h2 className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-zinc-100 leading-tight">
-                    Turn messy feedback into a revision brief you can actually use.
-                  </h2>
-                  <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
-                    Client Feedback Reconciler brings scattered instructions together, identifies relationships between them, and surfaces what needs your attention.
+                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#94A3B8] leading-relaxed font-normal">
+                    Turn scattered, multi-channel feedback into an actionable revision brief through an auditable five-stage reconciliation pipeline.
                   </p>
                 </div>
 
                 {/* 5-Stage Pipeline */}
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-3 border-t border-b border-white/[0.08] py-8">
-                  <div className="space-y-2 p-3">
-                    <span className="text-[10px] font-mono text-zinc-400 uppercase">Stage 01</span>
-                    <h4 className="text-base font-semibold text-zinc-100">Collect</h4>
-                    <p className="text-xs text-zinc-400 leading-relaxed">
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-4 border-t border-b border-[#E5E3DC] dark:border-white/10 py-8">
+                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#0E172F] rounded-2xl border border-[#E5E3DC] dark:border-white/10 shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
+                    <span className="text-[10px] font-mono text-[#2146E8] dark:text-[#3B62FF] uppercase font-bold tracking-wider">Stage 01</span>
+                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F7F6F2]">Collect</h4>
+                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#94A3B8] leading-relaxed font-sans">
                       Ingests raw unstructured text from emails, WhatsApp notes, or Slack transcripts.
                     </p>
                   </div>
 
-                  <div className="space-y-2 p-3 border-t md:border-t-0 md:border-l border-white/[0.06]">
-                    <span className="text-[10px] font-mono text-zinc-400 uppercase">Stage 02</span>
-                    <h4 className="text-base font-semibold text-zinc-100">Normalize</h4>
-                    <p className="text-xs text-zinc-400 leading-relaxed">
+                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#0E172F] rounded-2xl border border-[#E5E3DC] dark:border-white/10 shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
+                    <span className="text-[10px] font-mono text-[#2146E8] dark:text-[#3B62FF] uppercase font-bold tracking-wider">Stage 02</span>
+                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F7F6F2]">Normalize</h4>
+                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#94A3B8] leading-relaxed font-sans">
                       Extracts atomic directives into clean, numbered statements with exact source quotes.
                     </p>
                   </div>
 
-                  <div className="space-y-2 p-3 border-t md:border-t-0 md:border-l border-white/[0.06]">
-                    <span className="text-[10px] font-mono text-zinc-400 uppercase">Stage 03</span>
-                    <h4 className="text-base font-semibold text-zinc-100">Reconcile</h4>
-                    <p className="text-xs text-zinc-400 leading-relaxed">
+                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#0E172F] rounded-2xl border border-[#E5E3DC] dark:border-white/10 shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
+                    <span className="text-[10px] font-mono text-[#2146E8] dark:text-[#3B62FF] uppercase font-bold tracking-wider">Stage 03</span>
+                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F7F6F2]">Reconcile</h4>
+                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#94A3B8] leading-relaxed font-sans">
                       Detects direct contradictions, temporal supersessions, and repeated requests.
                     </p>
                   </div>
 
-                  <div className="space-y-2 p-3 border-t md:border-t-0 md:border-l border-white/[0.06]">
-                    <span className="text-[10px] font-mono text-zinc-400 uppercase">Stage 04</span>
-                    <h4 className="text-base font-semibold text-zinc-100">Ground</h4>
-                    <p className="text-xs text-zinc-400 leading-relaxed">
+                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#0E172F] rounded-2xl border border-[#E5E3DC] dark:border-white/10 shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
+                    <span className="text-[10px] font-mono text-[#2146E8] dark:text-[#3B62FF] uppercase font-bold tracking-wider">Stage 04</span>
+                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F7F6F2]">Ground</h4>
+                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#94A3B8] leading-relaxed font-sans">
                       Identifies subjective traps and formulates grounded client clarification options.
                     </p>
                   </div>
 
-                  <div className="space-y-2 p-3 border-t md:border-t-0 md:border-l border-white/[0.06]">
-                    <span className="text-[10px] font-mono text-zinc-400 uppercase">Stage 05</span>
-                    <h4 className="text-base font-semibold text-zinc-100">Act</h4>
-                    <p className="text-xs text-zinc-400 leading-relaxed">
-                      Exports a decision-ready revision brief ready to paste into task trackers or client emails.
+                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#0E172F] rounded-2xl border border-[#E5E3DC] dark:border-white/10 shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
+                    <span className="text-[10px] font-mono text-[#2146E8] dark:text-[#3B62FF] uppercase font-bold tracking-wider">Stage 05</span>
+                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F7F6F2]">Act</h4>
+                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#94A3B8] leading-relaxed font-sans">
+                      Exports a decision-ready revision brief ready to paste into task trackers or Gmail compose.
                     </p>
                   </div>
                 </div>
-              </div>
-            </section>
+              </section>
 
-            {/* ======================================================== */}
-            {/* SECTION 07 — THE DUALITY                                 */}
-            {/* ======================================================== */}
-            <section id="architecture" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
-              <div className="space-y-12 sm:space-y-16">
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  <span>07 / System Duality</span>
-                </div>
-
-                <div className="max-w-3xl space-y-4">
-                  <h2 className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-zinc-100 leading-tight">
-                    AI organizes the uncertainty.
-                    <br />
-                    <span className="text-zinc-400">You make the decision.</span>
+              {/* ======================================================== */}
+              {/* SECTION 04 — THE WORKING WORKBENCH                        */}
+              {/* ======================================================== */}
+              <section id="workspace" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/10 space-y-6 sm:space-y-8 scroll-mt-24">
+                <div className="space-y-3">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 text-[10px] font-mono uppercase tracking-widest text-[#5A6578] dark:text-zinc-400 shadow-sm">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
+                    <span>04 / The Workspace &bull; Reconciliation Instrument</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F7F6F2]">
+                    Reconciliation Workbench
                   </h2>
+                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#94A3B8] max-w-3xl font-normal leading-relaxed">
+                    Test authentic feedback evaluation fixtures below or paste real client feedback to run the reconciliation pipeline.
+                  </p>
                 </div>
 
+                {/* In-Context Error Notification */}
+                {error && (
+                  <div id="workspace-error">
+                    <ErrorBanner
+                      message={error}
+                      category={errorCategory}
+                      onRetry={handleSubmit}
+                      onDismiss={() => setError(null)}
+                      analysisDuration={analysisDuration}
+                    />
+                  </div>
+                )}
+
+                {/* In-Context Active Pipeline Progress */}
+                {isLoading && (
+                  <div id="workspace-loading">
+                    <AnalysisProgress
+                      status={lifecycleStatus}
+                      context={currentRequestContext}
+                      selectedModelId={selectedModelId}
+                      modelUsed={lastMeta?.modelUsed}
+                      fallbackUsed={lastMeta?.fallbackUsed}
+                      charCount={rawFeedback.length}
+                      attachmentCount={attachments.length}
+                      streamChars={streamChars}
+                      streamChunks={streamChunks}
+                      onCancel={handleCancelAnalysis}
+                    />
+                  </div>
+                )}
+
+                <FeedbackInput
+                  rawFeedback={rawFeedback}
+                  projectContext={projectContext}
+                  isLoading={isLoading}
+                  lifecycleStatus={lifecycleStatus}
+                  lastAnalysisDuration={analysisDuration}
+                  selectedModelId={selectedModelId}
+                  onModelChange={setSelectedModelId}
+                  attachments={attachments}
+                  onAttachmentsChange={setAttachments}
+                  lastMeta={lastMeta}
+                  sessionUsage={sessionUsage}
+                  onFeedbackChange={handleFeedbackChange}
+                  onContextChange={handleContextChange}
+                  onSubmit={handleSubmit}
+                  onClear={handleClear}
+                />
+              </section>
+
+              {/* ======================================================== */}
+              {/* SECTION 05 — WHY THIS EXISTS (HUMAN JUDGMENT)            */}
+              {/* ======================================================== */}
+              <section id="philosophy" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/10 scroll-mt-24 space-y-10 sm:space-y-14">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#2146E8] dark:text-[#3B62FF]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
+                  <span>05 / Why This Exists &bull; Human Judgment</span>
+                </div>
+
+                <div className="max-w-4xl space-y-6">
+                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F7F6F2] leading-[1.08]">
+                    The system doesn&rsquo;t decide what the client meant.
+                    <br />
+                    <span className="font-editorial italic font-normal text-[#2146E8] dark:text-[#3B62FF]">
+                      It makes uncertainty visible
+                    </span>{" "}
+                    so the freelancer can decide.
+                  </h2>
+                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#94A3B8] leading-relaxed font-normal max-w-3xl">
+                    Standard chatbots silently guess or fabricate compromise. Client Feedback Reconciler isolates opposing directives, provides verbatim source quotes, and empowers you to confirm client intent before rework begins.
+                  </p>
+                </div>
+
+                {/* Duality: System Analysis vs Human Decision */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  {/* Column 1: What System Finds */}
-                  <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-6 sm:p-8 space-y-6">
-                    <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
-                      <span className="text-xs font-mono uppercase tracking-wider text-zinc-400">PIPELINE ANALYSIS</span>
-                      <span className="text-xs font-semibold text-zinc-200">What The System Finds</span>
+                  <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
+                    <div className="flex items-center justify-between border-b border-[#E5E3DC] dark:border-white/10 pb-4">
+                      <span className="text-xs font-mono uppercase tracking-wider text-[#5A6578] dark:text-zinc-400 font-semibold">PIPELINE ANALYSIS</span>
+                      <span className="text-xs font-bold text-[#101C3B] dark:text-[#F7F6F2]">What The System Finds</span>
                     </div>
-                    <ul className="space-y-4 text-xs sm:text-sm text-zinc-400 font-mono">
+                    <ul className="space-y-4 text-xs sm:text-sm text-[#475467] dark:text-[#94A3B8] font-mono">
                       <li className="flex items-start gap-3">
-                        <span className="text-emerald-400 mt-0.5" aria-hidden="true">&bull;</span>
+                        <span className="text-[#2146E8] dark:text-[#3B62FF] mt-0.5" aria-hidden="true">&bull;</span>
                         <div>
-                          <strong className="text-zinc-100 font-sans block text-sm">Atomic Requirements</strong>
-                          Normalized actionable directives stripped of conversation noise.
+                          <strong className="text-[#101C3B] dark:text-white font-sans block text-sm sm:text-base">Atomic Requirements</strong>
+                          Normalized actionable directives stripped of conversational noise.
                         </div>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="text-zinc-300 mt-0.5" aria-hidden="true">&bull;</span>
+                        <span className="text-[#2146E8] dark:text-[#3B62FF] mt-0.5" aria-hidden="true">&bull;</span>
                         <div>
-                          <strong className="text-zinc-100 font-sans block text-sm">Semantic Duplicates</strong>
+                          <strong className="text-[#101C3B] dark:text-white font-sans block text-sm sm:text-base">Semantic Duplicates</strong>
                           Instructions repeated across different messages collapsed into single points.
                         </div>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="text-amber-400 mt-0.5" aria-hidden="true">&bull;</span>
+                        <span className="text-[#E7A53D] dark:text-[#F59E0B] mt-0.5" aria-hidden="true">&bull;</span>
                         <div>
-                          <strong className="text-zinc-100 font-sans block text-sm">Hard Contradictions</strong>
+                          <strong className="text-[#101C3B] dark:text-white font-sans block text-sm sm:text-base">Hard Contradictions</strong>
                           Opposing client statements that cannot both be satisfied simultaneously.
                         </div>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="text-emerald-400 mt-0.5" aria-hidden="true">&bull;</span>
+                        <span className="text-[#2146E8] dark:text-[#3B62FF] mt-0.5" aria-hidden="true">&bull;</span>
                         <div>
-                          <strong className="text-zinc-100 font-sans block text-sm">Temporal Supersessions</strong>
+                          <strong className="text-[#101C3B] dark:text-white font-sans block text-sm sm:text-base">Temporal Supersessions</strong>
                           Earlier instructions explicitly overridden by subsequent client corrections.
-                        </div>
-                      </li>
-                      <li className="flex items-start gap-3">
-                        <span className="text-sky-400 mt-0.5" aria-hidden="true">&bull;</span>
-                        <div>
-                          <strong className="text-zinc-100 font-sans block text-sm">Subjective Ambiguities</strong>
-                          Vague aesthetic requests flagged for client clarification before rework.
                         </div>
                       </li>
                     </ul>
                   </div>
 
-                  {/* Column 2: What You Decide */}
-                  <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-6 sm:p-8 space-y-6">
-                    <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
-                      <span className="text-xs font-mono uppercase tracking-wider text-emerald-400">HUMAN CONTROL</span>
-                      <span className="text-xs font-semibold text-zinc-200">What You Decide</span>
+                  <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
+                    <div className="flex items-center justify-between border-b border-[#E5E3DC] dark:border-white/10 pb-4">
+                      <span className="text-xs font-mono uppercase tracking-wider text-[#2146E8] dark:text-[#3B62FF] font-semibold">HUMAN CONTROL</span>
+                      <span className="text-xs font-bold text-[#101C3B] dark:text-[#F7F6F2]">What You Decide</span>
                     </div>
-                    <ul className="space-y-4 text-xs sm:text-sm text-zinc-400 font-mono">
+                    <ul className="space-y-4 text-xs sm:text-sm text-[#475467] dark:text-[#94A3B8] font-mono">
                       <li className="flex items-start gap-3">
-                        <span className="text-emerald-400 mt-0.5" aria-hidden="true">&rarr;</span>
+                        <span className="text-[#2146E8] dark:text-[#3B62FF] mt-0.5" aria-hidden="true">&rarr;</span>
                         <div>
-                          <strong className="text-zinc-100 font-sans block text-sm">Which Instruction is Current</strong>
+                          <strong className="text-[#101C3B] dark:text-white font-sans block text-sm sm:text-base">Which Instruction is Current</strong>
                           Confirm whether temporal supersession applies or if previous version was intentional.
                         </div>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="text-emerald-400 mt-0.5" aria-hidden="true">&rarr;</span>
+                        <span className="text-[#2146E8] dark:text-[#3B62FF] mt-0.5" aria-hidden="true">&rarr;</span>
                         <div>
-                          <strong className="text-zinc-100 font-sans block text-sm">Which Conflict to Resolve</strong>
+                          <strong className="text-[#101C3B] dark:text-white font-sans block text-sm sm:text-base">Which Conflict to Resolve</strong>
                           Select the preferred path or prompt the client for final sign-off.
                         </div>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="text-emerald-400 mt-0.5" aria-hidden="true">&rarr;</span>
+                        <span className="text-[#2146E8] dark:text-[#3B62FF] mt-0.5" aria-hidden="true">&rarr;</span>
                         <div>
-                          <strong className="text-zinc-100 font-sans block text-sm">What Needs Clarification</strong>
+                          <strong className="text-[#101C3B] dark:text-white font-sans block text-sm sm:text-base">What Needs Clarification</strong>
                           Send back grounded, multi-choice questions instead of guessing intent.
                         </div>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="text-emerald-400 mt-0.5" aria-hidden="true">&rarr;</span>
+                        <span className="text-[#2146E8] dark:text-[#3B62FF] mt-0.5" aria-hidden="true">&rarr;</span>
                         <div>
-                          <strong className="text-zinc-100 font-sans block text-sm">Final Scope of Work</strong>
+                          <strong className="text-[#101C3B] dark:text-white font-sans block text-sm sm:text-base">Final Scope of Work</strong>
                           Approve the synthesized revision brief before starting design or code revisions.
                         </div>
                       </li>
                     </ul>
                   </div>
                 </div>
-              </div>
-            </section>
 
-            {/* ======================================================== */}
-            {/* SECTION 08 — TRACEABILITY                                */}
-            {/* ======================================================== */}
-            <section id="evidence" className="py-16 sm:py-24 border-b border-white/[0.06] scroll-mt-24">
-              <div className="space-y-12 sm:space-y-16">
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  <span>08 / Evidence</span>
-                </div>
-
-                <div className="max-w-3xl space-y-4">
-                  <h2 className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-zinc-100 leading-tight">
-                    Don’t just show the answer.
-                    <br />
-                    <span className="text-zinc-400">Show where it came from.</span>
-                  </h2>
-                  <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-normal">
-                    Every reconciled item is backed by verbatim source citations. When a client asks why something was changed, you don’t point to an AI summary — you cite their exact words.
-                  </p>
-                </div>
-
-                {/* Traceability Flow */}
-                <div className="bg-[#0f1115] border border-white/[0.08] rounded-xl p-6 sm:p-8 space-y-6">
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-medium">
-                    VERIFIABLE CITATION CHAIN EXAMPLE
+                {/* Verifiable Citation Chain */}
+                <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#5A6578] dark:text-zinc-400 font-bold">
+                    VERIFIABLE CITATION CHAIN DEMONSTRATION
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                    <div className="bg-[#14161a] border border-white/[0.07] rounded-lg p-4 space-y-1">
-                      <span className="text-[10px] font-mono text-zinc-400 block">01 / ATOMIC DIRECTIVE</span>
-                      <p className="text-xs text-zinc-200 font-medium">Revert CTA button to primary navy blue</p>
+                    <div className="bg-[#F7F6F2] dark:bg-[#080E20] border border-[#E5E3DC] dark:border-white/10 rounded-xl p-4 space-y-1.5">
+                      <span className="text-[10px] font-mono text-[#5A6578] dark:text-zinc-400 block font-semibold">01 / ATOMIC DIRECTIVE</span>
+                      <p className="text-xs sm:text-sm text-[#101C3B] dark:text-[#F7F6F2] font-medium">Revert CTA button to primary navy blue</p>
                     </div>
 
-                    <div className="flex items-center justify-center font-mono text-zinc-400 text-xs py-2 md:py-0" aria-hidden="true">
+                    <div className="flex items-center justify-center font-mono text-[#5A6578] dark:text-zinc-400 text-xs py-2 md:py-0" aria-hidden="true">
                       <span className="md:hidden">&darr; CITED FROM &darr;</span>
                       <span className="hidden md:inline">&rarr; CITED FROM &rarr;</span>
                     </div>
 
-                    <div className="bg-[#14161a] border border-white/[0.07] rounded-lg p-4 space-y-1">
-                      <span className="text-[10px] font-mono text-emerald-400 block">02 / VERBATIM QUOTATION</span>
-                      <p className="text-xs text-zinc-300 italic">&ldquo;Can we use the old navy blue for the buttons?&rdquo;</p>
+                    <div className="bg-[#F7F6F2] dark:bg-[#080E20] border border-[#E5E3DC] dark:border-white/10 rounded-xl p-4 space-y-1.5">
+                      <span className="text-[10px] font-mono text-[#2146E8] dark:text-[#3B62FF] block font-semibold">02 / VERBATIM QUOTATION</span>
+                      <p className="text-xs sm:text-sm text-[#475467] dark:text-[#94A3B8] italic">&ldquo;Can we use the old navy blue for the buttons?&rdquo;</p>
                     </div>
                   </div>
                 </div>
-              </div>
-            </section>
+              </section>
 
-            {/* ======================================================== */}
-            {/* SECTION 09 & 10 — CALL TO ACTION                         */}
-            {/* ======================================================== */}
-            <section id="try" className="py-20 sm:py-28 text-center space-y-8 border-b border-white/[0.06] scroll-mt-24">
-              <div className="max-w-3xl mx-auto space-y-4">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0f1115] border border-white/[0.08] text-[11px] font-mono text-zinc-300 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  <span>Ready To Reconcile</span>
+              {/* ======================================================== */}
+              {/* SECTION 06 — LIMITATIONS & BOUNDARIES                     */}
+              {/* ======================================================== */}
+              <section id="limitations" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/10 scroll-mt-24 space-y-10 sm:space-y-14">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#2146E8] dark:text-[#3B62FF]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
+                  <span>06 / Limitations &bull; Architectural Boundaries</span>
                 </div>
-                <h2 className="text-3xl sm:text-5xl font-medium tracking-tight text-zinc-100 leading-tight">
-                  Ready to reconcile the mess?
-                </h2>
-                <p className="text-sm sm:text-base text-zinc-400 max-w-xl mx-auto leading-relaxed">
-                  Test authentic feedback batches or paste your client thread directly into the reconciliation engine below.
-                </p>
-              </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-                <button
-                  type="button"
-                  onClick={scrollToWorkspace}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-all cursor-pointer shadow-lg active:scale-[0.98] focus-ring"
-                >
-                  <span>Try the Reconciler</span>
-                  <span aria-hidden="true">&darr;</span>
-                </button>
-                <a
-                  href="#workspace"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium text-zinc-300 bg-[#15181e] hover:bg-[#1f232b] border border-white/[0.08] hover:border-white/[0.16] transition-all cursor-pointer focus-ring"
-                >
-                  <span>Explore Fixtures</span>
-                </a>
-              </div>
-            </section>
-
-            {/* ======================================================== */}
-            {/* SECTION 11 — THE RECONCILER WORKSPACE                    */}
-            {/* ======================================================== */}
-            <section id="workspace" className="pt-4 pb-12 space-y-8 scroll-mt-24">
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[10px] font-mono uppercase tracking-widest text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  <span>Working Tool &bull; Local Workspace</span>
+                <div className="max-w-4xl space-y-4">
+                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F7F6F2] leading-tight">
+                    Honest boundaries by design.
+                  </h2>
+                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#94A3B8] leading-relaxed font-normal">
+                    AI models are probabilistic inference tools, not telepathic arbiters. Client Feedback Reconciler enforces explicit boundaries to prevent silent hallucinations and safeguard your professional agency.
+                  </p>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100">
-                  Reconciliation Workspace
-                </h3>
-                <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl">
-                  Load a pre-configured adversarial test fixture or paste raw messages to run the reconciliation engine.
-                </p>
-              </div>
 
-              {/* In-Context Error Notification */}
-              {error && (
-                <div id="workspace-error">
-                  <ErrorBanner
-                    message={error}
-                    category={errorCategory}
-                    onRetry={handleSubmit}
-                    onDismiss={() => setError(null)}
-                    analysisDuration={analysisDuration}
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 space-y-3.5 shadow-sm">
+                    <div className="flex items-center justify-between text-xs font-mono text-[#5A6578] dark:text-zinc-400 border-b border-[#E5E3DC] dark:border-white/10 pb-3">
+                      <span className="text-[#2146E8] dark:text-[#3B62FF] font-bold">01 &bull; UNCERTAINTY EXPOSURE</span>
+                      <span>INFERENCE</span>
+                    </div>
+                    <h3 className="text-lg font-display font-bold text-[#101C3B] dark:text-white">
+                      Surfaces Friction, Never Chooses Silently
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#475467] dark:text-[#94A3B8] leading-relaxed font-sans">
+                      When directives clash across channels, the engine flags the friction and cites exact quotes. It will never guess which client directive to prioritize behind your back.
+                    </p>
+                  </div>
+
+                  <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 space-y-3.5 shadow-sm">
+                    <div className="flex items-center justify-between text-xs font-mono text-[#5A6578] dark:text-zinc-400 border-b border-[#E5E3DC] dark:border-white/10 pb-3">
+                      <span className="text-[#E7A53D] dark:text-[#F59E0B] font-bold">02 &bull; SUBJECTIVE GROUNDING</span>
+                      <span>CLARIFICATION</span>
+                    </div>
+                    <h3 className="text-lg font-display font-bold text-[#101C3B] dark:text-white">
+                      Questions Instead of Guesses
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#475467] dark:text-[#94A3B8] leading-relaxed font-sans">
+                      Subjective phrases like &ldquo;make it punchier&rdquo; or &ldquo;modernize the vibe&rdquo; generate multiple-choice clarification questions to establish concrete deliverables.
+                    </p>
+                  </div>
+
+                  <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 space-y-3.5 shadow-sm">
+                    <div className="flex items-center justify-between text-xs font-mono text-[#5A6578] dark:text-zinc-400 border-b border-[#E5E3DC] dark:border-white/10 pb-3">
+                      <span className="text-[#2146E8] dark:text-[#3B62FF] font-bold">03 &bull; HUMAN SUPERVISION</span>
+                      <span>ZERO AUTONOMY</span>
+                    </div>
+                    <h3 className="text-lg font-display font-bold text-[#101C3B] dark:text-white">
+                      No Auto-Dispatch or Tool Mutation
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#475467] dark:text-[#94A3B8] leading-relaxed font-sans">
+                      The system does not send emails, update Jira tickets, or mutate code automatically. Every brief and clarification draft is held for human inspection before export.
+                    </p>
+                  </div>
+
+                  <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 space-y-3.5 shadow-sm">
+                    <div className="flex items-center justify-between text-xs font-mono text-[#5A6578] dark:text-zinc-400 border-b border-[#E5E3DC] dark:border-white/10 pb-3">
+                      <span className="text-[#101C3B] dark:text-[#F7F6F2] font-bold">04 &bull; CLIENT PRIVACY</span>
+                      <span>SESSION BOUNDS</span>
+                    </div>
+                    <h3 className="text-lg font-display font-bold text-[#101C3B] dark:text-white">
+                      Client-First Ephemeral Storage
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#475467] dark:text-[#94A3B8] leading-relaxed font-sans">
+                      No external databases or user tracking. Data stays in your browser session, with explicit Markdown export for permanent client documentation and handoffs.
+                    </p>
+                  </div>
                 </div>
-              )}
 
-              {/* In-Context Active Pipeline Progress */}
-              {isLoading && (
-                <div id="workspace-loading">
-                  <AnalysisProgress
-                    status={lifecycleStatus}
-                    context={currentRequestContext}
-                    selectedModelId={selectedModelId}
-                    modelUsed={lastMeta?.modelUsed}
-                    fallbackUsed={lastMeta?.fallbackUsed}
-                    charCount={rawFeedback.length}
-                    attachmentCount={attachments.length}
-                    streamChars={streamChars}
-                    streamChunks={streamChunks}
-                    onCancel={handleCancelAnalysis}
-                  />
+                <div className="flex items-center justify-between pt-2">
+                  <Link
+                    href="/limitations"
+                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono text-[#2146E8] dark:text-[#3B62FF] hover:underline font-semibold"
+                  >
+                    <span>Read full architectural boundaries documentation &rarr;</span>
+                  </Link>
                 </div>
-              )}
+              </section>
 
-              <FeedbackInput
-                rawFeedback={rawFeedback}
-                projectContext={projectContext}
-                isLoading={isLoading}
-                lifecycleStatus={lifecycleStatus}
-                lastAnalysisDuration={analysisDuration}
-                selectedModelId={selectedModelId}
-                onModelChange={setSelectedModelId}
-                attachments={attachments}
-                onAttachmentsChange={setAttachments}
-                lastMeta={lastMeta}
-                sessionUsage={sessionUsage}
-                onFeedbackChange={handleFeedbackChange}
-                onContextChange={handleContextChange}
-                onSubmit={handleSubmit}
-                onClear={handleClear}
-              />
-            </section>
-          </>
+              {/* ======================================================== */}
+              {/* SECTION 07 — FINAL CTA                                   */}
+              {/* ======================================================== */}
+              <section id="try" className="py-16 sm:py-24 text-center space-y-8 scroll-mt-24">
+                <div className="max-w-3xl mx-auto space-y-4">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 text-[11px] font-mono text-[#101C3B] dark:text-[#F7F6F2] shadow-sm font-semibold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
+                    <span>07 / Begin Reconciliation</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F7F6F2] leading-tight">
+                    Ready to turn chaos into clarity?
+                  </h2>
+                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#94A3B8] max-w-xl mx-auto leading-relaxed">
+                    Test authentic feedback batches or paste your client thread directly into the reconciliation engine.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+                  <button
+                    type="button"
+                    onClick={scrollToWorkspace}
+                    className="inline-flex items-center gap-2 px-8 py-4 rounded-full text-sm sm:text-base font-bold text-[#101C3B] bg-[#C8F44D] hover:bg-[#B6E838] transition-all cursor-pointer shadow-xl hover:scale-105 active:scale-95 focus-ring"
+                  >
+                    <span>Reconcile Feedback</span>
+                    <span aria-hidden="true">&uarr;</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const preset = DEMO_PRESETS[0];
+                      if (preset) {
+                        setRawFeedback(preset.rawFeedback);
+                        setProjectContext(preset.projectContext);
+                        storage.saveDraft(preset.rawFeedback, preset.projectContext).catch(() => {});
+                        scrollToWorkspace();
+                      }
+                    }}
+                    className="inline-flex items-center gap-2 px-6 py-4 rounded-full text-sm sm:text-base font-medium text-[#101C3B] dark:text-[#F7F6F2] bg-white dark:bg-[#0E172F] hover:bg-[#FAF9F5] dark:hover:bg-[#15244C] border border-[#E5E3DC] dark:border-white/10 hover:border-[#2146E8]/30 dark:hover:border-[#3B62FF]/30 shadow-sm transition-all cursor-pointer focus-ring"
+                  >
+                    <span>Load Website Launch Fixture</span>
+                  </button>
+                </div>
+              </section>
+            </div>
+          </div>
         )}
       </main>
 

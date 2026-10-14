@@ -86,33 +86,33 @@ export default function HowItWorksPage() {
     >
       {/* 1. Visual Workflow Timeline */}
       <section className="space-y-6">
-        <h2 className="text-xl sm:text-2xl font-sans font-semibold text-zinc-100 flex items-center gap-2">
-          <Workflow className="w-5 h-5 text-emerald-400" aria-hidden="true" />
+        <h2 className="text-xl sm:text-2xl font-display font-semibold text-[#101C3B] dark:text-[#F7F6F2] flex items-center gap-2">
+          <Workflow className="w-5 h-5 text-[#2146E8] dark:text-[#3B62FF]" aria-hidden="true" />
           <span>The 5-Stage Lifecycle</span>
         </h2>
-        <p className="text-sm sm:text-base leading-relaxed text-zinc-300">
+        <p className="text-sm sm:text-base leading-relaxed text-[#475467] dark:text-[#94A3B8]">
           Unlike conversational chatbots that generate freeform prose, Client Feedback Reconciler executes a disciplined, multi-phase compiler pipeline:
         </p>
 
         {/* Visual Pipeline Bar */}
-        <div className="grid grid-cols-5 gap-1.5 sm:gap-2 p-2 bg-[#0e1014] border border-white/[0.08] rounded-xl text-center font-mono text-[11px] sm:text-xs">
-          <div className="p-2 rounded bg-emerald-950/40 text-emerald-300 border border-emerald-500/30">
+        <div className="grid grid-cols-5 gap-1.5 sm:gap-2 p-2 bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm rounded-xl text-center font-mono text-[11px] sm:text-xs">
+          <div className="p-2 rounded bg-[#F0EEF9] dark:bg-[#1E3168]/60 text-[#2146E8] dark:text-[#90B0FF] border border-[#2146E8]/20 dark:border-[#3B62FF]/30">
             <span className="block font-bold">01</span>
             <span className="truncate">Collect</span>
           </div>
-          <div className="p-2 rounded bg-emerald-950/40 text-emerald-300 border border-emerald-500/30">
+          <div className="p-2 rounded bg-[#F0EEF9] dark:bg-[#1E3168]/60 text-[#2146E8] dark:text-[#90B0FF] border border-[#2146E8]/20 dark:border-[#3B62FF]/30">
             <span className="block font-bold">02</span>
             <span className="truncate">Understand</span>
           </div>
-          <div className="p-2 rounded bg-emerald-950/40 text-emerald-300 border border-emerald-500/30">
+          <div className="p-2 rounded bg-[#F0EEF9] dark:bg-[#1E3168]/60 text-[#2146E8] dark:text-[#90B0FF] border border-[#2146E8]/20 dark:border-[#3B62FF]/30">
             <span className="block font-bold">03</span>
             <span className="truncate">Reconcile</span>
           </div>
-          <div className="p-2 rounded bg-emerald-950/40 text-emerald-300 border border-emerald-500/30">
+          <div className="p-2 rounded bg-[#F0EEF9] dark:bg-[#1E3168]/60 text-[#2146E8] dark:text-[#90B0FF] border border-[#2146E8]/20 dark:border-[#3B62FF]/30">
             <span className="block font-bold">04</span>
             <span className="truncate">Review</span>
           </div>
-          <div className="p-2 rounded bg-emerald-950/40 text-emerald-300 border border-emerald-500/30">
+          <div className="p-2 rounded bg-[#F0EEF9] dark:bg-[#1E3168]/60 text-[#2146E8] dark:text-[#90B0FF] border border-[#2146E8]/20 dark:border-[#3B62FF]/30">
             <span className="block font-bold">05</span>
             <span className="truncate">Act</span>
           </div>
@@ -125,32 +125,32 @@ export default function HowItWorksPage() {
             return (
               <div
                 key={s.step}
-                className="p-5 sm:p-6 rounded-2xl bg-[#0d0f13] border border-white/[0.07] space-y-3 hover:border-emerald-500/30 transition-colors"
+                className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm space-y-3 hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40 transition-colors"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 font-mono text-xs font-bold">
+                    <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#F0EEF9] dark:bg-[#1E3168]/60 border border-[#2146E8]/20 dark:border-[#3B62FF]/30 text-[#2146E8] dark:text-[#90B0FF] font-mono text-xs font-bold">
                       {s.step}
                     </span>
                     <div>
-                      <h3 className="font-sans font-bold text-base sm:text-lg text-zinc-100">
+                      <h3 className="font-display font-bold text-base sm:text-lg text-[#101C3B] dark:text-[#F7F6F2]">
                         {s.name}
                       </h3>
-                      <span className="font-mono text-xs text-zinc-500">{s.tagline}</span>
+                      <span className="font-mono text-xs text-[#5A6578] dark:text-[#94A3B8]">{s.tagline}</span>
                     </div>
                   </div>
-                  <Icon className="w-5 h-5 text-zinc-600 shrink-0 mt-1" aria-hidden="true" />
+                  <Icon className="w-5 h-5 text-[#5A6578] dark:text-[#94A3B8] shrink-0 mt-1" aria-hidden="true" />
                 </div>
 
-                <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#475467] dark:text-[#CBD5E1] leading-relaxed">
                   {s.description}
                 </p>
 
-                <div className="pt-2 border-t border-white/[0.04]">
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-zinc-400">
+                <div className="pt-2 border-t border-[#E5E3DC] dark:border-white/10">
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-[#5A6578] dark:text-[#94A3B8]">
                     {s.details.map((detail, idx) => (
                       <li key={idx} className="flex items-center gap-2">
-                        <span className="w-1 h-1 rounded-full bg-emerald-400" aria-hidden="true" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
                         <span>{detail}</span>
                       </li>
                     ))}
@@ -163,40 +163,40 @@ export default function HowItWorksPage() {
       </section>
 
       {/* 2. Multi-Model Failover Architecture */}
-      <section className="space-y-4 pt-6 border-t border-white/[0.06]">
-        <h2 className="text-xl sm:text-2xl font-sans font-semibold text-zinc-100 flex items-center gap-2">
-          <DatabaseZap className="w-5 h-5 text-emerald-400" aria-hidden="true" />
+      <section className="space-y-4 pt-6 border-t border-[#E5E3DC] dark:border-white/10">
+        <h2 className="text-xl sm:text-2xl font-display font-semibold text-[#101C3B] dark:text-[#F7F6F2] flex items-center gap-2">
+          <DatabaseZap className="w-5 h-5 text-[#2146E8] dark:text-[#3B62FF]" aria-hidden="true" />
           <span>Multi-Model Resilience Architecture</span>
         </h2>
-        <p className="text-sm sm:text-base leading-relaxed text-zinc-300">
+        <p className="text-sm sm:text-base leading-relaxed text-[#475467] dark:text-[#94A3B8]">
           The reconciler implements an automated model candidate cascade powered by Google Gemini. If quota pressure or transient latency occurs, the system fails over transparently without dropping user input:
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-          <div className="p-4 rounded-xl bg-[#0e1014] border border-white/[0.06] space-y-2">
-            <span className="font-mono text-xs text-emerald-400 font-semibold uppercase">
+          <div className="p-4 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm space-y-2">
+            <span className="font-mono text-xs text-[#2146E8] dark:text-[#90B0FF] font-semibold uppercase">
               Primary Tier
             </span>
-            <h3 className="font-sans font-semibold text-sm text-zinc-100">Gemini 2.5 Flash-Lite</h3>
-            <p className="text-xs text-zinc-400 leading-relaxed">
+            <h3 className="font-display font-semibold text-sm text-[#101C3B] dark:text-[#F7F6F2]">Gemini 2.5 Flash-Lite</h3>
+            <p className="text-xs text-[#475467] dark:text-[#CBD5E1] leading-relaxed">
               Ultra-low latency inference tuned for rapid token processing and real-time streaming feedback.
             </p>
           </div>
-          <div className="p-4 rounded-xl bg-[#0e1014] border border-white/[0.06] space-y-2">
-            <span className="font-mono text-xs text-sky-400 font-semibold uppercase">
+          <div className="p-4 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm space-y-2">
+            <span className="font-mono text-xs text-[#0284C7] dark:text-[#38BDF8] font-semibold uppercase">
               Balanced Tier
             </span>
-            <h3 className="font-sans font-semibold text-sm text-zinc-100">Gemini 2.5 Flash</h3>
-            <p className="text-xs text-zinc-400 leading-relaxed">
+            <h3 className="font-display font-semibold text-sm text-[#101C3B] dark:text-[#F7F6F2]">Gemini 2.5 Flash</h3>
+            <p className="text-xs text-[#475467] dark:text-[#CBD5E1] leading-relaxed">
               Default workhorse providing high-order semantic reasoning and balanced throughput.
             </p>
           </div>
-          <div className="p-4 rounded-xl bg-[#0e1014] border border-white/[0.06] space-y-2">
-            <span className="font-mono text-xs text-purple-400 font-semibold uppercase">
+          <div className="p-4 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm space-y-2">
+            <span className="font-mono text-xs text-[#7C3AED] dark:text-[#A78BFA] font-semibold uppercase">
               Deep Fallback
             </span>
-            <h3 className="font-sans font-semibold text-sm text-zinc-100">Gemini 2.5 Pro</h3>
-            <p className="text-xs text-zinc-400 leading-relaxed">
+            <h3 className="font-display font-semibold text-sm text-[#101C3B] dark:text-[#F7F6F2]">Gemini 2.5 Pro</h3>
+            <p className="text-xs text-[#475467] dark:text-[#CBD5E1] leading-relaxed">
               High-capacity frontier model reserved for intricate multi-document cross-referencing.
             </p>
           </div>

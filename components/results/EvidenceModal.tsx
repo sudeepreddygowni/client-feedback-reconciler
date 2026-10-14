@@ -66,21 +66,21 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
     >
       <div
         ref={modalRef}
-        className="bg-[#0f1115] border border-white/[0.12] rounded-2xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 animate-in zoom-in-95 duration-150 text-zinc-100"
+        className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 animate-in zoom-in-95 duration-150 text-[#101C3B] dark:text-[#F7F6F2]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#E5E3DC] dark:border-white/10 pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+              <span className="text-xs font-mono font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-700">
                 {requirement.id}
               </span>
-              <span className="text-xs font-mono uppercase tracking-wider text-zinc-400 bg-[#15181e] px-2 py-0.5 rounded border border-white/[0.06]">
+              <span className="text-xs font-mono uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] bg-[#F7F6F2] dark:bg-[#15244C]/50 px-2 py-0.5 rounded border border-[#E5E3DC] dark:border-white/10">
                 {requirement.category}
               </span>
             </div>
-            <h3 id="evidence-modal-title" className="text-base sm:text-lg font-semibold text-zinc-100 mt-1">
+            <h3 id="evidence-modal-title" className="text-base sm:text-lg font-bold text-[#101C3B] dark:text-[#F7F6F2] mt-1">
               {requirement.title}
             </h3>
           </div>
@@ -90,15 +90,15 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
             type="button"
             onClick={onClose}
             aria-label="Close evidence audit modal"
-            className="text-zinc-400 hover:text-zinc-100 p-1.5 rounded-lg hover:bg-zinc-800 transition-colors focus-ring"
+            className="text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2] p-1.5 rounded-lg hover:bg-[#F7F6F2] dark:hover:bg-[#15244C]/50 transition-colors focus-ring"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Traceability Explanation */}
-        <div className="bg-[#14161a] border border-white/[0.06] rounded-lg p-3 text-xs text-zinc-400 flex items-center gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+        <div className="bg-[#F0EEF9] dark:bg-[#1E3168]/40 border border-[#2146E8]/20 dark:border-[#3B62FF]/30 rounded-xl p-3 text-xs text-[#101C3B] dark:text-[#F7F6F2] flex items-center gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-[#2146E8] dark:text-[#90B0FF] shrink-0" aria-hidden="true" />
           <span>
             Every requirement is directly backed by verbatim client feedback to eliminate hallucinations and ambiguity.
           </span>
@@ -106,28 +106,28 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
 
         {/* Consolidated Repeated Feedback */}
         {duplicate && duplicate.occurrences.length > 1 && (
-          <div className="bg-[#14161a] border border-white/[0.08] rounded-xl p-3.5 space-y-2.5 text-xs">
-            <div className="flex items-center justify-between text-zinc-300 font-mono text-[11px]">
-              <span className="flex items-center gap-1.5 text-zinc-200 font-semibold">
-                <Layers className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+          <div className="bg-[#F7F6F2] dark:bg-[#0A1024] border border-[#E5E3DC] dark:border-white/10 rounded-xl p-3.5 space-y-2.5 text-xs text-[#101C3B] dark:text-[#F7F6F2]">
+            <div className="flex items-center justify-between text-[#64748B] dark:text-[#94A3B8] font-mono text-[11px]">
+              <span className="flex items-center gap-1.5 text-[#101C3B] dark:text-[#F7F6F2] font-semibold">
+                <Layers className="w-3.5 h-3.5 text-[#2146E8] dark:text-[#3B62FF]" aria-hidden="true" />
                 Repeated Feedback Consolidated
               </span>
-              <span className="bg-[#0c0d10] text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-medium">
+              <span className="bg-white dark:bg-[#15244C] text-[#2146E8] dark:text-[#90B0FF] px-2 py-0.5 rounded border border-[#2146E8]/20 dark:border-[#3B62FF]/30 font-semibold">
                 {duplicate.occurrences.map((o) => `Msg #${o.messageIndex}`).join(" ↔ ")}
               </span>
             </div>
-            <p className="text-zinc-400 text-xs leading-relaxed">
+            <p className="text-[#64748B] dark:text-[#94A3B8] text-xs leading-relaxed">
               This deliverable consolidates multiple identical or repetitive requests into a single canonical task:
-              <strong className="text-zinc-200 ml-1 font-medium">&ldquo;{duplicate.consolidatedStatement}&rdquo;</strong>
+              <strong className="text-[#101C3B] dark:text-[#F7F6F2] ml-1 font-semibold">&ldquo;{duplicate.consolidatedStatement}&rdquo;</strong>
             </p>
           </div>
         )}
 
         {/* Evidence Citations */}
         <div className="space-y-3 max-h-[50vh] overflow-y-auto pr-1 focus-ring" tabIndex={0}>
-          <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-zinc-400 font-medium">
+          <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] font-semibold">
             <span className="flex items-center gap-1.5">
-              <Quote className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+              <Quote className="w-3.5 h-3.5 text-[#2146E8] dark:text-[#3B62FF]" aria-hidden="true" />
               Traceable Evidence Citations
             </span>
             <span>{requirement.evidence.length} {requirement.evidence.length === 1 ? "source" : "sources"}</span>
@@ -136,22 +136,22 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
           {requirement.evidence.map((ev, idx) => (
             <div
               key={idx}
-              className="bg-[#14161a] border border-white/[0.06] rounded-xl p-4 space-y-2.5 text-xs"
+              className="bg-[#F7F6F2] dark:bg-[#0A1024] border border-[#E5E3DC] dark:border-white/10 rounded-xl p-4 space-y-2.5 text-xs text-[#101C3B] dark:text-[#F7F6F2]"
             >
-              <div className="flex items-center justify-between text-zinc-400 font-mono text-[11px]">
-                <span className="text-emerald-400 font-semibold">Citation #{idx + 1}</span>
-                <span className="bg-[#0c0d10] text-zinc-300 px-2 py-0.5 rounded border border-white/[0.08]">
+              <div className="flex items-center justify-between text-[#64748B] dark:text-[#94A3B8] font-mono text-[11px]">
+                <span className="text-[#2146E8] dark:text-[#90B0FF] font-bold">Citation #{idx + 1}</span>
+                <span className="bg-white dark:bg-[#15244C] text-[#101C3B] dark:text-[#F7F6F2] px-2 py-0.5 rounded border border-[#E5E3DC] dark:border-white/10 font-medium">
                   Source: Message #{ev.messageIndex}
                 </span>
               </div>
 
-              <div className="bg-[#090a0d] p-3 rounded-lg border border-white/[0.06] text-zinc-200 italic leading-relaxed text-xs">
+              <div className="bg-white dark:bg-[#0E172F] p-3 rounded-lg border border-[#E5E3DC] dark:border-white/10 text-[#475569] dark:text-[#CBD5E1] italic leading-relaxed text-xs">
                 &ldquo;{ev.quote}&rdquo;
               </div>
 
               {ev.contextNote && (
-                <div className="flex items-start gap-1.5 text-[11px] text-zinc-400 pt-0.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="flex items-start gap-1.5 text-[11px] text-[#64748B] dark:text-[#94A3B8] pt-0.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{ev.contextNote}</span>
                 </div>
               )}
@@ -160,11 +160,11 @@ export const EvidenceModal: React.FC<EvidenceModalProps> = ({ requirement, dupli
         </div>
 
         {/* Footer */}
-        <div className="pt-3 border-t border-white/[0.08] flex justify-end">
+        <div className="pt-3 border-t border-[#E5E3DC] dark:border-white/10 flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-[#15181e] hover:bg-[#1d2128] text-xs font-medium text-zinc-200 border border-white/[0.08] transition-colors cursor-pointer focus-ring"
+            className="px-4 py-2 rounded-lg bg-[#101C3B] dark:bg-[#1E3168] hover:bg-[#1E2E55] dark:hover:bg-[#2A438C] text-xs font-semibold text-white transition-colors cursor-pointer focus-ring shadow-sm"
           >
             Close Audit
           </button>

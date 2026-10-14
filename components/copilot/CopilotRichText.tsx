@@ -91,7 +91,7 @@ function renderInlineTokens(tokens: InlineToken[], keyPrefix: string): React.Rea
     switch (token.type) {
       case "bold":
         return (
-          <strong key={key} className="font-semibold text-zinc-100">
+          <strong key={key} className="font-semibold text-[#101C3B] dark:text-[#F7F6F2]">
             {token.content}
           </strong>
         );
@@ -99,14 +99,14 @@ function renderInlineTokens(tokens: InlineToken[], keyPrefix: string): React.Rea
         return (
           <code
             key={key}
-            className="font-mono text-[11px] px-1 py-0.5 rounded bg-white/[0.06] text-zinc-200 border border-white/[0.08]"
+            className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#F7F6F2] dark:bg-[#080E20] text-[#101C3B] dark:text-[#F7F6F2] border border-[#E5E3DC] dark:border-white/10"
           >
             {token.content}
           </code>
         );
       case "italic":
         return (
-          <em key={key} className="italic text-zinc-300">
+          <em key={key} className="italic text-[#475569] dark:text-zinc-400">
             {token.content}
           </em>
         );
@@ -289,7 +289,7 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
 
   return (
     <div
-      className={`space-y-2 text-[13px] sm:text-[14px] leading-relaxed text-zinc-300 font-sans break-words ${className}`}
+      className={`space-y-2 text-[13px] sm:text-[14px] leading-relaxed text-[#101C3B] dark:text-[#F7F6F2] font-sans break-words ${className}`}
     >
       {blocks.map((block, index) => {
         const key = `block_${index}`;
@@ -299,15 +299,15 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
             return (
               <div
                 key={key}
-                className="mt-4 mb-2 first:mt-0 pt-2 border-t border-white/[0.06] first:border-t-0 first:pt-0"
+                className="mt-4 mb-2 first:mt-0 pt-2 border-t border-[#E5E3DC] dark:border-white/10 first:border-t-0 first:pt-0"
               >
                 <div className="flex items-center gap-2">
                   {block.numberPrefix && (
-                    <span className="text-[10px] font-mono tracking-wider text-zinc-400 font-medium px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.06]">
+                    <span className="text-[10px] font-mono tracking-wider text-[#64748B] dark:text-[#94A3B8] font-medium px-1.5 py-0.5 rounded bg-[#F7F6F2] dark:bg-[#080E20] border border-[#E5E3DC] dark:border-white/10">
                       {block.numberPrefix}
                     </span>
                   )}
-                  <h4 className="text-xs sm:text-[13px] font-semibold text-zinc-100 uppercase tracking-wider font-sans">
+                  <h4 className="text-xs sm:text-[13px] font-semibold text-[#101C3B] dark:text-[#F7F6F2] uppercase tracking-wider font-sans">
                     {renderInlineTokens(parseInlineTokens(block.text), `${key}_h`)}
                   </h4>
                 </div>
@@ -318,7 +318,7 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
           case "standalone-bold-title": {
             return (
               <div key={key} className="pt-1.5 first:pt-0">
-                <h5 className="text-xs font-semibold text-zinc-100 font-sans tracking-tight">
+                <h5 className="text-xs font-semibold text-[#101C3B] dark:text-[#F7F6F2] font-sans tracking-tight">
                   {renderInlineTokens(parseInlineTokens(block.text), `${key}_sbt`)}
                 </h5>
               </div>
@@ -330,35 +330,35 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
             const isEvidence = /evidence/i.test(block.label);
             const isConflict = /conflict|uncertainty/i.test(block.label);
 
-            let labelColor = "text-zinc-400";
-            let borderColor = "border-white/[0.07]";
-            let bgColor = "bg-[#0c0e12]";
+            let labelColor = "text-[#64748B] dark:text-[#94A3B8]";
+            let borderColor = "border-[#E5E3DC] dark:border-white/10";
+            let bgColor = "bg-[#F7F6F2] dark:bg-[#080E20]/60";
 
             if (isAction) {
-              labelColor = "text-emerald-400/90";
-              borderColor = "border-emerald-500/20";
-              bgColor = "bg-emerald-950/10";
+              labelColor = "text-emerald-700 dark:text-emerald-400";
+              borderColor = "border-emerald-200 dark:border-emerald-800/40";
+              bgColor = "bg-emerald-50 dark:bg-emerald-950/20";
             } else if (isConflict) {
-              labelColor = "text-amber-400/90";
-              borderColor = "border-amber-500/20";
-              bgColor = "bg-amber-950/10";
+              labelColor = "text-amber-800 dark:text-amber-400";
+              borderColor = "border-amber-200 dark:border-amber-800/40";
+              bgColor = "bg-amber-50 dark:bg-amber-950/20";
             } else if (isEvidence) {
-              labelColor = "text-zinc-400";
-              borderColor = "border-white/[0.08]";
-              bgColor = "bg-white/[0.02]";
+              labelColor = "text-[#475569] dark:text-[#94A3B8]";
+              borderColor = "border-[#E5E3DC] dark:border-white/10";
+              bgColor = "bg-[#F7F6F2] dark:bg-[#080E20]/60";
             }
 
             return (
               <div
                 key={key}
-                className={`my-2 p-2.5 sm:p-3 rounded-lg border ${bgColor} ${borderColor}`}
+                className={`my-2 p-2.5 sm:p-3 rounded-xl border ${bgColor} ${borderColor}`}
               >
                 <span
                   className={`text-[10px] font-mono uppercase tracking-wider ${labelColor} font-semibold block mb-1`}
                 >
                   {block.label}
                 </span>
-                <div className="text-xs sm:text-[13px] text-zinc-200 leading-relaxed font-sans">
+                <div className="text-xs sm:text-[13px] text-[#101C3B] dark:text-[#F7F6F2] leading-relaxed font-sans">
                   {renderInlineTokens(parseInlineTokens(block.content), `${key}_co`)}
                 </div>
               </div>
@@ -368,10 +368,10 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
           case "numbered-item": {
             return (
               <div key={key} className="flex items-start gap-2.5 my-1.5 pl-0.5">
-                <span className="text-[11px] font-mono text-zinc-400 font-medium shrink-0 pt-0.5 select-none">
+                <span className="text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8] font-medium shrink-0 pt-0.5 select-none">
                   {block.numberStr}
                 </span>
-                <div className="text-xs sm:text-[13px] leading-relaxed text-zinc-300">
+                <div className="text-xs sm:text-[13px] leading-relaxed text-[#101C3B] dark:text-[#F7F6F2]">
                   {renderInlineTokens(parseInlineTokens(block.text), `${key}_num`)}
                 </div>
               </div>
@@ -382,10 +382,10 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
             return (
               <div key={key} className="flex items-start gap-2.5 my-1.5 pl-0.5">
                 <span
-                  className="w-1.5 h-1.5 rounded-full bg-zinc-500 shrink-0 mt-2 select-none"
+                  className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF] shrink-0 mt-2 select-none"
                   aria-hidden="true"
                 />
-                <div className="text-xs sm:text-[13px] leading-relaxed text-zinc-300">
+                <div className="text-xs sm:text-[13px] leading-relaxed text-[#101C3B] dark:text-[#F7F6F2]">
                   {renderInlineTokens(parseInlineTokens(block.text), `${key}_bul`)}
                 </div>
               </div>
@@ -396,7 +396,7 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
             return (
               <blockquote
                 key={key}
-                className="my-2.5 pl-3 py-1 border-l-2 border-zinc-600 bg-white/[0.02] text-xs sm:text-[13px] text-zinc-300 italic font-sans"
+                className="my-2.5 pl-3 py-1.5 border-l-2 border-[#2146E8] dark:border-[#3B62FF] bg-[#F7F6F2] dark:bg-[#080E20]/60 text-xs sm:text-[13px] text-[#334155] dark:text-zinc-300 italic font-sans rounded-r-lg"
               >
                 {renderInlineTokens(parseInlineTokens(block.text), `${key}_q`)}
               </blockquote>
@@ -405,13 +405,13 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
 
           case "code-block": {
             return (
-              <div key={key} className="my-2 rounded-md bg-[#0e1015] border border-white/[0.08] overflow-hidden">
+              <div key={key} className="my-2 rounded-xl bg-[#101C3B] dark:bg-[#080E20] border border-[#2A3B66] dark:border-white/10 overflow-hidden">
                 {block.language && (
-                  <div className="px-3 py-1 bg-white/[0.02] border-b border-white/[0.06] text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                  <div className="px-3 py-1 bg-[#0A1226] dark:bg-black/40 border-b border-[#2A3B66] dark:border-white/10 text-[10px] font-mono uppercase tracking-wider text-[#94A3B8]">
                     {block.language}
                   </div>
                 )}
-                <pre className="p-3 text-[11px] font-mono text-zinc-200 overflow-x-auto whitespace-pre">
+                <pre className="p-3 text-[11px] font-mono text-zinc-100 overflow-x-auto whitespace-pre">
                   <code>{block.code}</code>
                 </pre>
               </div>
@@ -425,7 +425,7 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
           case "paragraph":
           default: {
             return (
-              <p key={key} className="text-xs sm:text-[13px] leading-relaxed text-zinc-300 my-1">
+              <p key={key} className="text-xs sm:text-[13px] leading-relaxed text-[#101C3B] dark:text-[#F7F6F2] my-1">
                 {renderInlineTokens(parseInlineTokens(block.text), `${key}_p`)}
               </p>
             );
@@ -436,7 +436,7 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
       {/* Subtle cursor indicator when actively streaming */}
       {isStreaming && (
         <span
-          className="inline-block w-1 h-3.5 ml-0.5 bg-zinc-400 animate-pulse align-middle"
+          className="inline-block w-1 h-3.5 ml-0.5 bg-[#2146E8] animate-pulse align-middle"
           aria-label="Generating..."
         />
       )}
