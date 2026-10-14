@@ -271,8 +271,7 @@ export default function Home() {
                 }
                 // State transition: Server complete -> Client finalizing
                 setLifecycleStatus("server_complete");
-                // Terminal event received; cancel reader and break out of read loop immediately
-                try { reader.cancel().catch(() => {}); } catch {}
+                // Terminal event received; break loop cleanly without premature cancel
                 break;
               } else if (eventType === "error") {
                 const streamErr = new Error(eventPayload.error || "Reconciliation error occurred during stream.");
@@ -300,6 +299,11 @@ export default function Home() {
             }
             throw streamReadErr;
           }
+        } finally {
+          // Gracefully release reader lock to avoid WebKit stream abort races
+          try {
+            reader.releaseLock();
+          } catch {}
         }
 
         if (activeRequestIdRef.current !== reqContext.requestId) return;
@@ -587,7 +591,7 @@ export default function Home() {
     { label: "Project Brief (/brief)", link: "/brief" },
     { label: "FAQ (/faq)", link: "/faq" },
     { label: "YIIC 8.0 Scaler Track", link: "https://scaler.com" },
-    { label: "Google Gemini 2.5", link: "https://ai.google.dev" },
+    { label: "Google Gemini API", link: "https://ai.google.dev" },
   ];
 
   const brandElement = (

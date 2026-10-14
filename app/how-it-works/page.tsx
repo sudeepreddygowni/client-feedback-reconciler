@@ -175,29 +175,29 @@ export default function HowItWorksPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
           <div className="p-4 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm space-y-2">
             <span className="font-mono text-xs text-[#2146E8] dark:text-[#90B0FF] font-semibold uppercase">
-              Primary Tier
+              Primary Fast Tier
             </span>
-            <h3 className="font-display font-semibold text-sm text-[#101C3B] dark:text-[#F7F6F2]">Gemini 2.5 Flash-Lite</h3>
+            <h3 className="font-display font-semibold text-sm text-[#101C3B] dark:text-[#F7F6F2]">Gemini Flash-Lite</h3>
             <p className="text-xs text-[#475467] dark:text-[#CBD5E1] leading-relaxed">
-              Ultra-low latency inference tuned for rapid token processing and real-time streaming feedback.
+              Configured default primary model (<code>gemini-flash-lite-latest</code>) for rapid relational parsing and real-time streaming feedback within strict serverless time budgets.
             </p>
           </div>
           <div className="p-4 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm space-y-2">
             <span className="font-mono text-xs text-[#0284C7] dark:text-[#38BDF8] font-semibold uppercase">
-              Balanced Tier
+              Resilient Fallback Tier
             </span>
-            <h3 className="font-display font-semibold text-sm text-[#101C3B] dark:text-[#F7F6F2]">Gemini 2.5 Flash</h3>
+            <h3 className="font-display font-semibold text-sm text-[#101C3B] dark:text-[#F7F6F2]">Gemini 3.1 Flash-Lite</h3>
             <p className="text-xs text-[#475467] dark:text-[#CBD5E1] leading-relaxed">
-              Default workhorse providing high-order semantic reasoning and balanced throughput.
+              Verified fast fallback candidate (<code>gemini-3.1-flash-lite</code>) invoked automatically by the failover cascade if the primary endpoint experiences transient latency or quota throttling.
             </p>
           </div>
           <div className="p-4 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm space-y-2">
             <span className="font-mono text-xs text-[#7C3AED] dark:text-[#A78BFA] font-semibold uppercase">
-              Deep Fallback
+              High-Capacity Tier
             </span>
-            <h3 className="font-display font-semibold text-sm text-[#101C3B] dark:text-[#F7F6F2]">Gemini 2.5 Pro</h3>
+            <h3 className="font-display font-semibold text-sm text-[#101C3B] dark:text-[#F7F6F2]">Gemini Flash</h3>
             <p className="text-xs text-[#475467] dark:text-[#CBD5E1] leading-relaxed">
-              High-capacity frontier model reserved for intricate multi-document cross-referencing.
+              High-capacity candidate (<code>gemini-3.6-flash</code> / <code>gemini-flash-latest</code>) selectable in the workspace registry for deeper cross-document synthesis.
             </p>
           </div>
         </div>

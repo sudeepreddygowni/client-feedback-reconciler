@@ -74,25 +74,43 @@ export default function LimitationsPage() {
           <li className="flex items-start gap-3 p-3.5 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm">
             <span className="font-mono text-[#2146E8] dark:text-[#3B62FF] font-bold">01.</span>
             <div>
-              <strong className="text-[#101C3B] dark:text-[#F7F6F2]">25,000 Character Input Limit:</strong> Large enough for 10-15 pages of chat exports or email threads. For larger corpora, analyze in sequential thematic batches.
+              <strong className="text-[#101C3B] dark:text-[#F7F6F2]">25,000 Character Input Limit & 25 MB Attachments:</strong> Ingests up to 25,000 characters of raw multiline text and up to 10 context files with an aggregate size ceiling of 25 MB.
             </div>
           </li>
           <li className="flex items-start gap-3 p-3.5 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm">
             <span className="font-mono text-[#2146E8] dark:text-[#3B62FF] font-bold">02.</span>
             <div>
-              <strong className="text-[#101C3B] dark:text-[#F7F6F2]">Attachment Metadata Probing:</strong> Text, markdown, and code files are extracted directly into the analysis prompt. Audio and video attachments are inspected for container metadata (duration, codec, channels) via server probes, but speech-to-text audio transcription is not bundled in this MVP.
+              <strong className="text-[#101C3B] dark:text-[#F7F6F2]">Attachment Metadata Probing:</strong> Text, markdown, and code files are extracted directly into the analysis prompt. Audio and video attachments are inspected for container metadata (duration, codec, channels) via server probes; speech-to-text audio transcription is not bundled in this MVP.
             </div>
           </li>
           <li className="flex items-start gap-3 p-3.5 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm">
             <span className="font-mono text-[#2146E8] dark:text-[#3B62FF] font-bold">03.</span>
             <div>
-              <strong className="text-[#101C3B] dark:text-[#F7F6F2]">Client-First Persistence:</strong> No user accounts or backend databases. Clearing your browser cache or opening an incognito session clears your stored brief. Export to Markdown for permanent archival.
+              <strong className="text-[#101C3B] dark:text-[#F7F6F2]">Browser-Local Persistence:</strong> No user accounts or backend databases. Data resides in your browser's localStorage. While this eliminates central database breach risks, browser storage is local to your device profile and does not by itself guarantee compliance with external NDAs or physical device security; export to Markdown for permanent archival.
             </div>
           </li>
           <li className="flex items-start gap-3 p-3.5 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm">
             <span className="font-mono text-[#2146E8] dark:text-[#3B62FF] font-bold">04.</span>
             <div>
+              <strong className="text-[#101C3B] dark:text-[#F7F6F2]">Serverless Streaming & Heartbeats:</strong> Server-Sent Events keep-alive heartbeats mitigate intermediate proxy and gateway idle timeouts during multi-step inference, but cannot eliminate client-side network dropouts or platform-level hard execution limits.
+            </div>
+          </li>
+          <li className="flex items-start gap-3 p-3.5 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm">
+            <span className="font-mono text-[#2146E8] dark:text-[#3B62FF] font-bold">05.</span>
+            <div>
+              <strong className="text-[#101C3B] dark:text-[#F7F6F2]">Per-Instance Rate Limiting:</strong> In-memory sliding-window rate limiting operates per serverless execution instance to mitigate rapid burst loops, but in a distributed multi-instance deployment, rate limits are not shared across serverless instances without centralized state.
+            </div>
+          </li>
+          <li className="flex items-start gap-3 p-3.5 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm">
+            <span className="font-mono text-[#2146E8] dark:text-[#3B62FF] font-bold">06.</span>
+            <div>
               <strong className="text-[#101C3B] dark:text-[#F7F6F2]">No External Tool Mutating:</strong> The reconciler does not write directly to Jira, Linear, or GitHub APIs automatically; it provides formatted copyable Markdown briefs so you review before posting.
+            </div>
+          </li>
+          <li className="flex items-start gap-3 p-3.5 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm">
+            <span className="font-mono text-[#2146E8] dark:text-[#3B62FF] font-bold">07.</span>
+            <div>
+              <strong className="text-[#101C3B] dark:text-[#F7F6F2]">Upstream Provider Boundaries:</strong> AI analysis is executed via Google's Gemini API endpoints. Processing, logging, and data retention by the upstream AI provider and serverless cloud host are governed by their respective API terms and account tiers.
             </div>
           </li>
         </ul>

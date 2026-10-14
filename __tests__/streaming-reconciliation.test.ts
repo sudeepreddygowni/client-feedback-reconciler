@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert";
 import { getContextualLifecycle } from "../lib/reconciliationTrace";
 import { createRequestContext } from "../lib/requestContext";
-import { GeminiError } from "../lib/gemini";
+import { GeminiError, getBudgetConfiguration } from "../lib/gemini";
 import { ReconciledFeedbackSchema } from "../lib/schemas/reconciliation";
 
 describe("Streaming Reconciliation Progress & Protocol Verification", () => {
@@ -55,13 +55,15 @@ describe("Streaming Reconciliation Progress & Protocol Verification", () => {
     assert.strictEqual(step4?.status, "active");
   });
 
-  test("SSE buffer parser handles fragmented multi-chunk network streams", () => {
-    // Simulate raw byte chunks received over HTTP
+  test("SSE buffer parser handles fragmented multi-chunk network streams and ignores heartbeat comments", () => {
+    // Simulate raw byte chunks received over HTTP including keep-alive heartbeat pings
     const networkPackets = [
+      ': ping\n\n',
       'event: start\ndata: {"type":"start","requestId":"req_test_123","modelRequested":"gemini-flash-lite-latest","modelUsed":"gemini-flash-lite-latest","fallbackUsed":false,"attempt":1}\n\n',
+      ': ping\n\n',
       'event: chunk\ndata: {"type":"chunk","text":"{\\"summary\\":","chunkIndex":1,"totalChars":11}\n\n',
       'event: chunk\ndata: {"type":"chunk","text":"{\\"keyTakeaway\\":\\"Hero button update\\",","chunkIndex":2,"totalChars":50}',
-      '\n\nevent: chunk\ndata: {"type":"chunk","text":"\\"requirementCount\\":3}}","chunkIndex":3,"totalChars":75}\n\n',
+      '\n\n: ping\n\nevent: chunk\ndata: {"type":"chunk","text":"\\"requirementCount\\":3}}","chunkIndex":3,"totalChars":75}\n\n',
       'event: validating\ndata: {"type":"validating","totalChars":75,"chunkCount":3}\n\n',
     ];
 
@@ -151,5 +153,30 @@ describe("Streaming Reconciliation Progress & Protocol Verification", () => {
     const validationResult = ReconciledFeedbackSchema.safeParse(incompleteObject);
     assert.strictEqual(validationResult.success, false);
     assert.ok(validationResult.error.errors.length > 0);
+  });
+
+  test("Budget Configuration: scales attempt and failover timeouts proportionally", () => {
+    // Default budget test
+    const originalEnv = process.env.GEMINI_TOTAL_BUDGET_MS;
+    try {
+      delete process.env.GEMINI_TOTAL_BUDGET_MS;
+      const defaultBudget = getBudgetConfiguration();
+      assert.strictEqual(defaultBudget.TOTAL_BUDGET_MS, 26500);
+      assert.strictEqual(defaultBudget.PRIMARY_TIMEOUT_MS, 14000);
+      assert.strictEqual(defaultBudget.MIN_FAILOVER_BUDGET_MS, 5000);
+
+      // Clamped budget (e.g. Vercel Hobby 9s ceiling)
+      process.env.GEMINI_TOTAL_BUDGET_MS = "9000";
+      const clampedBudget = getBudgetConfiguration();
+      assert.strictEqual(clampedBudget.TOTAL_BUDGET_MS, 9000);
+      assert.strictEqual(clampedBudget.PRIMARY_TIMEOUT_MS, 3000);
+      assert.strictEqual(clampedBudget.MIN_FAILOVER_BUDGET_MS, 2000);
+    } finally {
+      if (originalEnv !== undefined) {
+        process.env.GEMINI_TOTAL_BUDGET_MS = originalEnv;
+      } else {
+        delete process.env.GEMINI_TOTAL_BUDGET_MS;
+      }
+    }
   });
 });

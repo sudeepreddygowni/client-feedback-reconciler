@@ -9,6 +9,7 @@ import {
   GeminiError,
   GeminiStreamChunk,
   GeminiStreamStartInfo,
+  getBudgetConfiguration,
 } from "@/lib/gemini";
 import { GeminiContentMessage } from "@/lib/copilot/prompt";
 
@@ -65,9 +66,7 @@ export async function callGeminiCopilotStream(
   ].filter((v, i, a) => Boolean(v) && a.indexOf(v) === i);
 
   const requestStart = performance.now();
-  const TOTAL_BUDGET_MS = Number(process.env.GEMINI_TOTAL_BUDGET_MS) || 26500;
-  const PRIMARY_TIMEOUT_MS = Number(process.env.GEMINI_PRIMARY_TIMEOUT_MS) || 14000;
-  const MIN_FAILOVER_BUDGET_MS = Number(process.env.GEMINI_MIN_FAILOVER_BUDGET_MS) || 5000;
+  const { TOTAL_BUDGET_MS, PRIMARY_TIMEOUT_MS, MIN_FAILOVER_BUDGET_MS } = getBudgetConfiguration();
 
   let lastError: GeminiError | null = null;
   let totalAttempts = 0;

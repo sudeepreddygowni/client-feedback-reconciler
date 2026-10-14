@@ -44,6 +44,8 @@ import {
   getModelById,
 } from "@/lib/models";
 import { AttachmentItem } from "@/lib/media/types";
+import { MAX_ATTACHMENT_COUNT, MAX_AGGREGATE_ATTACHMENT_BYTES } from "@/lib/schemas/reconciliation";
+import { useToast } from "@/lib/toastContext";
 import { ReconciliationLifecycleStatus } from "@/lib/reconciliationTrace";
 import "./reactbits/PromptBar.css";
 
@@ -225,6 +227,9 @@ export function ReconciliationWorkspaceBar({
 
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [isMessageStreamView, setIsMessageStreamView] = useState(false);
+
+  // Toast notification dispatcher for user feedback
+  const { showToast } = useToast();
 
   // Local attachment state if not provided externally
   const [internalAttachments, setInternalAttachments] = useState<AttachmentItem[]>([]);
@@ -583,9 +588,42 @@ export function ReconciliationWorkspaceBar({
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
+    if (attachments.length + files.length > MAX_ATTACHMENT_COUNT) {
+      console.warn(`[workspace] Maximum ${MAX_ATTACHMENT_COUNT} attachments allowed.`);
+      showToast({
+        title: "Attachment Limit Exceeded",
+        description: `Maximum ${MAX_ATTACHMENT_COUNT} attachments allowed per reconciliation run.`,
+        variant: "warning",
+      });
+      e.target.value = "";
+      return;
+    }
+
+    const currentBytes = attachments.reduce((sum, a) => sum + (a.size || 0), 0);
+    const newBytes = Array.from(files).reduce((sum, f) => sum + f.size, 0);
+    if (currentBytes + newBytes > MAX_AGGREGATE_ATTACHMENT_BYTES) {
+      console.warn("[workspace] Total attachments exceed 25 MB aggregate limit.");
+      showToast({
+        title: "Attachment Size Limit Exceeded",
+        description: "Total attachments must not exceed 25 MB aggregate limit.",
+        variant: "warning",
+      });
+      e.target.value = "";
+      return;
+    }
+
     setIsInspectingFile(true);
 
     for (const file of Array.from(files)) {
+      if (file.size > 25 * 1024 * 1024) {
+        showToast({
+          title: "File Too Large",
+          description: `"${file.name}" exceeds the 25 MB individual limit.`,
+          variant: "warning",
+        });
+        continue;
+      }
+
       try {
         const formData = new FormData();
         formData.append("file", file);
@@ -610,9 +648,21 @@ export function ReconciliationWorkspaceBar({
               );
             }
           }
+        } else {
+          const errData = await res.json().catch(() => ({}));
+          showToast({
+            title: "Upload Rejected",
+            description: errData.error || `Could not inspect "${file.name}".`,
+            variant: "error",
+          });
         }
       } catch (err) {
         console.warn("[workspace] File inspection failed:", err);
+        showToast({
+          title: "Inspection Failed",
+          description: `Network error inspecting "${file.name}".`,
+          variant: "error",
+        });
       }
     }
 

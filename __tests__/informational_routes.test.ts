@@ -113,9 +113,9 @@ describe("Informational Routes & Navigation Architecture", () => {
 
     // Multi-model resilience
     assert.ok(html.includes("Multi-Model Resilience Architecture"), "Must describe model resilience");
-    assert.ok(html.includes("Gemini 2.5 Flash-Lite"), "Must detail Flash-Lite");
-    assert.ok(html.includes("Gemini 2.5 Flash"), "Must detail Flash");
-    assert.ok(html.includes("Gemini 2.5 Pro"), "Must detail Pro");
+    assert.ok(html.includes("Gemini Flash-Lite"), "Must detail Flash-Lite");
+    assert.ok(html.includes("Gemini 3.1 Flash-Lite"), "Must detail 3.1 Flash-Lite");
+    assert.ok(html.includes("Gemini Flash"), "Must detail Flash");
   });
 
   test("FAQPage (/faq) renders factual answers regarding database, code editing, and limits", () => {

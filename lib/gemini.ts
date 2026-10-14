@@ -70,6 +70,19 @@ export class GeminiError extends Error {
   }
 }
 
+export function getBudgetConfiguration() {
+  const envBudget = Number(process.env.GEMINI_TOTAL_BUDGET_MS);
+  const TOTAL_BUDGET_MS = !isNaN(envBudget) && envBudget > 0 ? envBudget : 26500;
+  const PRIMARY_TIMEOUT_MS =
+    Number(process.env.GEMINI_PRIMARY_TIMEOUT_MS) ||
+    Math.min(14000, Math.max(3000, TOTAL_BUDGET_MS - 6000));
+  const MIN_FAILOVER_BUDGET_MS =
+    Number(process.env.GEMINI_MIN_FAILOVER_BUDGET_MS) ||
+    Math.min(5000, Math.max(2000, Math.floor(TOTAL_BUDGET_MS * 0.2)));
+
+  return { TOTAL_BUDGET_MS, PRIMARY_TIMEOUT_MS, MIN_FAILOVER_BUDGET_MS };
+}
+
 /**
  * Standard non-streaming reconciliation caller.
  * Preserves 100% backward compatibility while adding multi-key credential pool failover.
@@ -99,9 +112,7 @@ export async function callGeminiReconciliationDetailed(
 
   const requestStart = performance.now();
   // Vercel serverless maxDuration is 30s. Leave headroom for parsing, validation, and serialization.
-  const TOTAL_BUDGET_MS = Number(process.env.GEMINI_TOTAL_BUDGET_MS) || 26500;
-  const PRIMARY_TIMEOUT_MS = Number(process.env.GEMINI_PRIMARY_TIMEOUT_MS) || 14000;
-  const MIN_FAILOVER_BUDGET_MS = Number(process.env.GEMINI_MIN_FAILOVER_BUDGET_MS) || 5000;
+  const { TOTAL_BUDGET_MS, PRIMARY_TIMEOUT_MS, MIN_FAILOVER_BUDGET_MS } = getBudgetConfiguration();
 
   let lastError: GeminiError | null = null;
   let totalAttempts = 0;
@@ -672,9 +683,7 @@ export async function callGeminiReconciliationStream(
   ].filter((v, i, a) => Boolean(v) && a.indexOf(v) === i);
 
   const requestStart = performance.now();
-  const TOTAL_BUDGET_MS = Number(process.env.GEMINI_TOTAL_BUDGET_MS) || 26500;
-  const PRIMARY_TIMEOUT_MS = Number(process.env.GEMINI_PRIMARY_TIMEOUT_MS) || 14000;
-  const MIN_FAILOVER_BUDGET_MS = Number(process.env.GEMINI_MIN_FAILOVER_BUDGET_MS) || 5000;
+  const { TOTAL_BUDGET_MS, PRIMARY_TIMEOUT_MS, MIN_FAILOVER_BUDGET_MS } = getBudgetConfiguration();
 
   let lastError: GeminiError | null = null;
   let totalAttempts = 0;

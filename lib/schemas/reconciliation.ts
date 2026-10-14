@@ -289,13 +289,21 @@ export type AmbiguityItem = z.infer<typeof AmbiguityItemSchema>;
 export type ClarificationItem = z.infer<typeof ClarificationItemSchema>;
 export type ReconciledFeedback = z.infer<typeof ReconciledFeedbackSchema>;
 
+export const MAX_ATTACHMENT_COUNT = 10;
+export const MAX_INDIVIDUAL_ATTACHMENT_BYTES = 25 * 1024 * 1024; // 25 MB
+export const MAX_AGGREGATE_ATTACHMENT_BYTES = 25 * 1024 * 1024; // 25 MB
+
 /**
  * Validation schema for client attachments
  */
 export const AttachmentItemSchema = z.object({
   id: z.string(),
   name: z.string().max(255),
-  size: z.number().int().nonnegative(),
+  size: z
+    .number()
+    .int()
+    .nonnegative()
+    .max(MAX_INDIVIDUAL_ATTACHMENT_BYTES, "Individual attachment size must not exceed 25 MB."),
   type: z.string().max(100),
   status: z.enum(["processed", "context_only", "unsupported"]),
   kind: z.enum(["text", "image", "audio", "video", "document", "other"]),
@@ -319,16 +327,31 @@ export const AttachmentItemSchema = z.object({
 /**
  * Validation schema for the incoming POST /api/reconcile request
  */
-export const ReconcileRequestSchema = z.object({
-  rawFeedback: z
-    .string()
-    .trim()
-    .min(10, "Please provide at least 10 characters of feedback.")
-    .max(25000, "Feedback exceeds maximum character limit of 25,000 characters."),
-  projectContext: z.string().max(500).optional(),
-  model: z.string().optional(),
-  attachments: z.array(AttachmentItemSchema).max(10).optional(),
-});
+export const ReconcileRequestSchema = z
+  .object({
+    rawFeedback: z
+      .string()
+      .trim()
+      .min(10, "Please provide at least 10 characters of feedback.")
+      .max(25000, "Feedback exceeds maximum character limit of 25,000 characters."),
+    projectContext: z.string().max(500).optional(),
+    model: z.string().optional(),
+    attachments: z
+      .array(AttachmentItemSchema)
+      .max(MAX_ATTACHMENT_COUNT, `Maximum of ${MAX_ATTACHMENT_COUNT} attachments allowed.`)
+      .optional(),
+  })
+  .refine(
+    (data) => {
+      if (!data.attachments || data.attachments.length === 0) return true;
+      const totalBytes = data.attachments.reduce((sum, item) => sum + (item.size || 0), 0);
+      return totalBytes <= MAX_AGGREGATE_ATTACHMENT_BYTES;
+    },
+    {
+      message: "Total aggregate attachment size must not exceed 25 MB.",
+      path: ["attachments"],
+    }
+  );
 
 export type ReconcileRequest = z.infer<typeof ReconcileRequestSchema>;
 

@@ -120,6 +120,20 @@ export async function POST(req: NextRequest) {
           controller.enqueue(encoder.encode(payload));
         }
 
+        // Keep-alive heartbeat: prevents mobile carrier NATs and proxy firewalls from terminating idle connections
+        const pingInterval = setInterval(() => {
+          try {
+            controller.enqueue(encoder.encode(": ping\n\n"));
+          } catch {
+            clearInterval(pingInterval);
+          }
+        }, 3000);
+
+        const abortHandler = () => {
+          clearInterval(pingInterval);
+        };
+        req.signal.addEventListener("abort", abortHandler, { once: true });
+
         try {
           const streamResult = await callGeminiCopilotStream({
             systemInstruction: COPILOT_SYSTEM_INSTRUCTION,
@@ -145,6 +159,9 @@ export async function POST(req: NextRequest) {
             },
           });
 
+          clearInterval(pingInterval);
+          req.signal.removeEventListener("abort", abortHandler);
+
           const totalDuration = Math.round(performance.now() - reqStart);
 
           sendEvent("complete", {
@@ -165,6 +182,9 @@ export async function POST(req: NextRequest) {
 
           controller.close();
         } catch (streamErr: unknown) {
+          clearInterval(pingInterval);
+          req.signal.removeEventListener("abort", abortHandler);
+
           if (req.signal.aborted) {
             try { controller.close(); } catch {}
             return;

@@ -20,6 +20,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (typeof file.size !== "number" || isNaN(file.size) || file.size < 0) {
+      return NextResponse.json(
+        { error: "Invalid file payload size." },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > 25 * 1024 * 1024) {
+      return NextResponse.json(
+        { error: "File exceeds maximum size limit of 25 MB." },
+        { status: 400 }
+      );
+    }
+
     const classification = classifyAttachment({
       name: file.name,
       size: file.size,

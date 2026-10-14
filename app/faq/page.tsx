@@ -12,7 +12,7 @@ const FAQS = [
   {
     icon: Lock,
     q: "Does this tool store my client's confidential messages in an external database?",
-    a: "No. The system contains zero external databases, user tracking tables, or telemetry collectors. Feedback entered into the workspace is sent ephemerally to the Next.js /api/reconcile route and streamed directly to the Google Gemini API. Your working drafts and analysis results reside solely in your browser's private localStorage.",
+    a: "No. The system contains zero external databases, user tracking tables, or telemetry collectors. Data handling is partitioned into four clear stages:\n\n1. Browser-Local Persistence: Working drafts and reconciliation results reside in your browser's origin-scoped localStorage. No application database or user account is used; however, browser storage is local to your device profile and does not by itself guarantee compliance with external NDAs or physical device security.\n\n2. Temporary Server Processing: When you initiate reconciliation, your feedback is transmitted over encrypted HTTPS to our Next.js API route solely for payload validation, delimiter sanitization, and streaming coordination. It is processed in memory and never written to disk or a database.\n\n3. Model-Provider Processing: Prompt and feedback text are transmitted ephemerally to Google's Gemini API for inference. Processing and retention by Google are governed by Google's API terms of service and applicable developer account settings. The application itself does not request model training or persist data on the provider.\n\n4. Operational Logging: To monitor service availability and defend against abuse, serverless runtime logs record operational diagnostic metadata (request IDs, execution latencies, token counters, error codes, and in-memory rate-limiting counters). We do not deliberately log raw client text in application logs, though serverless hosting platforms and network proxies may retain standard HTTP access logs per their respective retention policies.",
   },
   {
     icon: FileCode2,
@@ -32,7 +32,7 @@ const FAQS = [
   {
     icon: Shield,
     q: "Which AI models are supported and how does failover work?",
-    a: "The reconciler is built on Google Gemini 2.5 Flash, Gemini 2.5 Flash-Lite, and Gemini 2.5 Pro. Users can manually select their preferred model via the workspace dropdown. If a chosen model experiences transient quota exhaustion or network timeouts, the server's authoritative candidate cascade transparently falls back to an available candidate to prevent workflow disruption.",
+    a: "The reconciler is powered by Google Gemini multimodal models, primarily utilizing ultra-low-latency Gemini Flash-Lite (gemini-flash-lite-latest) to maintain rapid streaming within strict serverless execution budgets. The runtime configuration includes an automated candidate cascade with Gemini 3.1 Flash-Lite as fast fallback, alongside selectable options like Gemini Flash. If a chosen model experiences transient quota exhaustion or latency spikes, the server transparently falls back to an available candidate to prevent workflow disruption.",
   },
   {
     icon: Share2,
@@ -65,7 +65,7 @@ export default function FAQPage() {
                   {faq.q}
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-[#475467] dark:text-[#CBD5E1] leading-relaxed pl-11">
+              <p className="text-xs sm:text-sm text-[#475467] dark:text-[#CBD5E1] leading-relaxed pl-11 whitespace-pre-line">
                 {faq.a}
               </p>
             </div>
