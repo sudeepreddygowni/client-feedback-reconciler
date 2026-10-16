@@ -543,17 +543,17 @@
 
 /* Dark Mode Native Support for PromptBar */
 .dark .prompt-bar {
-  --pb-bg: #0A1024;
-  --pb-ink: #F7F6F2;
-  --pb-menu: #0E172F;
-  --pb-muted: #94A3B8;
-  --pb-hover: #15244C;
+  --pb-bg: #1B1B19;
+  --pb-ink: #F2F0EA;
+  --pb-menu: #252522;
+  --pb-muted: #A7A49C;
+  --pb-hover: #2C2C28;
   --pb-spark: #3B62FF;
 }
 
 .dark .prompt-bar__field {
   background: var(--pb-bg);
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.08);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
@@ -565,26 +565,26 @@
 }
 
 .dark .prompt-bar__menu {
-  background: #0E172F;
-  border-color: rgba(255, 255, 255, 0.12);
+  background: #252522;
+  border-color: rgba(255, 255, 255, 0.08);
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
 }
 
 .dark .prompt-bar__input {
-  color: #F7F6F2;
+  color: #F2F0EA;
 }
 
 .dark .prompt-bar__input::placeholder {
-  color: #64748B;
+  color: #71716D;
 }
 
 .dark .prompt-bar__tool {
-  color: #94A3B8;
+  color: #A7A49C;
 }
 
 .dark .prompt-bar__tool:hover {
   background: rgba(255, 255, 255, 0.08);
-  color: #F7F6F2;
+  color: #F2F0EA;
 }
 
 .dark .prompt-bar__bar {

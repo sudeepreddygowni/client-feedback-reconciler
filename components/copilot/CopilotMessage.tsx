@@ -34,12 +34,12 @@ export const CopilotMessage: React.FC<CopilotMessageProps> = ({ message, onRetry
     // User Message: Restrained technical query card, not a generic green chatbot bubble
     return (
       <div className="flex flex-col items-end gap-1.5 self-end max-w-[88%] sm:max-w-[82%]">
-        <div className="flex items-center gap-1.5 px-1 text-[10px] font-mono tracking-wider text-[#64748B] dark:text-[#94A3B8]">
-          <span className="font-bold text-[#101C3B] dark:text-[#F7F6F2]">YOU</span>
+        <div className="flex items-center gap-1.5 px-1 text-[10px] font-mono tracking-wider text-[#64748B] dark:text-[#A7A49C]">
+          <span className="font-bold text-[#101C3B] dark:text-[#F2F0EA]">YOU</span>
           <span>&bull;</span>
           <span>{formattedTime}</span>
         </div>
-        <div className="bg-[#F0EEF9] dark:bg-[#15244C] border border-[#2146E8]/20 dark:border-[#3B62FF]/30 text-[#101C3B] dark:text-[#F7F6F2] rounded-2xl px-4 py-2.5 text-[13px] sm:text-[14px] leading-relaxed shadow-sm font-sans whitespace-pre-wrap break-words">
+        <div className="bg-[#F0EEF9] dark:bg-[#252522] border border-[#2146E8]/20 dark:border-white/[0.08] text-[#101C3B] dark:text-[#F2F0EA] rounded-2xl px-4 py-2.5 text-[13px] sm:text-[14px] leading-relaxed shadow-sm font-sans whitespace-pre-wrap break-words">
           {message.content}
         </div>
       </div>
@@ -50,10 +50,10 @@ export const CopilotMessage: React.FC<CopilotMessageProps> = ({ message, onRetry
   return (
     <div className="flex flex-col items-start gap-1.5 w-full self-start">
       {/* Header Attribution */}
-      <div className="flex items-center justify-between w-full px-1 text-[10px] font-mono tracking-wider text-[#64748B] dark:text-[#94A3B8] select-none">
+      <div className="flex items-center justify-between w-full px-1 text-[10px] font-mono tracking-wider text-[#64748B] dark:text-[#A7A49C] select-none">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
-          <span className="font-bold text-[#101C3B] dark:text-[#F7F6F2]">RECONCILE AGENT</span>
+          <span className="font-bold text-[#101C3B] dark:text-[#F2F0EA]">RECONCILE AGENT</span>
           <span>&bull;</span>
           <span>{formattedTime}</span>
         </div>
@@ -63,7 +63,7 @@ export const CopilotMessage: React.FC<CopilotMessageProps> = ({ message, onRetry
             onClick={handleCopy}
             title="Copy response"
             aria-label="Copy analysis response"
-            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2] hover:bg-[#F7F6F2] dark:hover:bg-white/5 transition cursor-pointer focus-ring"
+            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] text-[#64748B] dark:text-[#A7A49C] hover:text-[#101C3B] dark:hover:text-[#F2F0EA] hover:bg-[#F7F6F2] dark:hover:bg-white/5 transition cursor-pointer focus-ring"
           >
             {copied ? (
               <>
@@ -72,7 +72,7 @@ export const CopilotMessage: React.FC<CopilotMessageProps> = ({ message, onRetry
               </>
             ) : (
               <>
-                <Copy className="w-3 h-3 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                <Copy className="w-3 h-3 text-[#64748B] dark:text-[#A7A49C]" aria-hidden="true" />
                 <span className="font-mono">Copy</span>
               </>
             )}
@@ -85,7 +85,7 @@ export const CopilotMessage: React.FC<CopilotMessageProps> = ({ message, onRetry
         className={`w-full rounded-2xl p-4 sm:p-5 border transition-colors ${
           isError
             ? "bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-800/40 text-rose-900 dark:text-rose-200"
-            : "bg-white dark:bg-[#080E20]/60 border-[#E5E3DC] dark:border-white/10 text-[#101C3B] dark:text-[#F7F6F2] shadow-sm"
+            : "bg-white dark:bg-[#1B1B19] border-[#E5E3DC] dark:border-white/[0.08] text-[#101C3B] dark:text-[#F2F0EA] shadow-sm"
         }`}
       >
         {isError ? (

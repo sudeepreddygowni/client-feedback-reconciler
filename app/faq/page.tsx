@@ -55,17 +55,17 @@ export default function FAQPage() {
           return (
             <div
               key={idx}
-              className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 shadow-sm space-y-3"
+              className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] shadow-sm space-y-3"
             >
               <div className="flex items-start gap-3.5">
-                <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#F0EEF9] dark:bg-[#1E3168]/60 border border-[#2146E8]/20 dark:border-[#3B62FF]/30 text-[#2146E8] dark:text-[#90B0FF] shrink-0 mt-0.5">
+                <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#F0EEF9] dark:bg-[#252522] border border-[#2146E8]/20 dark:border-[#3B62FF]/30 text-[#2146E8] dark:text-[#90B0FF] shrink-0 mt-0.5">
                   <Icon className="w-4 h-4" aria-hidden="true" />
                 </div>
-                <h2 className="text-base sm:text-lg font-display font-semibold text-[#101C3B] dark:text-[#F7F6F2] leading-snug">
+                <h2 className="text-base sm:text-lg font-display font-semibold text-[#101C3B] dark:text-[#F2F0EA] leading-snug">
                   {faq.q}
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-[#475467] dark:text-[#CBD5E1] leading-relaxed pl-11 whitespace-pre-line">
+              <p className="text-xs sm:text-sm text-[#475467] dark:text-[#D5D3CC] leading-relaxed pl-11 whitespace-pre-line">
                 {faq.a}
               </p>
             </div>

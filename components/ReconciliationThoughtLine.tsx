@@ -86,7 +86,7 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
       : contextual.steps;
 
     return (
-      <div className="space-y-3 text-[#101C3B] dark:text-[#F7F6F2]">
+      <div className="space-y-3 text-[#101C3B] dark:text-[#F2F0EA]">
         <ThoughtLine
           working={true}
           label={contextual.label}
@@ -103,13 +103,13 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
         />
         {/* Contextual Task Description & Status Line */}
         {context && (
-          <div className="pt-2 border-t border-[#E5E3DC] dark:border-white/10 text-xs space-y-1.5 font-mono">
-            <p className="text-[#101C3B] dark:text-[#F7F6F2] font-sans font-normal leading-relaxed text-[13px]">
+          <div className="pt-2 border-t border-[#E5E3DC] dark:border-white/[0.08] text-xs space-y-1.5 font-mono">
+            <p className="text-[#101C3B] dark:text-[#F2F0EA] font-sans font-normal leading-relaxed text-[13px]">
               {contextual.supportingLine}
             </p>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5A6578] dark:text-[#94A3B8] pt-0.5">
-              <span className="text-[#5A6578] dark:text-[#94A3B8]">{contextual.statusLine}</span>
-              <span className="text-[#94A3B8] dark:text-zinc-400">{contextual.metadataLine}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5A6578] dark:text-[#A7A49C] pt-0.5">
+              <span className="text-[#5A6578] dark:text-[#A7A49C]">{contextual.statusLine}</span>
+              <span className="text-[#94A3B8] dark:text-[#71716D]">{contextual.metadataLine}</span>
             </div>
           </div>
         )}
@@ -190,7 +190,7 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
   const dynamicSteps = summary ? getDynamicTraceSteps(summary) : [];
 
   return (
-    <div className="space-y-3 text-[#101C3B] dark:text-[#F7F6F2]">
+    <div className="space-y-3 text-[#101C3B] dark:text-[#F2F0EA]">
       <ThoughtLine
         working={false}
         label="Reconciliation complete"
@@ -207,8 +207,8 @@ export const ReconciliationThoughtLine: React.FC<ReconciliationThoughtLineProps>
         className={className}
       />
       {summary?.keyTakeaway && (
-        <div className="pt-2 border-t border-[#E5E3DC] dark:border-white/10 text-xs font-mono">
-          <p className="text-[#101C3B] dark:text-[#F7F6F2] font-sans text-[13px] leading-relaxed">
+        <div className="pt-2 border-t border-[#E5E3DC] dark:border-white/[0.08] text-xs font-mono">
+          <p className="text-[#101C3B] dark:text-[#F2F0EA] font-sans text-[13px] leading-relaxed">
             {summary.keyTakeaway}
           </p>
         </div>

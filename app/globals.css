@@ -35,9 +35,10 @@
   --border-emphasis: rgba(16, 28, 59, 0.24);
 
   /* Font Family Tokens */
-  --font-sans: var(--font-inter), "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: var(--font-syne), "Syne", var(--font-space-grotesk), sans-serif;
+  --font-sans: var(--font-space-grotesk), "Space Grotesk", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", sans-serif;
   --font-editorial: var(--font-instrument-serif), Georgia, serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
   --font-human: var(--font-bricolage), "Bricolage Grotesque", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
@@ -85,71 +86,71 @@
 }
 
 .dark {
-  /* Dark Masterplan Palette Tokens */
-  --color-canvas: #080E20;
-  --color-canvas-dark: #050914;
-  --color-navy: #F7F6F2;
+  /* Dark Masterplan Palette Tokens (Architectural Neutral Charcoal) */
+  --color-canvas: #111110;
+  --color-canvas-dark: #0A0A09;
+  --color-navy: #F2F0EA;
   --color-cobalt-struct: #3B62FF;
   --color-cobalt: #3B62FF;
   --color-cobalt-dim: #2146E8;
   --color-lime: #C8F44D;
   --color-lime-hover: #D4FB60;
   --color-border-subtle: rgba(255, 255, 255, 0.08);
-  --color-border-mid: rgba(255, 255, 255, 0.16);
-  --color-lavender: #2A244D;
+  --color-border-mid: rgba(255, 255, 255, 0.14);
+  --color-lavender: #25222E;
   --color-amber: #F59E0B;
-  --color-amber-bg: rgba(245, 158, 11, 0.15);
+  --color-amber-bg: rgba(245, 158, 11, 0.12);
   --color-green-brand: #10B981;
-  --color-green-bg: rgba(16, 185, 129, 0.15);
-  --color-code: #0A1024;
-  --color-code-text: #E2E8F0;
+  --color-green-bg: rgba(16, 185, 129, 0.12);
+  --color-code: #1B1B19;
+  --color-code-text: #F2F0EA;
 
-  /* Surface and Background Tokens (Deep Midnight Navy Foundation) */
-  --bg-canvas: #080E20;
-  --bg-surface: #0E172F;
-  --bg-surface-elevated: #15244C;
-  --bg-surface-subtle: #182854;
-  --bg-surface-hover: #1E3168;
+  /* Surface and Background Tokens (Architectural Neutral Charcoal) */
+  --bg-canvas: #111110;
+  --bg-surface: #1B1B19;
+  --bg-surface-elevated: #252522;
+  --bg-surface-subtle: #1E1E1C;
+  --bg-surface-hover: #2C2C28;
 
   /* Border Tokens */
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-default: rgba(255, 255, 255, 0.16);
-  --border-emphasis: rgba(255, 255, 255, 0.30);
+  --border-default: rgba(255, 255, 255, 0.14);
+  --border-emphasis: rgba(255, 255, 255, 0.24);
 
   /* Typography Tokens */
-  --text-primary: #F7F6F2;
-  --text-secondary: #94A3B8;
-  --text-tertiary: #64748B;
-  --text-muted: #475467;
+  --text-primary: #F2F0EA;
+  --text-secondary: #A7A49C;
+  --text-tertiary: #71716D;
+  --text-muted: #575752;
 
   /* Accent Tokens */
   --accent-primary: #3B62FF;
   --accent-hover: #5B7FFF;
-  --accent-subtle: rgba(59, 98, 255, 0.16);
+  --accent-subtle: rgba(59, 98, 255, 0.14);
   --accent-lime: #C8F44D;
-  --accent-lavender: rgba(138, 85, 247, 0.2);
-  --accent-sky: rgba(2, 132, 199, 0.2);
+  --accent-lavender: rgba(138, 85, 247, 0.14);
+  --accent-sky: rgba(2, 132, 199, 0.14);
 
   /* Semantic State Tokens in Dark Mode */
   --state-conflict: #E7A53D;
-  --state-conflict-bg: rgba(231, 165, 61, 0.14);
-  --state-conflict-border: rgba(231, 165, 61, 0.40);
+  --state-conflict-bg: rgba(231, 165, 61, 0.12);
+  --state-conflict-border: rgba(231, 165, 61, 0.35);
 
   --state-tension: #A77DFF;
-  --state-tension-bg: rgba(138, 85, 247, 0.14);
-  --state-tension-border: rgba(138, 85, 247, 0.35);
+  --state-tension-bg: rgba(138, 85, 247, 0.12);
+  --state-tension-border: rgba(138, 85, 247, 0.30);
 
   --state-ambiguity: #38BDF8;
-  --state-ambiguity-bg: rgba(2, 132, 199, 0.14);
-  --state-ambiguity-border: rgba(2, 132, 199, 0.35);
+  --state-ambiguity-bg: rgba(2, 132, 199, 0.12);
+  --state-ambiguity-border: rgba(2, 132, 199, 0.30);
 
-  --state-duplicate: #94A3B8;
-  --state-duplicate-bg: rgba(100, 116, 139, 0.14);
-  --state-duplicate-border: rgba(100, 116, 139, 0.30);
+  --state-duplicate: #A7A49C;
+  --state-duplicate-bg: rgba(167, 164, 156, 0.10);
+  --state-duplicate-border: rgba(167, 164, 156, 0.24);
 
   --state-actionable: #34D399;
-  --state-actionable-bg: rgba(21, 155, 118, 0.14);
-  --state-actionable-border: rgba(21, 155, 118, 0.35);
+  --state-actionable-bg: rgba(21, 155, 118, 0.12);
+  --state-actionable-border: rgba(21, 155, 118, 0.30);
 }
 
 /* Dark Mode Image Grading for Alpine Landscape */
@@ -325,10 +326,9 @@ pre {
   }
 }
 
-/* Display expressive sans-serif font (Space Grotesk) */
+/* Display expressive headline font (Bricolage Grotesque) */
 .font-display {
-  font-family: var(--font-space-grotesk), "Space Grotesk", sans-serif;
-  font-weight: 700;
+  font-family: var(--font-bricolage), "Bricolage Grotesque", sans-serif;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }

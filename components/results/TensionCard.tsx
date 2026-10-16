@@ -33,24 +33,24 @@ export const TensionCard: React.FC<TensionCardProps> = ({ tension }) => {
   };
 
   return (
-    <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 hover:border-[#2146E8]/30 dark:hover:border-[#3B62FF]/40 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5 relative overflow-hidden transition-all print-break-inside-avoid text-[#101C3B] dark:text-[#F7F6F2]">
+    <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] hover:border-[#2146E8]/30 dark:hover:border-[#3B62FF]/40 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5 relative overflow-hidden transition-all print-break-inside-avoid text-[#101C3B] dark:text-[#F2F0EA]">
       {/* Top Bar: Topic, Design Calibration Badge */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E3DC] dark:border-white/10 pb-3.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E3DC] dark:border-white/[0.08] pb-3.5">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono tracking-wider uppercase px-2 py-0.5 rounded bg-[#F0EEF9] dark:bg-[#1E3168]/60 text-[#2146E8] dark:text-[#90B0FF] border border-[#2146E8]/20 dark:border-[#3B62FF]/30 font-bold">
+            <span className="text-[10px] font-mono tracking-wider uppercase px-2 py-0.5 rounded bg-[#F0EEF9] dark:bg-[#252522] text-[#2146E8] dark:text-[#90B0FF] border border-[#2146E8]/20 dark:border-[#3B62FF]/30 font-bold">
               Stylistic Calibration
             </span>
-            <span className="text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8]">
+            <span className="text-[11px] font-mono text-[#64748B] dark:text-[#A7A49C]">
               Compatible Aesthetic Balance
             </span>
           </div>
-          <h4 className="text-base font-semibold text-[#101C3B] dark:text-[#F7F6F2] tracking-tight">
+          <h4 className="text-base font-semibold text-[#101C3B] dark:text-[#F2F0EA] tracking-tight">
             {tension.topic}
           </h4>
         </div>
 
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F7F6F2] dark:bg-[#15244C]/50 border border-[#E5E3DC] dark:border-white/10 text-[11px] text-[#64748B] dark:text-[#94A3B8] self-start sm:self-center font-mono">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F7F6F2] dark:bg-[#252522]/50 border border-[#E5E3DC] dark:border-white/[0.08] text-[11px] text-[#64748B] dark:text-[#A7A49C] self-start sm:self-center font-mono">
           <Sliders className="w-3.5 h-3.5 text-[#2146E8] dark:text-[#3B62FF]" aria-hidden="true" />
           <span>Design Hierarchy &bull; Reconcilable Direction</span>
         </div>
@@ -61,17 +61,17 @@ export const TensionCard: React.FC<TensionCardProps> = ({ tension }) => {
         {tension.competingPreferences.map((pref, idx) => (
           <div
             key={idx}
-            className="bg-[#F7F6F2] dark:bg-[#0A1024] border border-[#E5E3DC] dark:border-white/10 rounded-xl p-4 space-y-2"
+            className="bg-[#F7F6F2] dark:bg-[#111110] border border-[#E5E3DC] dark:border-white/[0.08] rounded-xl p-4 space-y-2"
           >
-            <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-[#94A3B8]">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#101C3B] dark:text-[#F7F6F2] font-semibold">
+            <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-[#A7A49C]">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#101C3B] dark:text-[#F2F0EA] font-semibold">
                 Preference {idx + 1}: {pref.aspect}
               </span>
-              <span className="font-mono text-[10px] bg-white dark:bg-[#15244C] px-1.5 py-0.5 rounded text-[#101C3B] dark:text-[#F7F6F2] border border-[#E5E3DC] dark:border-white/10 font-medium">
+              <span className="font-mono text-[10px] bg-white dark:bg-[#252522] px-1.5 py-0.5 rounded text-[#101C3B] dark:text-[#F2F0EA] border border-[#E5E3DC] dark:border-white/[0.08] font-medium">
                 Msg #{pref.messageIndex}
               </span>
             </div>
-            <div className="text-[11px] text-[#475569] dark:text-[#CBD5E1] italic bg-white dark:bg-[#0E172F] p-2.5 rounded-lg border border-[#E5E3DC] dark:border-white/10 leading-relaxed">
+            <div className="text-[11px] text-[#475569] dark:text-[#D5D3CC] italic bg-white dark:bg-[#1B1B19] p-2.5 rounded-lg border border-[#E5E3DC] dark:border-white/[0.08] leading-relaxed">
               &ldquo;{pref.quote}&rdquo;
             </div>
           </div>
@@ -79,21 +79,21 @@ export const TensionCard: React.FC<TensionCardProps> = ({ tension }) => {
       </div>
 
       {/* Editorial Balancing Guidance */}
-      <div className="bg-[#F0EEF9] dark:bg-[#1E3168]/40 border border-[#2146E8]/20 dark:border-[#3B62FF]/30 rounded-xl p-3.5 text-xs text-[#101C3B] dark:text-[#F7F6F2] flex items-start gap-2.5">
+      <div className="bg-[#F0EEF9] dark:bg-[#252522]/60 border border-[#2146E8]/20 dark:border-[#3B62FF]/30 rounded-xl p-3.5 text-xs text-[#101C3B] dark:text-[#F2F0EA] flex items-start gap-2.5">
         <Sparkles className="w-4 h-4 text-[#2146E8] dark:text-[#90B0FF] shrink-0 mt-0.5" aria-hidden="true" />
         <div className="leading-relaxed">
-          <strong className="text-[#101C3B] dark:text-[#F7F6F2] font-semibold">Design Reconciliation Strategy: </strong>
-          <span className="text-[#475569] dark:text-[#CBD5E1]">{tension.editorialGuidance}</span>
+          <strong className="text-[#101C3B] dark:text-[#F2F0EA] font-semibold">Design Reconciliation Strategy: </strong>
+          <span className="text-[#475569] dark:text-[#D5D3CC]">{tension.editorialGuidance}</span>
         </div>
       </div>
 
       {/* Calibration Question for Client */}
-      <div className="bg-[#F7F6F2] dark:bg-[#0A1024] border border-[#E5E3DC] dark:border-white/10 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div className="bg-[#F7F6F2] dark:bg-[#111110] border border-[#E5E3DC] dark:border-white/[0.08] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="space-y-1">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] font-semibold block">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748B] dark:text-[#A7A49C] font-semibold block">
             Question for Client
           </span>
-          <p className="text-[#101C3B] dark:text-[#F7F6F2] italic leading-relaxed font-sans">
+          <p className="text-[#101C3B] dark:text-[#F2F0EA] italic leading-relaxed font-sans">
             &ldquo;{tension.clientQuestion}&rdquo;
           </p>
         </div>

@@ -603,8 +603,8 @@ export default function Home() {
       }}
       className={`inline-flex items-center gap-2.5 transition-all duration-200 focus-ring group ${
         isScrolled
-          ? "px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-[#0E172F]/90 backdrop-blur-md border border-[#E5E3DC] dark:border-white/10 text-[#101C3B] dark:text-[#F7F6F2] shadow-sm"
-          : "px-1 py-1 text-[#101C3B] dark:text-[#F7F6F2]"
+          ? "px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-[#1B1B19]/90 backdrop-blur-md border border-[#E5E3DC] dark:border-white/[0.08] text-[#101C3B] dark:text-[#F2F0EA] shadow-sm"
+          : "px-1 py-1 text-[#101C3B] dark:text-[#F2F0EA]"
       }`}
       aria-label="Client Feedback Reconciler - return to overview"
     >
@@ -613,7 +613,7 @@ export default function Home() {
         alt="Client Feedback Reconciler brand symbol"
         className="w-6 h-6 object-contain group-hover:scale-105 transition-transform"
       />
-      <span className="text-xs sm:text-sm font-display font-bold tracking-tight uppercase text-[#101C3B] dark:text-[#F7F6F2]">
+      <span className="text-xs sm:text-sm font-display font-bold tracking-tight uppercase text-[#101C3B] dark:text-[#F2F0EA]">
         Client Feedback Reconciler
       </span>
     </a>
@@ -639,7 +639,7 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F6F2] dark:bg-[#080E20] text-[#101C3B] dark:text-[#F7F6F2] selection:bg-[#2146E8]/15 selection:text-[#2146E8] transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2] dark:bg-[#111110] text-[#101C3B] dark:text-[#F2F0EA] selection:bg-[#2146E8]/15 selection:text-[#2146E8] transition-colors duration-200">
       <StaggeredMenu
         position="right"
         isFixed={true}
@@ -658,18 +658,18 @@ export default function Home() {
         {reconciliation ? (
           <div id="results-view" className="max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-24 pb-8 sm:py-24 space-y-6">
             {/* Top Results Navigation Bar (Tablet md+ and Desktop lg+) */}
-            <div className="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-xl px-4 sm:px-5 py-3 shadow-sm no-print">
+            <div className="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-xl px-4 sm:px-5 py-3 shadow-sm no-print">
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleEditFeedback}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#101C3B] dark:text-[#F7F6F2] bg-[#F7F6F2] dark:bg-[#15244C] hover:bg-[#EBE8DF] dark:hover:bg-[#1E3168] border border-[#E5E3DC] dark:border-white/10 transition-colors cursor-pointer focus-ring"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#101C3B] dark:text-[#F2F0EA] bg-[#F7F6F2] dark:bg-[#252522] hover:bg-[#EBE8DF] dark:hover:bg-[#2C2C28] border border-[#E5E3DC] dark:border-white/[0.08] transition-colors cursor-pointer focus-ring"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Edit Raw Feedback</span>
                 </button>
                 <span className="text-[#94A3B8] dark:text-zinc-600 hidden sm:inline" aria-hidden="true">&bull;</span>
-                <span className="text-xs font-mono text-[#5A6578] dark:text-[#94A3B8] truncate max-w-xs">
+                <span className="text-xs font-mono text-[#5A6578] dark:text-[#A7A49C] truncate max-w-xs">
                   {projectContext || "Feedback Batch Analysis"}
                 </span>
                 {lastMeta?.modelUsed && (
@@ -689,7 +689,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#5A6578] dark:text-zinc-300 hover:text-[#101C3B] dark:hover:text-white bg-transparent hover:bg-[#F7F6F2] dark:hover:bg-white/5 border border-[#E5E3DC] dark:border-white/10 transition-colors cursor-pointer focus-ring"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#5A6578] dark:text-[#A7A49C] hover:text-[#101C3B] dark:hover:text-[#F2F0EA] bg-transparent hover:bg-[#F7F6F2] dark:hover:bg-white/5 border border-[#E5E3DC] dark:border-white/[0.08] transition-colors cursor-pointer focus-ring"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Start New Batch</span>
@@ -715,12 +715,12 @@ export default function Home() {
             </div>
 
             {/* Mobile Completed Status Banner (< 768px) */}
-            <div className="md:hidden flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 text-xs font-mono shadow-sm">
+            <div className="md:hidden flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] text-xs font-mono shadow-sm">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#159B76]" aria-hidden="true" />
-                <span className="text-[#101C3B] dark:text-[#F7F6F2] font-medium">Reconciled</span>
+                <span className="text-[#101C3B] dark:text-[#F2F0EA] font-medium">Reconciled</span>
                 {analysisDuration != null && (
-                  <span className="text-[#5A6578] dark:text-[#94A3B8]">({analysisDuration}s)</span>
+                  <span className="text-[#5A6578] dark:text-[#A7A49C]">({analysisDuration}s)</span>
                 )}
               </div>
               <span className="text-[10px] text-[#159B76] font-medium bg-[#E8F7F2] dark:bg-[#159B76]/15 px-2 py-0.5 rounded border border-[#159B76]/30">
@@ -746,7 +746,7 @@ export default function Home() {
             {/* ======================================================== */}
             <section
               id="prologue"
-              className="relative w-full min-h-[96vh] lg:min-h-screen flex flex-col justify-between overflow-hidden bg-[#F7F6F2] dark:bg-[#080E20] text-[#101C3B] dark:text-[#F7F6F2] pt-28 sm:pt-36 pb-16 sm:pb-20 px-4 sm:px-8 lg:px-14 scroll-mt-0 transition-colors duration-200"
+              className="relative w-full min-h-[96vh] lg:min-h-screen flex flex-col justify-between overflow-hidden bg-[#F7F6F2] dark:bg-[#111110] text-[#101C3B] dark:text-[#F2F0EA] pt-28 sm:pt-36 pb-16 sm:pb-20 px-4 sm:px-8 lg:px-14 scroll-mt-0 transition-colors duration-200"
             >
               {/* Full-bleed Alpine Dawn Landscape with Natural Color Grading */}
               <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
@@ -756,23 +756,23 @@ export default function Home() {
                   className="hero-landscape-img w-full h-full object-cover object-[center_62%] sm:object-[center_60%] lg:object-[center_55%] scale-100 transition-all duration-300"
                 />
                 {/* Intentional sky exposure: subtle, transparent top breathing gradient for immaculate legibility */}
-                <div className="absolute inset-0 bg-gradient-to-b from-[#F7F6F2]/30 dark:from-[#080E20]/40 via-transparent to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-b from-[#F7F6F2]/30 dark:from-[#111110]/40 via-transparent to-transparent pointer-events-none" />
                 {/* Seamless subtle lower seam feathering into section background */}
-                <div className="absolute bottom-0 inset-x-0 h-10 sm:h-14 bg-gradient-to-t from-[#F7F6F2] dark:from-[#080E20] to-transparent pointer-events-none" />
+                <div className="absolute bottom-0 inset-x-0 h-10 sm:h-14 bg-gradient-to-t from-[#F7F6F2] dark:from-[#111110] to-transparent pointer-events-none" />
               </div>
 
               {/* Asymmetric Editorial Header Structure */}
               <div className="relative z-10 max-w-7xl w-full mx-auto flex-1 flex flex-col justify-between">
                 
                 {/* Top Discipline Tag / Chapter Indicator */}
-                <div className="hero-meta flex items-center justify-between text-xs font-mono text-[#101C3B]/80 dark:text-zinc-300 pt-2 pb-6">
+                <div className="hero-meta flex items-center justify-between text-xs font-mono text-[#101C3B]/80 dark:text-[#A7A49C] pt-2 pb-6">
                   <div className="inline-flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
                     <span className="uppercase font-semibold tracking-widest text-[#101C3B] dark:text-white">
                       01 // Editorial Reconciliation System
                     </span>
                   </div>
-                  <span className="hidden sm:inline font-mono text-[11px] text-[#101C3B]/60 dark:text-zinc-400 tracking-wider">
+                  <span className="hidden sm:inline font-mono text-[11px] text-[#101C3B]/60 dark:text-[#A7A49C] tracking-wider">
                     HUMAN-IN-THE-LOOP &bull; ZOD SCHEMA GUARANTEE
                   </span>
                 </div>
@@ -780,11 +780,11 @@ export default function Home() {
                 {/* Monumental Asymmetric Editorial Typography */}
                 <div className="my-auto py-6 sm:py-8 lg:py-12 flex flex-col items-start text-left">
                   <h1 className="hero-headline select-none">
-                    <span className="hero-headline-1 block font-display font-extrabold text-4xl sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.75rem] leading-[0.92] tracking-[-0.03em] uppercase text-[#101C3B] dark:text-[#F7F6F2]">
+                    <span className="hero-headline-1 block font-display font-extrabold text-4xl sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.75rem] leading-[0.92] tracking-[-0.03em] uppercase text-[#101C3B] dark:text-[#F2F0EA]">
                       Too Many Words.
                     </span>
                     <span className="hero-headline-2 block mt-2 sm:mt-3 md:mt-4">
-                      <span className="font-display font-extrabold text-4xl sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.75rem] leading-[0.92] tracking-[-0.03em] uppercase text-[#101C3B] dark:text-[#F7F6F2]">
+                      <span className="font-display font-extrabold text-4xl sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.75rem] leading-[0.92] tracking-[-0.03em] uppercase text-[#101C3B] dark:text-[#F2F0EA]">
                         One Clear{" "}
                       </span>
                       <span className="font-editorial italic font-normal text-5xl sm:text-7xl md:text-8xl lg:text-[6.5rem] xl:text-[8rem] leading-[0.88] text-[#2146E8] dark:text-[#3B62FF] align-baseline">
@@ -845,7 +845,7 @@ export default function Home() {
               {/* ======================================================== */}
               {/* SECTION 01 — THE PROBLEM                                 */}
               {/* ======================================================== */}
-              <section id="problem" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/10 scroll-mt-24 space-y-10 sm:space-y-14">
+              <section id="problem" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/[0.08] scroll-mt-24 space-y-10 sm:space-y-14">
                 <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#2146E8] dark:text-[#3B62FF]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
                   <span>01 / The Problem</span>
@@ -853,13 +853,13 @@ export default function Home() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
                   <div className="lg:col-span-6 space-y-6">
-                    <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F7F6F2] leading-[1.05]">
+                    <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F2F0EA] leading-[1.05]">
                       Feedback doesn&rsquo;t arrive as a{" "}
                       <span className="font-editorial italic font-normal text-[#2146E8] dark:text-[#3B62FF]">
                         specification.
                       </span>
                     </h2>
-                    <div className="space-y-4 text-base sm:text-lg text-[#475467] dark:text-[#94A3B8] leading-relaxed font-normal">
+                    <div className="space-y-4 text-base sm:text-lg text-[#475467] dark:text-[#A7A49C] leading-relaxed font-normal">
                       <p>
                         It arrives as quick messages. Corrections sent at midnight. Annotated screenshots. Follow-ups that contradict earlier emails. Changes of mind.
                       </p>
@@ -871,42 +871,42 @@ export default function Home() {
 
                   {/* Multi-Channel Message Stream */}
                   <div className="lg:col-span-6 space-y-3">
-                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#5A6578] dark:text-zinc-400 mb-2 font-semibold flex items-center justify-between">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#5A6578] dark:text-[#A7A49C] mb-2 font-semibold flex items-center justify-between">
                       <span>Authentic client thread &bull; 72 hours of revisions</span>
                       <span className="text-[10px] text-[#E7A53D] dark:text-[#F59E0B]">4 Sources Detected</span>
                     </div>
 
                     <div className="space-y-3 font-mono text-xs">
-                      <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-4 sm:p-5 text-[#101C3B] dark:text-[#F7F6F2] flex flex-col gap-1.5 shadow-sm">
-                        <div className="flex items-center justify-between text-[10px] text-[#5A6578] dark:text-zinc-400">
+                      <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl p-4 sm:p-5 text-[#101C3B] dark:text-[#F2F0EA] flex flex-col gap-1.5 shadow-sm">
+                        <div className="flex items-center justify-between text-[10px] text-[#5A6578] dark:text-[#A7A49C]">
                           <span className="font-semibold text-[#2146E8] dark:text-[#3B62FF]">SLACK #GENERAL &bull; SENDER: SARAH (CLIENT)</span>
                           <span>MON 10:14 AM</span>
                         </div>
-                        <p className="text-[#101C3B] dark:text-[#F7F6F2] font-sans text-sm sm:text-base">&ldquo;Make the hero section bigger and minimal.&rdquo;</p>
+                        <p className="text-[#101C3B] dark:text-[#F2F0EA] font-sans text-sm sm:text-base">&ldquo;Make the hero section bigger and minimal.&rdquo;</p>
                       </div>
 
-                      <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-4 sm:p-5 text-[#101C3B] dark:text-[#F7F6F2] flex flex-col gap-1.5 shadow-sm">
-                        <div className="flex items-center justify-between text-[10px] text-[#5A6578] dark:text-zinc-400">
+                      <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl p-4 sm:p-5 text-[#101C3B] dark:text-[#F2F0EA] flex flex-col gap-1.5 shadow-sm">
+                        <div className="flex items-center justify-between text-[10px] text-[#5A6578] dark:text-[#A7A49C]">
                           <span className="font-semibold text-[#101C3B] dark:text-white">EMAIL THREAD &bull; SENDER: MARK (STAKEHOLDER)</span>
                           <span>MON 11:20 AM</span>
                         </div>
-                        <p className="text-[#101C3B] dark:text-[#F7F6F2] font-sans text-sm sm:text-base">&ldquo;Use the old navy blue for the CTA.&rdquo;</p>
+                        <p className="text-[#101C3B] dark:text-[#F2F0EA] font-sans text-sm sm:text-base">&ldquo;Use the old navy blue for the CTA.&rdquo;</p>
                       </div>
 
-                      <div className="bg-[#FEF7EB] dark:bg-[#F59E0B]/10 border border-[#E7A53D]/40 dark:border-[#F59E0B]/30 rounded-2xl p-4 sm:p-5 text-[#101C3B] dark:text-[#F7F6F2] flex flex-col gap-1.5 shadow-sm">
+                      <div className="bg-[#FEF7EB] dark:bg-[#F59E0B]/10 border border-[#E7A53D]/40 dark:border-[#F59E0B]/30 rounded-2xl p-4 sm:p-5 text-[#101C3B] dark:text-[#F2F0EA] flex flex-col gap-1.5 shadow-sm">
                         <div className="flex items-center justify-between text-[10px] text-[#B45309] dark:text-[#F59E0B]">
                           <span className="font-semibold">WHATSAPP NOTE &bull; SENDER: SARAH</span>
                           <span className="font-bold">TUE 02:45 PM &bull; CONTRADICTION</span>
                         </div>
-                        <p className="text-[#101C3B] dark:text-[#F7F6F2] font-sans text-sm sm:text-base font-medium">&ldquo;Actually wait, the new electric green CTA looks much punchier. Let&rsquo;s stick with that.&rdquo;</p>
+                        <p className="text-[#101C3B] dark:text-[#F2F0EA] font-sans text-sm sm:text-base font-medium">&ldquo;Actually wait, the new electric green CTA looks much punchier. Let&rsquo;s stick with that.&rdquo;</p>
                       </div>
 
-                      <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-4 sm:p-5 text-[#101C3B] dark:text-[#F7F6F2] flex flex-col gap-1.5 shadow-sm">
-                        <div className="flex items-center justify-between text-[10px] text-[#5A6578] dark:text-zinc-400">
+                      <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl p-4 sm:p-5 text-[#101C3B] dark:text-[#F2F0EA] flex flex-col gap-1.5 shadow-sm">
+                        <div className="flex items-center justify-between text-[10px] text-[#5A6578] dark:text-[#A7A49C]">
                           <span className="font-semibold text-[#101C3B] dark:text-white">SLACK DM &bull; SENDER: FOUNDER</span>
                           <span>WED 09:12 AM</span>
                         </div>
-                        <p className="text-[#101C3B] dark:text-[#F7F6F2] font-sans text-sm sm:text-base">&ldquo;Move the button below the hero — wait, don&rsquo;t change the hero at all.&rdquo;</p>
+                        <p className="text-[#101C3B] dark:text-[#F2F0EA] font-sans text-sm sm:text-base">&ldquo;Move the button below the hero — wait, don&rsquo;t change the hero at all.&rdquo;</p>
                       </div>
                     </div>
                   </div>
@@ -915,24 +915,24 @@ export default function Home() {
                 {/* ======================================================== */}
                 {/* SECTION 02 — THE CONTRADICTION (TANGIBLE BREAKDOWN)      */}
                 {/* ======================================================== */}
-                <div id="contradiction" className="pt-10 border-t border-[#E5E3DC] dark:border-white/10 space-y-8">
+                <div id="contradiction" className="pt-10 border-t border-[#E5E3DC] dark:border-white/[0.08] space-y-8">
                   <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#B45309] dark:text-[#F59E0B]">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#E7A53D] dark:bg-[#F59E0B]" aria-hidden="true" />
                     <span>02 / The Contradiction &bull; Opposing Directives</span>
                   </div>
 
-                  <h3 className="text-2xl sm:text-4xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F7F6F2]">
+                  <h3 className="text-2xl sm:text-4xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F2F0EA]">
                     Opposing directives cannot both be built.
                   </h3>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 space-y-4 shadow-sm">
-                      <div className="flex items-center justify-between text-[11px] font-mono text-[#5A6578] dark:text-zinc-400">
+                    <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl p-6 space-y-4 shadow-sm">
+                      <div className="flex items-center justify-between text-[11px] font-mono text-[#5A6578] dark:text-[#A7A49C]">
                         <span>EMAIL THREAD &bull; MON 11:20 AM</span>
                         <span className="px-2.5 py-1 rounded bg-[#F0EEF9] dark:bg-[#2146E8]/20 text-[#2146E8] dark:text-[#3B62FF] font-bold">DIRECTIVE A</span>
                       </div>
-                      <p className="font-mono text-sm sm:text-base text-[#101C3B] dark:text-[#F7F6F2]">&ldquo;Keep the original navy CTA for consistency with brand.&rdquo;</p>
-                      <div className="text-xs text-[#5A6578] dark:text-[#94A3B8] pt-3 border-t border-[#E5E3DC] dark:border-white/10">
+                      <p className="font-mono text-sm sm:text-base text-[#101C3B] dark:text-[#F2F0EA]">&ldquo;Keep the original navy CTA for consistency with brand.&rdquo;</p>
+                      <div className="text-xs text-[#5A6578] dark:text-[#A7A49C] pt-3 border-t border-[#E5E3DC] dark:border-white/[0.08]">
                         Requirement: Maintain established brand design system tokens.
                       </div>
                     </div>
@@ -942,17 +942,17 @@ export default function Home() {
                         <span>WHATSAPP NOTE &bull; TUE 02:45 PM</span>
                         <span className="px-2.5 py-1 rounded bg-[#E7A53D]/25 dark:bg-[#F59E0B]/25 text-[#B45309] dark:text-[#F59E0B] font-bold">DIRECTIVE B (CLASH)</span>
                       </div>
-                      <p className="font-mono text-sm sm:text-base text-[#101C3B] dark:text-[#F7F6F2]">&ldquo;The new electric green CTA looks much punchier. Stick with that.&rdquo;</p>
+                      <p className="font-mono text-sm sm:text-base text-[#101C3B] dark:text-[#F2F0EA]">&ldquo;The new electric green CTA looks much punchier. Stick with that.&rdquo;</p>
                       <div className="text-xs text-[#B45309] dark:text-[#F59E0B] pt-3 border-t border-[#E7A53D]/20 dark:border-[#F59E0B]/20">
                         Conflict: Direct contradiction of Directive A received 27 hours later.
                       </div>
                     </div>
                   </div>
 
-                  <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 text-xs font-mono shadow-sm">
+                  <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 text-xs font-mono shadow-sm">
                     <div className="space-y-1.5 max-w-2xl">
                       <span className="text-[#B45309] dark:text-[#F59E0B] font-semibold block uppercase">The Freelancer Trap</span>
-                      <p className="text-[#475467] dark:text-[#94A3B8] font-sans text-sm sm:text-base leading-relaxed">
+                      <p className="text-[#475467] dark:text-[#A7A49C] font-sans text-sm sm:text-base leading-relaxed">
                         If you guess, you risk rebuilding it for free. If a standard chatbot answers, it picks one silently. Client Feedback Reconciler flags the friction for human review before you code.
                       </p>
                     </div>
@@ -970,7 +970,7 @@ export default function Home() {
               {/* ======================================================== */}
               {/* SECTION 03 — HOW IT WORKS (5-STAGE PIPELINE)             */}
               {/* ======================================================== */}
-              <section id="how-it-works" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/10 scroll-mt-24 space-y-10 sm:space-y-14">
+              <section id="how-it-works" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/[0.08] scroll-mt-24 space-y-10 sm:space-y-14">
                 <div id="system" className="relative -top-24 pointer-events-none" />
                 <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#2146E8] dark:text-[#3B62FF]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
@@ -978,55 +978,55 @@ export default function Home() {
                 </div>
 
                 <div className="max-w-4xl space-y-4">
-                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F7F6F2] leading-[1.05]">
+                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F2F0EA] leading-[1.05]">
                     Clarity emerging from{" "}
                     <span className="font-editorial italic font-normal text-[#2146E8] dark:text-[#3B62FF]">
                       complexity.
                     </span>
                   </h2>
-                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#94A3B8] leading-relaxed font-normal">
+                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#A7A49C] leading-relaxed font-normal">
                     Turn scattered, multi-channel feedback into an actionable revision brief through an auditable five-stage reconciliation pipeline.
                   </p>
                 </div>
 
                 {/* 5-Stage Pipeline */}
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-4 border-t border-b border-[#E5E3DC] dark:border-white/10 py-8">
-                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#0E172F] rounded-2xl border border-[#E5E3DC] dark:border-white/10 shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-4 border-t border-b border-[#E5E3DC] dark:border-white/[0.08] py-8">
+                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#1B1B19] rounded-2xl border border-[#E5E3DC] dark:border-white/[0.08] shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
                     <span className="text-[10px] font-mono text-[#2146E8] dark:text-[#3B62FF] uppercase font-bold tracking-wider">Stage 01</span>
-                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F7F6F2]">Collect</h4>
-                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#94A3B8] leading-relaxed font-sans">
+                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F2F0EA]">Collect</h4>
+                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#A7A49C] leading-relaxed font-sans">
                       Ingests raw unstructured text from emails, WhatsApp notes, or Slack transcripts.
                     </p>
                   </div>
 
-                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#0E172F] rounded-2xl border border-[#E5E3DC] dark:border-white/10 shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
+                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#1B1B19] rounded-2xl border border-[#E5E3DC] dark:border-white/[0.08] shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
                     <span className="text-[10px] font-mono text-[#2146E8] dark:text-[#3B62FF] uppercase font-bold tracking-wider">Stage 02</span>
-                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F7F6F2]">Normalize</h4>
-                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#94A3B8] leading-relaxed font-sans">
+                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F2F0EA]">Normalize</h4>
+                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#A7A49C] leading-relaxed font-sans">
                       Extracts atomic directives into clean, numbered statements with exact source quotes.
                     </p>
                   </div>
 
-                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#0E172F] rounded-2xl border border-[#E5E3DC] dark:border-white/10 shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
+                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#1B1B19] rounded-2xl border border-[#E5E3DC] dark:border-white/[0.08] shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
                     <span className="text-[10px] font-mono text-[#2146E8] dark:text-[#3B62FF] uppercase font-bold tracking-wider">Stage 03</span>
-                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F7F6F2]">Reconcile</h4>
-                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#94A3B8] leading-relaxed font-sans">
+                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F2F0EA]">Reconcile</h4>
+                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#A7A49C] leading-relaxed font-sans">
                       Detects direct contradictions, temporal supersessions, and repeated requests.
                     </p>
                   </div>
 
-                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#0E172F] rounded-2xl border border-[#E5E3DC] dark:border-white/10 shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
+                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#1B1B19] rounded-2xl border border-[#E5E3DC] dark:border-white/[0.08] shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
                     <span className="text-[10px] font-mono text-[#2146E8] dark:text-[#3B62FF] uppercase font-bold tracking-wider">Stage 04</span>
-                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F7F6F2]">Ground</h4>
-                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#94A3B8] leading-relaxed font-sans">
+                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F2F0EA]">Ground</h4>
+                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#A7A49C] leading-relaxed font-sans">
                       Identifies subjective traps and formulates grounded client clarification options.
                     </p>
                   </div>
 
-                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#0E172F] rounded-2xl border border-[#E5E3DC] dark:border-white/10 shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
+                  <div className="space-y-2.5 p-4 sm:p-5 bg-white dark:bg-[#1B1B19] rounded-2xl border border-[#E5E3DC] dark:border-white/[0.08] shadow-sm transition-all hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40">
                     <span className="text-[10px] font-mono text-[#2146E8] dark:text-[#3B62FF] uppercase font-bold tracking-wider">Stage 05</span>
-                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F7F6F2]">Act</h4>
-                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#94A3B8] leading-relaxed font-sans">
+                    <h4 className="text-base sm:text-lg font-display font-bold text-[#101C3B] dark:text-[#F2F0EA]">Act</h4>
+                    <p className="text-xs sm:text-sm text-[#5A6578] dark:text-[#A7A49C] leading-relaxed font-sans">
                       Exports a decision-ready revision brief ready to paste into task trackers or Gmail compose.
                     </p>
                   </div>
@@ -1036,16 +1036,16 @@ export default function Home() {
               {/* ======================================================== */}
               {/* SECTION 04 — THE WORKING WORKBENCH                        */}
               {/* ======================================================== */}
-              <section id="workspace" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/10 space-y-6 sm:space-y-8 scroll-mt-24">
+              <section id="workspace" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/[0.08] space-y-6 sm:space-y-8 scroll-mt-24">
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 text-[10px] font-mono uppercase tracking-widest text-[#5A6578] dark:text-zinc-400 shadow-sm">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] text-[10px] font-mono uppercase tracking-widest text-[#5A6578] dark:text-[#A7A49C] shadow-sm">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
                     <span>04 / The Workspace &bull; Reconciliation Instrument</span>
                   </div>
-                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F7F6F2]">
+                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F2F0EA]">
                     Reconciliation Workbench
                   </h2>
-                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#94A3B8] max-w-3xl font-normal leading-relaxed">
+                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#A7A49C] max-w-3xl font-normal leading-relaxed">
                     Test authentic feedback evaluation fixtures below or paste real client feedback to run the reconciliation pipeline.
                   </p>
                 </div>
@@ -1103,14 +1103,14 @@ export default function Home() {
               {/* ======================================================== */}
               {/* SECTION 05 — WHY THIS EXISTS (HUMAN JUDGMENT)            */}
               {/* ======================================================== */}
-              <section id="philosophy" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/10 scroll-mt-24 space-y-10 sm:space-y-14">
+              <section id="philosophy" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/[0.08] scroll-mt-24 space-y-10 sm:space-y-14">
                 <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#2146E8] dark:text-[#3B62FF]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
                   <span>05 / Why This Exists &bull; Human Judgment</span>
                 </div>
 
                 <div className="max-w-4xl space-y-6">
-                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F7F6F2] leading-[1.08]">
+                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F2F0EA] leading-[1.08]">
                     The system doesn&rsquo;t decide what the client meant.
                     <br />
                     <span className="font-editorial italic font-normal text-[#2146E8] dark:text-[#3B62FF]">
@@ -1118,19 +1118,19 @@ export default function Home() {
                     </span>{" "}
                     so the freelancer can decide.
                   </h2>
-                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#94A3B8] leading-relaxed font-normal max-w-3xl">
+                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#A7A49C] leading-relaxed font-normal max-w-3xl">
                     Standard chatbots silently guess or fabricate compromise. Client Feedback Reconciler isolates opposing directives, provides verbatim source quotes, and empowers you to confirm client intent before rework begins.
                   </p>
                 </div>
 
                 {/* Duality: System Analysis vs Human Decision */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
-                    <div className="flex items-center justify-between border-b border-[#E5E3DC] dark:border-white/10 pb-4">
-                      <span className="text-xs font-mono uppercase tracking-wider text-[#5A6578] dark:text-zinc-400 font-semibold">PIPELINE ANALYSIS</span>
-                      <span className="text-xs font-bold text-[#101C3B] dark:text-[#F7F6F2]">What The System Finds</span>
+                  <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
+                    <div className="flex items-center justify-between border-b border-[#E5E3DC] dark:border-white/[0.08] pb-4">
+                      <span className="text-xs font-mono uppercase tracking-wider text-[#5A6578] dark:text-[#A7A49C] font-semibold">PIPELINE ANALYSIS</span>
+                      <span className="text-xs font-bold text-[#101C3B] dark:text-[#F2F0EA]">What The System Finds</span>
                     </div>
-                    <ul className="space-y-4 text-xs sm:text-sm text-[#475467] dark:text-[#94A3B8] font-mono">
+                    <ul className="space-y-4 text-xs sm:text-sm text-[#475467] dark:text-[#A7A49C] font-mono">
                       <li className="flex items-start gap-3">
                         <span className="text-[#2146E8] dark:text-[#3B62FF] mt-0.5" aria-hidden="true">&bull;</span>
                         <div>
@@ -1162,12 +1162,12 @@ export default function Home() {
                     </ul>
                   </div>
 
-                  <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
-                    <div className="flex items-center justify-between border-b border-[#E5E3DC] dark:border-white/10 pb-4">
+                  <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
+                    <div className="flex items-center justify-between border-b border-[#E5E3DC] dark:border-white/[0.08] pb-4">
                       <span className="text-xs font-mono uppercase tracking-wider text-[#2146E8] dark:text-[#3B62FF] font-semibold">HUMAN CONTROL</span>
-                      <span className="text-xs font-bold text-[#101C3B] dark:text-[#F7F6F2]">What You Decide</span>
+                      <span className="text-xs font-bold text-[#101C3B] dark:text-[#F2F0EA]">What You Decide</span>
                     </div>
-                    <ul className="space-y-4 text-xs sm:text-sm text-[#475467] dark:text-[#94A3B8] font-mono">
+                    <ul className="space-y-4 text-xs sm:text-sm text-[#475467] dark:text-[#A7A49C] font-mono">
                       <li className="flex items-start gap-3">
                         <span className="text-[#2146E8] dark:text-[#3B62FF] mt-0.5" aria-hidden="true">&rarr;</span>
                         <div>
@@ -1201,24 +1201,24 @@ export default function Home() {
                 </div>
 
                 {/* Verifiable Citation Chain */}
-                <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#5A6578] dark:text-zinc-400 font-bold">
+                <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#5A6578] dark:text-[#A7A49C] font-bold">
                     VERIFIABLE CITATION CHAIN DEMONSTRATION
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                    <div className="bg-[#F7F6F2] dark:bg-[#080E20] border border-[#E5E3DC] dark:border-white/10 rounded-xl p-4 space-y-1.5">
-                      <span className="text-[10px] font-mono text-[#5A6578] dark:text-zinc-400 block font-semibold">01 / ATOMIC DIRECTIVE</span>
-                      <p className="text-xs sm:text-sm text-[#101C3B] dark:text-[#F7F6F2] font-medium">Revert CTA button to primary navy blue</p>
+                    <div className="bg-[#F7F6F2] dark:bg-[#111110] border border-[#E5E3DC] dark:border-white/[0.08] rounded-xl p-4 space-y-1.5">
+                      <span className="text-[10px] font-mono text-[#5A6578] dark:text-[#A7A49C] block font-semibold">01 / ATOMIC DIRECTIVE</span>
+                      <p className="text-xs sm:text-sm text-[#101C3B] dark:text-[#F2F0EA] font-medium">Revert CTA button to primary navy blue</p>
                     </div>
 
-                    <div className="flex items-center justify-center font-mono text-[#5A6578] dark:text-zinc-400 text-xs py-2 md:py-0" aria-hidden="true">
+                    <div className="flex items-center justify-center font-mono text-[#5A6578] dark:text-[#A7A49C] text-xs py-2 md:py-0" aria-hidden="true">
                       <span className="md:hidden">&darr; CITED FROM &darr;</span>
                       <span className="hidden md:inline">&rarr; CITED FROM &rarr;</span>
                     </div>
 
-                    <div className="bg-[#F7F6F2] dark:bg-[#080E20] border border-[#E5E3DC] dark:border-white/10 rounded-xl p-4 space-y-1.5">
+                    <div className="bg-[#F7F6F2] dark:bg-[#111110] border border-[#E5E3DC] dark:border-white/[0.08] rounded-xl p-4 space-y-1.5">
                       <span className="text-[10px] font-mono text-[#2146E8] dark:text-[#3B62FF] block font-semibold">02 / VERBATIM QUOTATION</span>
-                      <p className="text-xs sm:text-sm text-[#475467] dark:text-[#94A3B8] italic">&ldquo;Can we use the old navy blue for the buttons?&rdquo;</p>
+                      <p className="text-xs sm:text-sm text-[#475467] dark:text-[#A7A49C] italic">&ldquo;Can we use the old navy blue for the buttons?&rdquo;</p>
                     </div>
                   </div>
                 </div>
@@ -1227,70 +1227,70 @@ export default function Home() {
               {/* ======================================================== */}
               {/* SECTION 06 — LIMITATIONS & BOUNDARIES                     */}
               {/* ======================================================== */}
-              <section id="limitations" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/10 scroll-mt-24 space-y-10 sm:space-y-14">
+              <section id="limitations" className="pt-4 pb-12 sm:pb-16 border-b border-[#E5E3DC] dark:border-white/[0.08] scroll-mt-24 space-y-10 sm:space-y-14">
                 <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#2146E8] dark:text-[#3B62FF]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
                   <span>06 / Limitations &bull; Architectural Boundaries</span>
                 </div>
 
                 <div className="max-w-4xl space-y-4">
-                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F7F6F2] leading-tight">
+                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F2F0EA] leading-tight">
                     Honest boundaries by design.
                   </h2>
-                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#94A3B8] leading-relaxed font-normal">
+                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#A7A49C] leading-relaxed font-normal">
                     AI models are probabilistic inference tools, not telepathic arbiters. Client Feedback Reconciler enforces explicit boundaries to prevent silent hallucinations and safeguard your professional agency.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 space-y-3.5 shadow-sm">
-                    <div className="flex items-center justify-between text-xs font-mono text-[#5A6578] dark:text-zinc-400 border-b border-[#E5E3DC] dark:border-white/10 pb-3">
+                  <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl p-6 space-y-3.5 shadow-sm">
+                    <div className="flex items-center justify-between text-xs font-mono text-[#5A6578] dark:text-[#A7A49C] border-b border-[#E5E3DC] dark:border-white/[0.08] pb-3">
                       <span className="text-[#2146E8] dark:text-[#3B62FF] font-bold">01 &bull; UNCERTAINTY EXPOSURE</span>
                       <span>INFERENCE</span>
                     </div>
                     <h3 className="text-lg font-display font-bold text-[#101C3B] dark:text-white">
                       Surfaces Friction, Never Chooses Silently
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#475467] dark:text-[#94A3B8] leading-relaxed font-sans">
+                    <p className="text-xs sm:text-sm text-[#475467] dark:text-[#A7A49C] leading-relaxed font-sans">
                       When directives clash across channels, the engine flags the friction and cites exact quotes. It will never guess which client directive to prioritize behind your back.
                     </p>
                   </div>
 
-                  <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 space-y-3.5 shadow-sm">
-                    <div className="flex items-center justify-between text-xs font-mono text-[#5A6578] dark:text-zinc-400 border-b border-[#E5E3DC] dark:border-white/10 pb-3">
+                  <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl p-6 space-y-3.5 shadow-sm">
+                    <div className="flex items-center justify-between text-xs font-mono text-[#5A6578] dark:text-[#A7A49C] border-b border-[#E5E3DC] dark:border-white/[0.08] pb-3">
                       <span className="text-[#E7A53D] dark:text-[#F59E0B] font-bold">02 &bull; SUBJECTIVE GROUNDING</span>
                       <span>CLARIFICATION</span>
                     </div>
                     <h3 className="text-lg font-display font-bold text-[#101C3B] dark:text-white">
                       Questions Instead of Guesses
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#475467] dark:text-[#94A3B8] leading-relaxed font-sans">
+                    <p className="text-xs sm:text-sm text-[#475467] dark:text-[#A7A49C] leading-relaxed font-sans">
                       Subjective phrases like &ldquo;make it punchier&rdquo; or &ldquo;modernize the vibe&rdquo; generate multiple-choice clarification questions to establish concrete deliverables.
                     </p>
                   </div>
 
-                  <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 space-y-3.5 shadow-sm">
-                    <div className="flex items-center justify-between text-xs font-mono text-[#5A6578] dark:text-zinc-400 border-b border-[#E5E3DC] dark:border-white/10 pb-3">
+                  <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl p-6 space-y-3.5 shadow-sm">
+                    <div className="flex items-center justify-between text-xs font-mono text-[#5A6578] dark:text-[#A7A49C] border-b border-[#E5E3DC] dark:border-white/[0.08] pb-3">
                       <span className="text-[#2146E8] dark:text-[#3B62FF] font-bold">03 &bull; HUMAN SUPERVISION</span>
                       <span>ZERO AUTONOMY</span>
                     </div>
                     <h3 className="text-lg font-display font-bold text-[#101C3B] dark:text-white">
                       No Auto-Dispatch or Tool Mutation
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#475467] dark:text-[#94A3B8] leading-relaxed font-sans">
+                    <p className="text-xs sm:text-sm text-[#475467] dark:text-[#A7A49C] leading-relaxed font-sans">
                       The system does not send emails, update Jira tickets, or mutate code automatically. Every brief and clarification draft is held for human inspection before export.
                     </p>
                   </div>
 
-                  <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-6 space-y-3.5 shadow-sm">
-                    <div className="flex items-center justify-between text-xs font-mono text-[#5A6578] dark:text-zinc-400 border-b border-[#E5E3DC] dark:border-white/10 pb-3">
-                      <span className="text-[#101C3B] dark:text-[#F7F6F2] font-bold">04 &bull; CLIENT PRIVACY</span>
+                  <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl p-6 space-y-3.5 shadow-sm">
+                    <div className="flex items-center justify-between text-xs font-mono text-[#5A6578] dark:text-[#A7A49C] border-b border-[#E5E3DC] dark:border-white/[0.08] pb-3">
+                      <span className="text-[#101C3B] dark:text-[#F2F0EA] font-bold">04 &bull; CLIENT PRIVACY</span>
                       <span>SESSION BOUNDS</span>
                     </div>
                     <h3 className="text-lg font-display font-bold text-[#101C3B] dark:text-white">
                       Client-First Ephemeral Storage
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#475467] dark:text-[#94A3B8] leading-relaxed font-sans">
+                    <p className="text-xs sm:text-sm text-[#475467] dark:text-[#A7A49C] leading-relaxed font-sans">
                       No external databases or user tracking. Data stays in your browser session, with explicit Markdown export for permanent client documentation and handoffs.
                     </p>
                   </div>
@@ -1311,14 +1311,14 @@ export default function Home() {
               {/* ======================================================== */}
               <section id="try" className="py-16 sm:py-24 text-center space-y-8 scroll-mt-24">
                 <div className="max-w-3xl mx-auto space-y-4">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 text-[11px] font-mono text-[#101C3B] dark:text-[#F7F6F2] shadow-sm font-semibold">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] text-[11px] font-mono text-[#101C3B] dark:text-[#F2F0EA] shadow-sm font-semibold">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
                     <span>07 / Begin Reconciliation</span>
                   </div>
-                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F7F6F2] leading-tight">
+                  <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-[#101C3B] dark:text-[#F2F0EA] leading-tight">
                     Ready to turn chaos into clarity?
                   </h2>
-                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#94A3B8] max-w-xl mx-auto leading-relaxed">
+                  <p className="text-base sm:text-lg text-[#475467] dark:text-[#A7A49C] max-w-xl mx-auto leading-relaxed">
                     Test authentic feedback batches or paste your client thread directly into the reconciliation engine.
                   </p>
                 </div>
@@ -1343,7 +1343,7 @@ export default function Home() {
                         scrollToWorkspace();
                       }
                     }}
-                    className="inline-flex items-center gap-2 px-6 py-4 rounded-full text-sm sm:text-base font-medium text-[#101C3B] dark:text-[#F7F6F2] bg-white dark:bg-[#0E172F] hover:bg-[#FAF9F5] dark:hover:bg-[#15244C] border border-[#E5E3DC] dark:border-white/10 hover:border-[#2146E8]/30 dark:hover:border-[#3B62FF]/30 shadow-sm transition-all cursor-pointer focus-ring"
+                    className="inline-flex items-center gap-2 px-6 py-4 rounded-full text-sm sm:text-base font-medium text-[#101C3B] dark:text-[#F2F0EA] bg-white dark:bg-[#1B1B19] hover:bg-[#FAF9F5] dark:hover:bg-[#252522] border border-[#E5E3DC] dark:border-white/[0.08] hover:border-[#2146E8]/30 dark:hover:border-[#3B62FF]/30 shadow-sm transition-all cursor-pointer focus-ring"
                   >
                     <span>Load Website Launch Fixture</span>
                   </button>

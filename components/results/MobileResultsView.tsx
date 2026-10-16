@@ -84,25 +84,25 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 text-[#101C3B] dark:text-[#F7F6F2]">
+    <div className="space-y-6 text-[#101C3B] dark:text-[#F2F0EA]">
       {/* 1. Mobile Executive Key Takeaway & Meta Card */}
-      <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-4 space-y-3.5 shadow-sm text-[#101C3B] dark:text-[#F7F6F2]">
-        <div className="flex items-center justify-between text-xs border-b border-[#E5E3DC] dark:border-white/10 pb-2.5">
+      <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl p-4 space-y-3.5 shadow-sm text-[#101C3B] dark:text-[#F2F0EA]">
+        <div className="flex items-center justify-between text-xs border-b border-[#E5E3DC] dark:border-white/[0.08] pb-2.5">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] font-semibold">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#A7A49C] font-semibold">
               Reconciliation Summary
             </span>
           </div>
           {analysisDuration != null && (
-            <span className="font-mono text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+            <span className="font-mono text-[10px] text-[#64748B] dark:text-[#A7A49C]">
               Completed in {analysisDuration}s
             </span>
           )}
         </div>
 
         <div>
-          <h3 className="text-base font-bold text-[#101C3B] dark:text-[#F7F6F2] leading-snug">
+          <h3 className="text-base font-bold text-[#101C3B] dark:text-[#F2F0EA] leading-snug">
             {summary.keyTakeaway}
           </h3>
         </div>
@@ -139,13 +139,13 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
             <button
               type="button"
               onClick={() => scrollToSection("mobile-sec-duplicates")}
-              className="min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl bg-[#F0EEF9] dark:bg-[#1E3168]/50 border border-[#2146E8]/20 dark:border-[#3B62FF]/30 text-[#2146E8] dark:text-[#90B0FF] hover:bg-[#E8E4FF] dark:hover:bg-[#1E3168]/80 transition cursor-pointer text-left focus-ring"
+              className="min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl bg-[#F0EEF9] dark:bg-[#252522] border border-[#2146E8]/20 dark:border-white/[0.08] text-[#2146E8] dark:text-[#A5B4FC] hover:bg-[#E8E4FF] dark:hover:bg-[#2C2C28] transition cursor-pointer text-left focus-ring"
             >
               <span className="flex items-center gap-1.5 font-semibold">
                 <Layers className="w-3.5 h-3.5 text-[#2146E8] dark:text-[#3B62FF] shrink-0" aria-hidden="true" />
                 <span>Duplicates</span>
               </span>
-              <span className="font-bold text-[#2146E8] dark:text-[#90B0FF]">{summary.duplicateCount}</span>
+              <span className="font-bold text-[#2146E8] dark:text-[#A5B4FC]">{summary.duplicateCount}</span>
             </button>
           )}
 
@@ -153,19 +153,19 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
             <button
               type="button"
               onClick={() => scrollToSection("mobile-sec-ambiguities")}
-              className="min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl bg-[#F0EEF9] dark:bg-[#1E3168]/50 border border-[#2146E8]/20 dark:border-[#3B62FF]/30 text-[#2146E8] dark:text-[#90B0FF] hover:bg-[#E8E4FF] dark:hover:bg-[#1E3168]/80 transition cursor-pointer text-left focus-ring"
+              className="min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl bg-[#F0EEF9] dark:bg-[#252522] border border-[#2146E8]/20 dark:border-white/[0.08] text-[#2146E8] dark:text-[#A5B4FC] hover:bg-[#E8E4FF] dark:hover:bg-[#2C2C28] transition cursor-pointer text-left focus-ring"
             >
               <span className="flex items-center gap-1.5 font-semibold">
                 <HelpCircle className="w-3.5 h-3.5 text-[#2146E8] dark:text-[#3B62FF] shrink-0" aria-hidden="true" />
                 <span>Ambiguities</span>
               </span>
-              <span className="font-bold text-[#2146E8] dark:text-[#90B0FF]">{summary.ambiguityCount}</span>
+              <span className="font-bold text-[#2146E8] dark:text-[#A5B4FC]">{summary.ambiguityCount}</span>
             </button>
           )}
         </div>
 
         {/* Primary Action Buttons (Touch targets >= 44px) */}
-        <div className="flex flex-col sm:flex-row items-stretch gap-2.5 pt-2 border-t border-[#E5E3DC] dark:border-white/10">
+        <div className="flex flex-col sm:flex-row items-stretch gap-2.5 pt-2 border-t border-[#E5E3DC] dark:border-white/[0.08]">
           <button
             type="button"
             onClick={() => setIsExportOpen(true)}
@@ -179,7 +179,7 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
             <button
               type="button"
               onClick={handleCopyMarkdownSummary}
-              className="min-h-[44px] flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#15244C] hover:bg-[#F7F6F2] dark:hover:bg-[#1E3168] text-[#101C3B] dark:text-[#F7F6F2] border border-[#E5E3DC] dark:border-white/10 transition cursor-pointer focus-ring"
+              className="min-h-[44px] flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#252522] hover:bg-[#F7F6F2] dark:hover:bg-[#2C2C28] text-[#101C3B] dark:text-[#F2F0EA] border border-[#E5E3DC] dark:border-white/[0.08] transition cursor-pointer focus-ring"
             >
               {copiedBrief ? (
                 <>
@@ -188,7 +188,7 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                  <Copy className="w-3.5 h-3.5 text-[#64748B] dark:text-[#A7A49C]" aria-hidden="true" />
                   <span>Copy Summary</span>
                 </>
               )}
@@ -198,9 +198,9 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
               <button
                 type="button"
                 onClick={onEditFeedback}
-                className="min-h-[44px] flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#15244C] hover:bg-[#F7F6F2] dark:hover:bg-[#1E3168] text-[#101C3B] dark:text-[#F7F6F2] border border-[#E5E3DC] dark:border-white/10 transition cursor-pointer focus-ring"
+                className="min-h-[44px] flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#252522] hover:bg-[#F7F6F2] dark:hover:bg-[#2C2C28] text-[#101C3B] dark:text-[#F2F0EA] border border-[#E5E3DC] dark:border-white/[0.08] transition cursor-pointer focus-ring"
               >
-                <ArrowLeft className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                <ArrowLeft className="w-3.5 h-3.5 text-[#64748B] dark:text-[#A7A49C]" aria-hidden="true" />
                 <span>Edit Input</span>
               </button>
             )}
@@ -214,7 +214,7 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
           <div className="flex items-center justify-between border-b border-amber-500/20 dark:border-amber-500/30 pb-2">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-              <h4 className="text-sm font-semibold text-[#101C3B] dark:text-[#F7F6F2] font-mono uppercase tracking-wide">
+              <h4 className="text-sm font-semibold text-[#101C3B] dark:text-[#F2F0EA] font-mono uppercase tracking-wide">
                 Direct Contradictions
               </h4>
             </div>
@@ -237,7 +237,7 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
           <div className="flex items-center justify-between border-b border-amber-500/20 dark:border-amber-500/30 pb-2">
             <div className="flex items-center gap-2">
               <Sliders className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-              <h4 className="text-sm font-semibold text-[#101C3B] dark:text-[#F7F6F2] font-mono uppercase tracking-wide">
+              <h4 className="text-sm font-semibold text-[#101C3B] dark:text-[#F2F0EA] font-mono uppercase tracking-wide">
                 Stylistic Tensions
               </h4>
             </div>
@@ -256,10 +256,10 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
 
       {/* 4. PRIORITY SECTION 3: ATOMIC REQUIREMENTS */}
       <section id="mobile-sec-requirements" className="space-y-3.5 scroll-mt-20">
-        <div className="flex items-center justify-between border-b border-[#E5E3DC] dark:border-white/10 pb-2">
+        <div className="flex items-center justify-between border-b border-[#E5E3DC] dark:border-white/[0.08] pb-2">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-            <h4 className="text-sm font-semibold text-[#101C3B] dark:text-[#F7F6F2] font-mono uppercase tracking-wide">
+            <h4 className="text-sm font-semibold text-[#101C3B] dark:text-[#F2F0EA] font-mono uppercase tracking-wide">
               Actionable Requirements
             </h4>
           </div>
@@ -272,7 +272,7 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
           {requirements.map((req) => (
             <div
               key={req.id}
-              className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl p-4 space-y-3 shadow-sm text-[#101C3B] dark:text-[#F7F6F2]"
+              className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl p-4 space-y-3 shadow-sm text-[#101C3B] dark:text-[#F2F0EA]"
             >
               {/* Header Badges */}
               <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
@@ -280,7 +280,7 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
                   <span className="text-emerald-800 dark:text-emerald-300 font-bold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-700">
                     {req.id}
                   </span>
-                  <span className="text-[#64748B] dark:text-[#94A3B8] px-1.5 py-0.5 rounded bg-[#F7F6F2] dark:bg-[#15244C]/50 border border-[#E5E3DC] dark:border-white/10 uppercase">
+                  <span className="text-[#64748B] dark:text-[#A7A49C] px-1.5 py-0.5 rounded bg-[#F7F6F2] dark:bg-[#252522] border border-[#E5E3DC] dark:border-white/[0.08] uppercase">
                     {req.category}
                   </span>
                 </div>
@@ -291,7 +291,7 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
                       ? "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-700"
                       : req.priority === "medium"
                       ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-700"
-                      : "bg-[#F7F6F2] dark:bg-[#15244C]/50 text-[#64748B] dark:text-[#94A3B8] border-[#E5E3DC] dark:border-white/10"
+                      : "bg-[#F7F6F2] dark:bg-[#252522] text-[#64748B] dark:text-[#A7A49C] border-[#E5E3DC] dark:border-white/[0.08]"
                   }`}
                 >
                   {req.priority}
@@ -300,17 +300,17 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
 
               {/* Title & Description */}
               <div className="space-y-1">
-                <h5 className="text-sm font-semibold text-[#101C3B] dark:text-[#F7F6F2] leading-snug">
+                <h5 className="text-sm font-semibold text-[#101C3B] dark:text-[#F2F0EA] leading-snug">
                   {req.title}
                 </h5>
-                <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] leading-relaxed">
+                <p className="text-xs text-[#64748B] dark:text-[#D5D3CC] leading-relaxed">
                   {req.description}
                 </p>
               </div>
 
               {/* Action Button: Open Evidence Drawer (Min 44px tap target) */}
-              <div className="pt-2 border-t border-[#E5E3DC] dark:border-white/10 flex items-center justify-between">
-                <span className="text-[10px] font-mono text-[#64748B] dark:text-[#94A3B8]">
+              <div className="pt-2 border-t border-[#E5E3DC] dark:border-white/[0.08] flex items-center justify-between">
+                <span className="text-[10px] font-mono text-[#64748B] dark:text-[#A7A49C]">
                   {req.complexity ? req.complexity.replace("_", " ") : "task"}
                 </span>
 
@@ -318,7 +318,7 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
                   type="button"
                   onClick={() => setSelectedReqForEvidence(req)}
                   aria-label={`View evidence citations for requirement ${req.id}`}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#2146E8] dark:text-[#90B0FF] hover:text-[#1A38BA] bg-[#F0EEF9] dark:bg-[#1E3168]/50 hover:bg-[#E8E4FF] dark:hover:bg-[#1E3168]/80 border border-[#2146E8]/20 dark:border-[#3B62FF]/30 transition cursor-pointer focus-ring"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#2146E8] dark:text-[#A5B4FC] hover:text-[#1A38BA] bg-[#F0EEF9] dark:bg-[#252522] hover:bg-[#E8E4FF] dark:hover:bg-[#2C2C28] border border-[#2146E8]/20 dark:border-white/[0.08] transition cursor-pointer focus-ring"
                 >
                   <Quote className="w-3.5 h-3.5 text-[#2146E8] dark:text-[#3B62FF]" aria-hidden="true" />
                   <span>View Evidence ({req.evidence.length})</span>
@@ -336,22 +336,22 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
             type="button"
             onClick={() => setShowDuplicates((prev) => !prev)}
             aria-expanded={showDuplicates}
-            className="w-full flex items-center justify-between border-b border-[#E5E3DC] dark:border-white/10 pb-2 text-left cursor-pointer focus-ring rounded"
+            className="w-full flex items-center justify-between border-b border-[#E5E3DC] dark:border-white/[0.08] pb-2 text-left cursor-pointer focus-ring rounded"
           >
             <div className="flex items-center gap-2">
               <Layers className="w-4 h-4 text-[#2146E8] dark:text-[#3B62FF]" aria-hidden="true" />
-              <h4 className="text-sm font-semibold text-[#101C3B] dark:text-[#F7F6F2] font-mono uppercase tracking-wide">
+              <h4 className="text-sm font-semibold text-[#101C3B] dark:text-[#F2F0EA] font-mono uppercase tracking-wide">
                 Semantic Duplicates
               </h4>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-semibold text-[#2146E8] dark:text-[#90B0FF] bg-[#F0EEF9] dark:bg-[#1E3168]/50 px-2 py-0.5 rounded border border-[#2146E8]/20 dark:border-[#3B62FF]/30">
+              <span className="text-xs font-mono font-semibold text-[#2146E8] dark:text-[#A5B4FC] bg-[#F0EEF9] dark:bg-[#252522] px-2 py-0.5 rounded border border-[#2146E8]/20 dark:border-white/[0.08]">
                 {duplicates.length} consolidated
               </span>
               {showDuplicates ? (
-                <ChevronUp className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                <ChevronUp className="w-4 h-4 text-[#64748B] dark:text-[#A7A49C]" aria-hidden="true" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                <ChevronDown className="w-4 h-4 text-[#64748B] dark:text-[#A7A49C]" aria-hidden="true" />
               )}
             </div>
           </button>
@@ -364,7 +364,7 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
             <button
               type="button"
               onClick={() => setShowDuplicates(true)}
-              className="w-full py-2.5 px-3 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 text-xs font-mono text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2] flex items-center justify-center gap-1.5 transition cursor-pointer shadow-sm"
+              className="w-full py-2.5 px-3 rounded-xl bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] text-xs font-mono text-[#64748B] dark:text-[#A7A49C] hover:text-[#101C3B] dark:hover:text-[#F2F0EA] flex items-center justify-center gap-1.5 transition cursor-pointer shadow-sm"
             >
               <span>Tap to reveal {duplicates.length} consolidated duplicates</span>
               <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -380,22 +380,22 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
             type="button"
             onClick={() => setShowAmbiguities((prev) => !prev)}
             aria-expanded={showAmbiguities}
-            className="w-full flex items-center justify-between border-b border-[#E5E3DC] dark:border-white/10 pb-2 text-left cursor-pointer focus-ring rounded"
+            className="w-full flex items-center justify-between border-b border-[#E5E3DC] dark:border-white/[0.08] pb-2 text-left cursor-pointer focus-ring rounded"
           >
             <div className="flex items-center gap-2">
               <HelpCircle className="w-4 h-4 text-[#2146E8] dark:text-[#3B62FF]" aria-hidden="true" />
-              <h4 className="text-sm font-semibold text-[#101C3B] dark:text-[#F7F6F2] font-mono uppercase tracking-wide">
+              <h4 className="text-sm font-semibold text-[#101C3B] dark:text-[#F2F0EA] font-mono uppercase tracking-wide">
                 Subjective Ambiguities
               </h4>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold text-[#2146E8] dark:text-[#90B0FF] bg-[#F0EEF9] dark:bg-[#1E3168]/50 px-2 py-0.5 rounded border border-[#2146E8]/20 dark:border-[#3B62FF]/30">
+              <span className="text-xs font-mono font-bold text-[#2146E8] dark:text-[#A5B4FC] bg-[#F0EEF9] dark:bg-[#252522] px-2 py-0.5 rounded border border-[#2146E8]/20 dark:border-white/[0.08]">
                 {ambiguities.length}
               </span>
               {showAmbiguities ? (
-                <ChevronUp className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                <ChevronUp className="w-4 h-4 text-[#64748B] dark:text-[#A7A49C]" aria-hidden="true" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                <ChevronDown className="w-4 h-4 text-[#64748B] dark:text-[#A7A49C]" aria-hidden="true" />
               )}
             </div>
           </button>
@@ -408,7 +408,7 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
             <button
               type="button"
               onClick={() => setShowAmbiguities(true)}
-              className="w-full py-2.5 px-3 rounded-xl bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 text-xs font-mono text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2] flex items-center justify-center gap-1.5 transition cursor-pointer shadow-sm"
+              className="w-full py-2.5 px-3 rounded-xl bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] text-xs font-mono text-[#64748B] dark:text-[#A7A49C] hover:text-[#101C3B] dark:hover:text-[#F2F0EA] flex items-center justify-center gap-1.5 transition cursor-pointer shadow-sm"
             >
               <span>Tap to reveal {ambiguities.length} ambiguities &amp; clarification questions</span>
               <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -418,7 +418,7 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
       )}
 
       {/* 7. Bottom Navigation & Export Anchor */}
-      <div className="pt-4 border-t border-[#E5E3DC] dark:border-white/10 flex flex-col gap-2.5">
+      <div className="pt-4 border-t border-[#E5E3DC] dark:border-white/[0.08] flex flex-col gap-2.5">
         <button
           type="button"
           onClick={() => setIsExportOpen(true)}
@@ -433,9 +433,9 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
             <button
               type="button"
               onClick={onEditFeedback}
-              className="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#15244C] hover:bg-[#F7F6F2] dark:hover:bg-[#1E3168] text-[#101C3B] dark:text-[#F7F6F2] border border-[#E5E3DC] dark:border-white/10 transition cursor-pointer focus-ring"
+              className="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#252522] hover:bg-[#F7F6F2] dark:hover:bg-[#2C2C28] text-[#101C3B] dark:text-[#F2F0EA] border border-[#E5E3DC] dark:border-white/[0.08] transition cursor-pointer focus-ring"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+              <ArrowLeft className="w-3.5 h-3.5 text-[#64748B] dark:text-[#A7A49C]" aria-hidden="true" />
               <span>Edit Input</span>
             </button>
           )}
@@ -444,9 +444,9 @@ export const MobileResultsView: React.FC<MobileResultsViewProps> = ({
             <button
               type="button"
               onClick={onReset}
-              className="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#15244C] hover:bg-[#F7F6F2] dark:hover:bg-[#1E3168] text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2] border border-[#E5E3DC] dark:border-white/10 transition cursor-pointer focus-ring"
+              className="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#252522] hover:bg-[#F7F6F2] dark:hover:bg-[#2C2C28] text-[#64748B] dark:text-[#A7A49C] hover:text-[#101C3B] dark:hover:text-[#F2F0EA] border border-[#E5E3DC] dark:border-white/[0.08] transition cursor-pointer focus-ring"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+              <RotateCcw className="w-3.5 h-3.5 text-[#64748B] dark:text-[#A7A49C]" aria-hidden="true" />
               <span>New Batch</span>
             </button>
           )}

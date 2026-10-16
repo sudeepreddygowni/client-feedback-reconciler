@@ -59,12 +59,12 @@ export const CopilotSuggestedActions: React.FC<CopilotSuggestedActionsProps> = (
 
   return (
     <div
-      className="px-3.5 py-2.5 bg-[#F7F6F2] dark:bg-[#080E20] border-t border-[#E5E3DC] dark:border-white/10 shrink-0"
+      className="px-3.5 py-2.5 bg-[#F7F6F2] dark:bg-[#111110] border-t border-[#E5E3DC] dark:border-white/[0.08] shrink-0"
       role="group"
       aria-label="Suggested next steps"
     >
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] font-semibold select-none">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748B] dark:text-[#A7A49C] font-semibold select-none">
           Suggested next steps
         </span>
       </div>
@@ -75,7 +75,7 @@ export const CopilotSuggestedActions: React.FC<CopilotSuggestedActionsProps> = (
             type="button"
             disabled={disabled}
             onClick={() => onSelectAction(action.prompt)}
-            className="px-2.5 py-1 rounded-lg text-[11px] font-sans text-[#101C3B] dark:text-[#F7F6F2] hover:text-[#2146E8] dark:hover:text-[#A5B4FC] bg-white dark:bg-[#15244C] hover:bg-[#F0EEF9] dark:hover:bg-[#1E3168] border border-[#E5E3DC] dark:border-white/10 hover:border-[#2146E8]/30 dark:hover:border-[#3B62FF]/40 transition-colors shrink-0 cursor-pointer focus-ring disabled:opacity-40 disabled:cursor-not-allowed select-none font-medium shadow-sm"
+            className="px-2.5 py-1 rounded-lg text-[11px] font-sans text-[#101C3B] dark:text-[#F2F0EA] hover:text-[#2146E8] dark:hover:text-[#A5B4FC] bg-white dark:bg-[#252522] hover:bg-[#F0EEF9] dark:hover:bg-[#2C2C28] border border-[#E5E3DC] dark:border-white/[0.08] hover:border-[#2146E8]/30 dark:hover:border-[#3B62FF]/40 transition-colors shrink-0 cursor-pointer focus-ring disabled:opacity-40 disabled:cursor-not-allowed select-none font-medium shadow-sm"
           >
             {action.label}
           </button>

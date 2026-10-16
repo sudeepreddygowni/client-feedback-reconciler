@@ -98,7 +98,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-[#F7F6F2] dark:bg-[#080E20] text-[#101C3B] dark:text-[#F7F6F2] font-sans antialiased selection:bg-[#2146E8]/20 selection:text-[#2146E8] min-h-screen transition-colors duration-200">
+      <body className="bg-[#F7F6F2] dark:bg-[#111110] text-[#101C3B] dark:text-[#F2F0EA] font-sans antialiased selection:bg-[#2146E8]/20 selection:text-[#2146E8] min-h-screen transition-colors duration-200">
         <ThemeProvider>
           <WebPreload />
           <ToastProvider>{children}</ToastProvider>

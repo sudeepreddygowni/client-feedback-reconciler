@@ -76,15 +76,15 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
   const badge = getConflictTypeBadge(conflict.conflictType);
 
   return (
-    <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 hover:border-amber-300 dark:hover:border-amber-500/50 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5 relative overflow-hidden transition-all print-break-inside-avoid text-[#101C3B] dark:text-[#F7F6F2]">
+    <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] hover:border-amber-300 dark:hover:border-amber-500/50 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5 relative overflow-hidden transition-all print-break-inside-avoid text-[#101C3B] dark:text-[#F2F0EA]">
       {/* Top Bar: Topic, Decision Status & Human-in-the-loop reminder */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E3DC] dark:border-white/10 pb-3.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E3DC] dark:border-white/[0.08] pb-3.5">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-mono tracking-wider uppercase px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-700/50 font-bold">
               Client Decision Required
             </span>
-            <span className="text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8]">
+            <span className="text-[11px] font-mono text-[#64748B] dark:text-[#A7A49C]">
               {badge.label}
             </span>
           </div>
@@ -93,7 +93,7 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
           </h4>
         </div>
 
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F7F6F2] dark:bg-white/5 border border-[#E5E3DC] dark:border-white/10 text-[11px] text-[#64748B] dark:text-[#94A3B8] self-start sm:self-center font-mono">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F7F6F2] dark:bg-white/5 border border-[#E5E3DC] dark:border-white/[0.08] text-[11px] text-[#64748B] dark:text-[#A7A49C] self-start sm:self-center font-mono">
           <ShieldAlert className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
           <span>Preserved for Human Review</span>
         </div>
@@ -102,48 +102,48 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
       {/* Opposing Directives Comparison Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 relative">
         {/* Earlier Instruction */}
-        <div className="bg-[#F7F6F2] dark:bg-[#15244C]/50 border border-[#E5E3DC] dark:border-white/10 rounded-xl p-4 space-y-2">
-          <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-[#94A3B8]">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] font-semibold">
+        <div className="bg-[#F7F6F2] dark:bg-[#252522]/50 border border-[#E5E3DC] dark:border-white/[0.08] rounded-xl p-4 space-y-2">
+          <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-[#A7A49C]">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748B] dark:text-[#A7A49C] font-semibold">
               Earlier Directive
             </span>
-            <span className="font-mono text-[10px] bg-white dark:bg-[#0E172F] px-1.5 py-0.5 rounded text-[#101C3B] dark:text-[#F7F6F2] border border-[#E5E3DC] dark:border-white/10 font-medium">
+            <span className="font-mono text-[10px] bg-white dark:bg-[#1B1B19] px-1.5 py-0.5 rounded text-[#101C3B] dark:text-[#F2F0EA] border border-[#E5E3DC] dark:border-white/[0.08] font-medium">
               Msg #{conflict.earlierInstruction.messageIndex}
             </span>
           </div>
-          <p className="text-xs text-[#101C3B] dark:text-[#F7F6F2] font-medium leading-snug">
+          <p className="text-xs text-[#101C3B] dark:text-[#F2F0EA] font-medium leading-snug">
             {conflict.earlierInstruction.statement}
           </p>
-          <div className="text-[11px] text-[#475569] dark:text-zinc-300 italic bg-white dark:bg-[#0E172F] p-2.5 rounded-lg border border-[#E5E3DC] dark:border-white/10 leading-relaxed">
+          <div className="text-[11px] text-[#475569] dark:text-zinc-300 italic bg-white dark:bg-[#1B1B19] p-2.5 rounded-lg border border-[#E5E3DC] dark:border-white/[0.08] leading-relaxed">
             &ldquo;{conflict.earlierInstruction.quote}&rdquo;
           </div>
         </div>
 
         {/* Subsequent Instruction */}
         <div className="bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-700/40 rounded-xl p-4 space-y-2">
-          <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-[#94A3B8]">
+          <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-[#A7A49C]">
             <span className="text-[10px] font-mono uppercase tracking-wider text-amber-800 dark:text-amber-200 font-semibold">
               Subsequent Directive
             </span>
-            <span className="font-mono text-[10px] bg-white dark:bg-[#0E172F] px-1.5 py-0.5 rounded text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-700/40 font-medium">
+            <span className="font-mono text-[10px] bg-white dark:bg-[#1B1B19] px-1.5 py-0.5 rounded text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-700/40 font-medium">
               Msg #{conflict.laterInstruction.messageIndex}
             </span>
           </div>
-          <p className="text-xs text-[#101C3B] dark:text-[#F7F6F2] font-medium leading-snug">
+          <p className="text-xs text-[#101C3B] dark:text-[#F2F0EA] font-medium leading-snug">
             {conflict.laterInstruction.statement}
           </p>
-          <div className="text-[11px] text-[#475569] dark:text-zinc-300 italic bg-white dark:bg-[#0E172F] p-2.5 rounded-lg border border-amber-200/60 dark:border-amber-700/30 leading-relaxed">
+          <div className="text-[11px] text-[#475569] dark:text-zinc-300 italic bg-white dark:bg-[#1B1B19] p-2.5 rounded-lg border border-amber-200/60 dark:border-amber-700/30 leading-relaxed">
             &ldquo;{conflict.laterInstruction.quote}&rdquo;
           </div>
         </div>
       </div>
 
       {/* Why This Is Flagged Callout */}
-      <div className="bg-[#F0EEF9] dark:bg-[#15244C]/40 border border-[#2146E8]/20 dark:border-[#3B62FF]/20 rounded-xl p-3 text-xs text-[#101C3B] dark:text-[#F7F6F2] flex items-start gap-2.5">
+      <div className="bg-[#F0EEF9] dark:bg-[#252522]/40 border border-[#2146E8]/20 dark:border-[#3B62FF]/20 rounded-xl p-3 text-xs text-[#101C3B] dark:text-[#F2F0EA] flex items-start gap-2.5">
         <Split className="w-3.5 h-3.5 text-[#2146E8] dark:text-[#3B62FF] shrink-0 mt-0.5" aria-hidden="true" />
         <div className="leading-relaxed">
           <strong className="text-[#101C3B] dark:text-white font-semibold">Why this is flagged: </strong>
-          <span className="text-[#475569] dark:text-[#94A3B8]">
+          <span className="text-[#475569] dark:text-[#A7A49C]">
             {badge.detail}. Because client directives changed mid-stream, the system preserves both instructions so you can confirm client intent before rework occurs.
           </span>
         </div>
@@ -155,7 +155,7 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
           <span className="text-[10px] font-mono uppercase tracking-wider text-amber-800 dark:text-amber-300 font-semibold block">
             Question for Client
           </span>
-          <p className="text-[#101C3B] dark:text-[#F7F6F2] italic leading-relaxed font-sans">
+          <p className="text-[#101C3B] dark:text-[#F2F0EA] italic leading-relaxed font-sans">
             &ldquo;{conflict.recommendedQuestion}&rdquo;
           </p>
         </div>
@@ -165,7 +165,7 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
             type="button"
             onClick={toggleReadConflict}
             aria-label={isPlayingAudio ? `Stop reading conflict for ${conflict.topic}` : `Read conflict aloud for ${conflict.topic}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-white/10 hover:bg-[#F7F6F2] dark:hover:bg-white/20 text-[#101C3B] dark:text-[#F7F6F2] border border-[#E5E3DC] dark:border-white/10 text-xs font-semibold transition cursor-pointer active:scale-[0.98] focus-ring"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-white/10 hover:bg-[#F7F6F2] dark:hover:bg-white/20 text-[#101C3B] dark:text-[#F2F0EA] border border-[#E5E3DC] dark:border-white/[0.08] text-xs font-semibold transition cursor-pointer active:scale-[0.98] focus-ring"
           >
             {isPlayingAudio ? (
               <>
@@ -174,7 +174,7 @@ export const ConflictCard: React.FC<ConflictCardProps> = ({ conflict }) => {
               </>
             ) : (
               <>
-                <Volume2 className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                <Volume2 className="w-3.5 h-3.5 text-[#64748B] dark:text-[#A7A49C]" aria-hidden="true" />
                 <span>Read Conflict</span>
               </>
             )}

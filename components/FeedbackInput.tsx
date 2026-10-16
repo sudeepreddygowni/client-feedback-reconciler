@@ -97,16 +97,16 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl shadow-sm overflow-hidden transition-all">
+    <div className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl shadow-sm overflow-hidden transition-all">
       {/* 1. Evaluation Benchmark Fixtures Bar */}
-      <div className="border-b border-[#E5E3DC] dark:border-white/10 bg-[#FAF9F5] dark:bg-[#080E20]/60 p-4 sm:p-5">
+      <div className="border-b border-[#E5E3DC] dark:border-white/[0.08] bg-[#FAF9F5] dark:bg-[#111110]/60 p-4 sm:p-5">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono tracking-wider uppercase text-[#101C3B] dark:text-[#F7F6F2] font-bold">
+            <span className="text-[11px] font-mono tracking-wider uppercase text-[#101C3B] dark:text-[#F2F0EA] font-bold">
               Evaluation Test Fixtures
             </span>
           </div>
-          <span className="text-[11px] text-[#5A6578] dark:text-[#94A3B8] hidden sm:inline font-mono">
+          <span className="text-[11px] text-[#5A6578] dark:text-[#A7A49C] hidden sm:inline font-mono">
             Loads authentic feedback batches into the live reconciliation pipeline
           </span>
         </div>
@@ -124,8 +124,8 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
                 onClick={() => handleSelectPreset(preset)}
                 className={`text-left p-3.5 rounded-xl border text-xs transition-all duration-150 flex flex-col justify-between cursor-pointer group focus-ring shrink-0 w-[260px] sm:w-auto ${
                   isSelected
-                    ? "bg-[#F0EEF9] dark:bg-[#1E3168] border-[#2146E8] dark:border-[#3B62FF] text-[#101C3B] dark:text-[#F7F6F2] shadow-sm ring-1 ring-[#2146E8]/30 dark:ring-[#3B62FF]/40"
-                    : "bg-white dark:bg-[#15244C]/50 border-[#E5E3DC] dark:border-white/10 text-[#475467] dark:text-[#94A3B8] hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40 hover:bg-[#FAF9F5] dark:hover:bg-[#15244C]"
+                    ? "bg-[#F0EEF9] dark:bg-[#2C2C28] border-[#2146E8] dark:border-[#3B62FF] text-[#101C3B] dark:text-[#F2F0EA] shadow-sm ring-1 ring-[#2146E8]/30 dark:ring-[#3B62FF]/40"
+                    : "bg-white dark:bg-[#252522]/50 border-[#E5E3DC] dark:border-white/[0.08] text-[#475467] dark:text-[#A7A49C] hover:border-[#2146E8]/40 dark:hover:border-[#3B62FF]/40 hover:bg-[#FAF9F5] dark:hover:bg-[#252522]"
                 }`}
               >
                 <div>
@@ -133,20 +133,20 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
                     <span className="text-[10px] font-mono tracking-wider font-semibold text-[#5A6578] dark:text-zinc-400">
                       {meta.fixtureNumber}
                     </span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#F7F6F2] dark:bg-[#080E20] border border-[#E5E3DC] dark:border-white/10 text-[#5A6578] dark:text-zinc-400 uppercase">
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#F7F6F2] dark:bg-[#111110] border border-[#E5E3DC] dark:border-white/[0.08] text-[#5A6578] dark:text-zinc-400 uppercase">
                       {meta.tag}
                     </span>
                   </div>
-                  <h4 className="font-display font-semibold text-[#101C3B] dark:text-white leading-snug">
+                  <h4 className="font-display font-semibold text-[#101C3B] dark:text-[#F2F0EA] leading-snug">
                     {preset.name}
                   </h4>
-                  <p className="text-[11px] text-[#5A6578] dark:text-[#94A3B8] mt-1 line-clamp-2 leading-relaxed">
+                  <p className="text-[11px] text-[#5A6578] dark:text-[#A7A49C] mt-1 line-clamp-2 leading-relaxed">
                     {preset.description}
                   </p>
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-[#E5E3DC] dark:border-white/10 flex items-center justify-between text-[10px] font-mono">
-                  <span className="text-[#5A6578] dark:text-[#94A3B8]">
+                <div className="mt-3 pt-2.5 border-t border-[#E5E3DC] dark:border-white/[0.08] flex items-center justify-between text-[10px] font-mono">
+                  <span className="text-[#5A6578] dark:text-[#A7A49C]">
                     {meta.stats}
                   </span>
                   <span className={`font-semibold shrink-0 ml-2 transition-colors ${isSelected ? "text-[#2146E8] dark:text-[#3B62FF]" : "text-[#5A6578] dark:text-zinc-400 group-hover:text-[#2146E8] dark:group-hover:text-[#3B62FF]"}`}>
@@ -164,11 +164,11 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
         {/* Workspace Toolbar Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 flex-wrap">
-            <label htmlFor="rawFeedbackInput" className="font-display font-semibold text-[#101C3B] dark:text-[#F7F6F2] text-xs tracking-tight">
+            <label htmlFor="rawFeedbackInput" className="font-display font-semibold text-[#101C3B] dark:text-[#F2F0EA] text-xs tracking-tight">
               Raw Client Feedback
             </label>
             <span className="text-[#94A3B8] dark:text-zinc-600 hidden sm:inline" aria-hidden="true">&bull;</span>
-            <span className="text-[11px] text-[#5A6578] dark:text-[#94A3B8] font-mono hidden md:inline">Unstructured Text Editor</span>
+            <span className="text-[11px] text-[#5A6578] dark:text-[#A7A49C] font-mono hidden md:inline">Unstructured Text Editor</span>
             <span className="text-[#94A3B8] dark:text-zinc-600 hidden sm:inline" aria-hidden="true">&bull;</span>
             <ReconciliationThoughtLine status="idle" className="hidden sm:inline-flex" />
           </div>
@@ -180,7 +180,7 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
                 onClick={onClear}
                 disabled={isLoading}
                 aria-label="Clear raw feedback text"
-                className="min-h-[36px] sm:min-h-0 text-[#5A6578] dark:text-zinc-300 hover:text-[#101C3B] dark:hover:text-white text-[11px] flex items-center gap-1 transition cursor-pointer focus-ring px-2.5 py-1 rounded bg-[#F7F6F2] dark:bg-white/5 hover:bg-[#EBE8DF] dark:hover:bg-white/10 border border-[#E5E3DC] dark:border-white/10"
+                className="min-h-[36px] sm:min-h-0 text-[#5A6578] dark:text-zinc-300 hover:text-[#101C3B] dark:hover:text-white text-[11px] flex items-center gap-1 transition cursor-pointer focus-ring px-2.5 py-1 rounded bg-[#F7F6F2] dark:bg-white/5 hover:bg-[#EBE8DF] dark:hover:bg-white/10 border border-[#E5E3DC] dark:border-white/[0.08]"
               >
                 <Trash2 className="w-3 h-3" aria-hidden="true" />
                 <span>Clear</span>
@@ -193,7 +193,7 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
                 isMaxExceeded
                   ? "text-[#DC2626] font-semibold"
                   : charCount > 0
-                  ? "text-[#101C3B] dark:text-[#F7F6F2]"
+                  ? "text-[#101C3B] dark:text-[#F2F0EA]"
                   : "text-[#94A3B8] dark:text-zinc-500"
               }`}
             >
@@ -228,7 +228,7 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
         </div>
 
         {/* 3. Optional Project Context Drawer */}
-        <div className="border-t border-[#E5E3DC] dark:border-white/10 pt-3.5">
+        <div className="border-t border-[#E5E3DC] dark:border-white/[0.08] pt-3.5">
           {!showContext ? (
             <button
               type="button"
@@ -242,7 +242,7 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
           ) : (
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="contextInput" className="font-semibold text-[#101C3B] dark:text-[#F7F6F2] text-xs flex items-center gap-1">
+                <label htmlFor="contextInput" className="font-semibold text-[#101C3B] dark:text-[#F2F0EA] text-xs flex items-center gap-1">
                   <span>Project Context</span>
                   <span title="Providing context helps disambiguate domain-specific terminology">
                     <HelpCircle className="w-3 h-3 text-[#5A6578] dark:text-zinc-400" aria-hidden="true" />
@@ -266,15 +266,15 @@ export const FeedbackInput: React.FC<FeedbackInputProps> = ({
                 onChange={(e) => onContextChange(e.target.value)}
                 disabled={isLoading}
                 placeholder="e.g. B2B Analytics SaaS Marketing Homepage Redesign"
-                className="w-full bg-[#FAF9F5] dark:bg-[#0A1024] border border-[#E5E3DC] dark:border-white/10 rounded-xl px-3.5 py-2 text-xs text-[#101C3B] dark:text-[#F7F6F2] placeholder-[#94A3B8] dark:placeholder-zinc-600 focus-ring transition"
+                className="w-full bg-[#FAF9F5] dark:bg-[#111110] border border-[#E5E3DC] dark:border-white/[0.08] rounded-xl px-3.5 py-2 text-xs text-[#101C3B] dark:text-[#F2F0EA] placeholder-[#94A3B8] dark:placeholder-zinc-600 focus-ring transition"
               />
             </div>
           )}
         </div>
 
         {/* 4. Action Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#E5E3DC] dark:border-white/10">
-          <div className="flex items-center gap-2 text-[11px] font-mono text-[#5A6578] dark:text-[#94A3B8]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#E5E3DC] dark:border-white/[0.08]">
+          <div className="flex items-center gap-2 text-[11px] font-mono text-[#5A6578] dark:text-[#A7A49C]">
             {charCount >= 10 ? (
               <span>
                 {rawFeedback.split(/\n+/).filter((l) => l.trim().length > 0).length}{" "}

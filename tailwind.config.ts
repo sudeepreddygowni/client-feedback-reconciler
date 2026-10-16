@@ -12,7 +12,16 @@ const config: Config = {
       colors: {
         canvas: {
           DEFAULT: "#F7F6F2",
-          dark: "#0F1A35",
+          dark: "#111110",
+        },
+        charcoal: {
+          50: "#2C2C28",
+          100: "#252522",
+          200: "#1E1E1C",
+          300: "#1B1B19",
+          400: "#161614",
+          500: "#111110",
+          DEFAULT: "#111110",
         },
         cobalt: {
           DEFAULT: "#2146E8",
@@ -98,17 +107,16 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          "var(--font-inter)",
-          '"Inter"',
+          "var(--font-space-grotesk)",
+          '"Space Grotesk"',
           "system-ui",
           "-apple-system",
           "sans-serif",
         ],
         display: [
-          "var(--font-syne)",
-          '"Syne"',
+          "var(--font-bricolage)",
+          '"Bricolage Grotesque"',
           "var(--font-space-grotesk)",
-          '"Space Grotesk"',
           "sans-serif",
         ],
         mono: [
@@ -119,6 +127,11 @@ const config: Config = {
           "Monaco",
           "monospace",
         ],
+        serif: [
+          "var(--font-instrument-serif)",
+          "Georgia",
+          "serif",
+        ],
         editorial: [
           "var(--font-instrument-serif)",
           "Georgia",
@@ -127,6 +140,16 @@ const config: Config = {
         human: [
           "var(--font-bricolage)",
           '"Bricolage Grotesque"',
+          "sans-serif",
+        ],
+        bricolage: [
+          "var(--font-bricolage)",
+          '"Bricolage Grotesque"',
+          "sans-serif",
+        ],
+        syne: [
+          "var(--font-syne)",
+          '"Syne"',
           "sans-serif",
         ],
       },

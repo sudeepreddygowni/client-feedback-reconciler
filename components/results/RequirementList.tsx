@@ -29,7 +29,7 @@ export const RequirementList: React.FC<RequirementListProps> = ({
       case "medium":
         return "bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-700/40 font-semibold";
       case "low":
-        return "bg-[#F7F6F2] dark:bg-white/5 text-[#64748B] dark:text-[#94A3B8] border-[#E5E3DC] dark:border-white/10";
+        return "bg-[#F7F6F2] dark:bg-white/5 text-[#64748B] dark:text-[#A7A49C] border-[#E5E3DC] dark:border-white/[0.08]";
     }
   };
 
@@ -38,7 +38,7 @@ export const RequirementList: React.FC<RequirementListProps> = ({
       case "quick_fix":
         return { label: "Quick Fix", style: "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/40" };
       case "moderate":
-        return { label: "Moderate", style: "text-[#101C3B] dark:text-[#F7F6F2] bg-[#F7F6F2] dark:bg-white/5 border-[#E5E3DC] dark:border-white/10" };
+        return { label: "Moderate", style: "text-[#101C3B] dark:text-[#F2F0EA] bg-[#F7F6F2] dark:bg-white/5 border-[#E5E3DC] dark:border-white/[0.08]" };
       case "major_rework":
         return { label: "Major Rework", style: "text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-700/40" };
     }
@@ -49,7 +49,7 @@ export const RequirementList: React.FC<RequirementListProps> = ({
       {/* Category Filter Pills */}
       {categories.length > 2 && (
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs" role="toolbar" aria-label="Filter tasks by category">
-          <Filter className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
+          <Filter className="w-3.5 h-3.5 text-[#64748B] dark:text-[#A7A49C] shrink-0" aria-hidden="true" />
           {categories.map((cat) => (
             <button
               key={cat}
@@ -58,7 +58,7 @@ export const RequirementList: React.FC<RequirementListProps> = ({
               className={`px-3 py-1.5 rounded-lg text-xs transition cursor-pointer font-semibold whitespace-nowrap focus-ring ${
                 selectedCategory === cat
                   ? "bg-[#101C3B] dark:bg-[#3B62FF] text-white shadow-sm"
-                  : "bg-white dark:bg-white/5 text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-white border border-[#E5E3DC] dark:border-white/10 hover:border-[#CBD5E1]"
+                  : "bg-white dark:bg-white/5 text-[#64748B] dark:text-[#A7A49C] hover:text-[#101C3B] dark:hover:text-white border border-[#E5E3DC] dark:border-white/[0.08] hover:border-[#CBD5E1]"
               }`}
             >
               {cat === "all" ? `All Tasks (${requirements.length})` : cat}
@@ -74,7 +74,7 @@ export const RequirementList: React.FC<RequirementListProps> = ({
           return (
             <div
               key={req.id}
-              className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 hover:border-[#CBD5E1] dark:hover:border-white/20 rounded-2xl p-4 sm:p-5 transition shadow-sm space-y-3 print-break-inside-avoid text-[#101C3B] dark:text-[#F7F6F2]"
+              className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] hover:border-[#CBD5E1] dark:hover:border-white/20 rounded-2xl p-4 sm:p-5 transition shadow-sm space-y-3 print-break-inside-avoid text-[#101C3B] dark:text-[#F2F0EA]"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
@@ -85,7 +85,7 @@ export const RequirementList: React.FC<RequirementListProps> = ({
                     <h4 className="text-sm font-semibold text-[#101C3B] dark:text-white tracking-tight leading-snug">
                       {req.title}
                     </h4>
-                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8] leading-relaxed font-normal">
+                    <p className="text-xs text-[#64748B] dark:text-[#A7A49C] leading-relaxed font-normal">
                       {req.description}
                     </p>
                   </div>
@@ -107,19 +107,19 @@ export const RequirementList: React.FC<RequirementListProps> = ({
                 if (!linkedDup || linkedDup.occurrences.length <= 1) return null;
                 const occText = linkedDup.occurrences.map((o) => `Msg #${o.messageIndex}`).join(" ↔ ");
                 return (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#F0EEF9] dark:bg-[#15244C]/50 border border-[#2146E8]/20 dark:border-[#3B62FF]/20 text-xs text-[#101C3B] dark:text-[#F7F6F2]">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#F0EEF9] dark:bg-[#252522]/50 border border-[#2146E8]/20 dark:border-[#3B62FF]/20 text-xs text-[#101C3B] dark:text-[#F2F0EA]">
                     <Layers className="w-3.5 h-3.5 text-[#2146E8] dark:text-[#3B62FF] shrink-0" aria-hidden="true" />
-                    <span className="font-mono text-[11px] text-[#64748B] dark:text-[#94A3B8]">Repeated Request:</span>
+                    <span className="font-mono text-[11px] text-[#64748B] dark:text-[#A7A49C]">Repeated Request:</span>
                     <span className="font-mono text-[11px] text-[#2146E8] dark:text-[#3B62FF] font-semibold">{occText}</span>
-                    <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8] hidden sm:inline">({linkedDup.consolidatedStatement})</span>
+                    <span className="text-[11px] text-[#64748B] dark:text-[#A7A49C] hidden sm:inline">({linkedDup.consolidatedStatement})</span>
                   </div>
                 );
               })()}
 
               {/* Card Footer: Category & Evidence Trigger */}
-              <div className="flex items-center justify-between pt-2.5 border-t border-[#E5E3DC] dark:border-white/10 text-xs">
-                <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] dark:text-[#94A3B8] font-mono">
-                  <Tag className="w-3 h-3 text-[#94A3B8] dark:text-zinc-500" aria-hidden="true" />
+              <div className="flex items-center justify-between pt-2.5 border-t border-[#E5E3DC] dark:border-white/[0.08] text-xs">
+                <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] dark:text-[#A7A49C] font-mono">
+                  <Tag className="w-3 h-3 text-[#94A3B8] dark:text-[#71716D]" aria-hidden="true" />
                   <span>{req.category}</span>
                 </div>
 

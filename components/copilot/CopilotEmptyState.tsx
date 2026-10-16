@@ -55,11 +55,11 @@ export const CopilotEmptyState: React.FC<CopilotEmptyStateProps> = ({
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[#2146E8] dark:bg-[#3B62FF]" aria-hidden="true" />
-          <h4 className="text-[11px] font-mono uppercase tracking-wider text-[#101C3B] dark:text-[#F7F6F2] font-bold">
+          <h4 className="text-[11px] font-mono uppercase tracking-wider text-[#101C3B] dark:text-[#F2F0EA] font-bold">
             Reconcile Agent
           </h4>
         </div>
-        <p className="text-xs sm:text-[13px] text-[#64748B] dark:text-[#94A3B8] leading-relaxed font-sans">
+        <p className="text-xs sm:text-[13px] text-[#64748B] dark:text-[#A7A49C] leading-relaxed font-sans">
           {hasReconciliation
             ? "Ask me about conflicting directives, subjective ambiguities, supporting evidence, or drafting diplomatic communications for your client."
             : "Ask me about preparing feedback, understanding how reconciliation works, or isolating subjective buzzwords."}
@@ -67,8 +67,8 @@ export const CopilotEmptyState: React.FC<CopilotEmptyStateProps> = ({
       </div>
 
       {onSelectPrompt && (
-        <div className="space-y-2 pt-2 border-t border-[#E5E3DC] dark:border-white/10">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] block font-semibold">
+        <div className="space-y-2 pt-2 border-t border-[#E5E3DC] dark:border-white/[0.08]">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748B] dark:text-[#A7A49C] block font-semibold">
             Suggested inquiries
           </span>
           <div className="flex flex-col gap-1.5">
@@ -77,13 +77,13 @@ export const CopilotEmptyState: React.FC<CopilotEmptyStateProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => onSelectPrompt(item.prompt)}
-                className="group flex items-center justify-between px-3 py-2 rounded-xl bg-[#F7F6F2] dark:bg-[#080E20] hover:bg-white dark:hover:bg-[#15244C] border border-[#E5E3DC] dark:border-white/10 hover:border-[#2146E8]/30 dark:hover:border-[#3B62FF]/40 transition-all text-left cursor-pointer focus-ring shadow-sm"
+                className="group flex items-center justify-between px-3 py-2 rounded-xl bg-[#F7F6F2] dark:bg-[#111110] hover:bg-white dark:hover:bg-[#252522] border border-[#E5E3DC] dark:border-white/[0.08] hover:border-[#2146E8]/30 dark:hover:border-[#3B62FF]/40 transition-all text-left cursor-pointer focus-ring shadow-sm"
               >
-                <span className="text-xs text-[#101C3B] dark:text-[#F7F6F2] group-hover:text-[#2146E8] dark:group-hover:text-[#A5B4FC] transition-colors font-sans font-medium">
+                <span className="text-xs text-[#101C3B] dark:text-[#F2F0EA] group-hover:text-[#2146E8] dark:group-hover:text-[#A5B4FC] transition-colors font-sans font-medium">
                   {item.label}
                 </span>
                 <ArrowRight
-                  className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8] group-hover:text-[#2146E8] dark:group-hover:text-[#A5B4FC] transition-transform group-hover:translate-x-0.5"
+                  className="w-3.5 h-3.5 text-[#64748B] dark:text-[#A7A49C] group-hover:text-[#2146E8] dark:group-hover:text-[#A5B4FC] transition-transform group-hover:translate-x-0.5"
                   aria-hidden="true"
                 />
               </button>

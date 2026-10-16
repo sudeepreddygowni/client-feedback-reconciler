@@ -91,7 +91,7 @@ function renderInlineTokens(tokens: InlineToken[], keyPrefix: string): React.Rea
     switch (token.type) {
       case "bold":
         return (
-          <strong key={key} className="font-semibold text-[#101C3B] dark:text-[#F7F6F2]">
+          <strong key={key} className="font-semibold text-[#101C3B] dark:text-[#F2F0EA]">
             {token.content}
           </strong>
         );
@@ -99,7 +99,7 @@ function renderInlineTokens(tokens: InlineToken[], keyPrefix: string): React.Rea
         return (
           <code
             key={key}
-            className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#F7F6F2] dark:bg-[#080E20] text-[#101C3B] dark:text-[#F7F6F2] border border-[#E5E3DC] dark:border-white/10"
+            className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#F7F6F2] dark:bg-[#111110] text-[#101C3B] dark:text-[#F2F0EA] border border-[#E5E3DC] dark:border-white/[0.08]"
           >
             {token.content}
           </code>
@@ -289,7 +289,7 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
 
   return (
     <div
-      className={`space-y-2 text-[13px] sm:text-[14px] leading-relaxed text-[#101C3B] dark:text-[#F7F6F2] font-sans break-words ${className}`}
+      className={`space-y-2 text-[13px] sm:text-[14px] leading-relaxed text-[#101C3B] dark:text-[#F2F0EA] font-sans break-words ${className}`}
     >
       {blocks.map((block, index) => {
         const key = `block_${index}`;
@@ -299,15 +299,15 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
             return (
               <div
                 key={key}
-                className="mt-4 mb-2 first:mt-0 pt-2 border-t border-[#E5E3DC] dark:border-white/10 first:border-t-0 first:pt-0"
+                className="mt-4 mb-2 first:mt-0 pt-2 border-t border-[#E5E3DC] dark:border-white/[0.08] first:border-t-0 first:pt-0"
               >
                 <div className="flex items-center gap-2">
                   {block.numberPrefix && (
-                    <span className="text-[10px] font-mono tracking-wider text-[#64748B] dark:text-[#94A3B8] font-medium px-1.5 py-0.5 rounded bg-[#F7F6F2] dark:bg-[#080E20] border border-[#E5E3DC] dark:border-white/10">
+                    <span className="text-[10px] font-mono tracking-wider text-[#64748B] dark:text-[#A7A49C] font-medium px-1.5 py-0.5 rounded bg-[#F7F6F2] dark:bg-[#111110] border border-[#E5E3DC] dark:border-white/[0.08]">
                       {block.numberPrefix}
                     </span>
                   )}
-                  <h4 className="text-xs sm:text-[13px] font-semibold text-[#101C3B] dark:text-[#F7F6F2] uppercase tracking-wider font-sans">
+                  <h4 className="text-xs sm:text-[13px] font-semibold text-[#101C3B] dark:text-[#F2F0EA] uppercase tracking-wider font-sans">
                     {renderInlineTokens(parseInlineTokens(block.text), `${key}_h`)}
                   </h4>
                 </div>
@@ -318,7 +318,7 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
           case "standalone-bold-title": {
             return (
               <div key={key} className="pt-1.5 first:pt-0">
-                <h5 className="text-xs font-semibold text-[#101C3B] dark:text-[#F7F6F2] font-sans tracking-tight">
+                <h5 className="text-xs font-semibold text-[#101C3B] dark:text-[#F2F0EA] font-sans tracking-tight">
                   {renderInlineTokens(parseInlineTokens(block.text), `${key}_sbt`)}
                 </h5>
               </div>
@@ -330,9 +330,9 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
             const isEvidence = /evidence/i.test(block.label);
             const isConflict = /conflict|uncertainty/i.test(block.label);
 
-            let labelColor = "text-[#64748B] dark:text-[#94A3B8]";
-            let borderColor = "border-[#E5E3DC] dark:border-white/10";
-            let bgColor = "bg-[#F7F6F2] dark:bg-[#080E20]/60";
+            let labelColor = "text-[#64748B] dark:text-[#A7A49C]";
+            let borderColor = "border-[#E5E3DC] dark:border-white/[0.08]";
+            let bgColor = "bg-[#F7F6F2] dark:bg-[#1B1B19]";
 
             if (isAction) {
               labelColor = "text-emerald-700 dark:text-emerald-400";
@@ -343,9 +343,9 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
               borderColor = "border-amber-200 dark:border-amber-800/40";
               bgColor = "bg-amber-50 dark:bg-amber-950/20";
             } else if (isEvidence) {
-              labelColor = "text-[#475569] dark:text-[#94A3B8]";
-              borderColor = "border-[#E5E3DC] dark:border-white/10";
-              bgColor = "bg-[#F7F6F2] dark:bg-[#080E20]/60";
+              labelColor = "text-[#475569] dark:text-[#A7A49C]";
+              borderColor = "border-[#E5E3DC] dark:border-white/[0.08]";
+              bgColor = "bg-[#F7F6F2] dark:bg-[#1B1B19]";
             }
 
             return (
@@ -358,7 +358,7 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
                 >
                   {block.label}
                 </span>
-                <div className="text-xs sm:text-[13px] text-[#101C3B] dark:text-[#F7F6F2] leading-relaxed font-sans">
+                <div className="text-xs sm:text-[13px] text-[#101C3B] dark:text-[#F2F0EA] leading-relaxed font-sans">
                   {renderInlineTokens(parseInlineTokens(block.content), `${key}_co`)}
                 </div>
               </div>
@@ -368,10 +368,10 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
           case "numbered-item": {
             return (
               <div key={key} className="flex items-start gap-2.5 my-1.5 pl-0.5">
-                <span className="text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8] font-medium shrink-0 pt-0.5 select-none">
+                <span className="text-[11px] font-mono text-[#64748B] dark:text-[#A7A49C] font-medium shrink-0 pt-0.5 select-none">
                   {block.numberStr}
                 </span>
-                <div className="text-xs sm:text-[13px] leading-relaxed text-[#101C3B] dark:text-[#F7F6F2]">
+                <div className="text-xs sm:text-[13px] leading-relaxed text-[#101C3B] dark:text-[#F2F0EA]">
                   {renderInlineTokens(parseInlineTokens(block.text), `${key}_num`)}
                 </div>
               </div>
@@ -385,7 +385,7 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
                   className="w-1.5 h-1.5 rounded-full bg-[#2146E8] dark:bg-[#3B62FF] shrink-0 mt-2 select-none"
                   aria-hidden="true"
                 />
-                <div className="text-xs sm:text-[13px] leading-relaxed text-[#101C3B] dark:text-[#F7F6F2]">
+                <div className="text-xs sm:text-[13px] leading-relaxed text-[#101C3B] dark:text-[#F2F0EA]">
                   {renderInlineTokens(parseInlineTokens(block.text), `${key}_bul`)}
                 </div>
               </div>
@@ -396,7 +396,7 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
             return (
               <blockquote
                 key={key}
-                className="my-2.5 pl-3 py-1.5 border-l-2 border-[#2146E8] dark:border-[#3B62FF] bg-[#F7F6F2] dark:bg-[#080E20]/60 text-xs sm:text-[13px] text-[#334155] dark:text-zinc-300 italic font-sans rounded-r-lg"
+                className="my-2.5 pl-3 py-1.5 border-l-2 border-[#2146E8] dark:border-[#3B62FF] bg-[#F7F6F2] dark:bg-[#1B1B19] text-xs sm:text-[13px] text-[#334155] dark:text-[#D5D3CC] italic font-sans rounded-r-lg"
               >
                 {renderInlineTokens(parseInlineTokens(block.text), `${key}_q`)}
               </blockquote>
@@ -405,9 +405,9 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
 
           case "code-block": {
             return (
-              <div key={key} className="my-2 rounded-xl bg-[#101C3B] dark:bg-[#080E20] border border-[#2A3B66] dark:border-white/10 overflow-hidden">
+              <div key={key} className="my-2 rounded-xl bg-[#101C3B] dark:bg-[#111110] border border-[#2A3B66] dark:border-white/[0.08] overflow-hidden">
                 {block.language && (
-                  <div className="px-3 py-1 bg-[#0A1226] dark:bg-black/40 border-b border-[#2A3B66] dark:border-white/10 text-[10px] font-mono uppercase tracking-wider text-[#94A3B8]">
+                  <div className="px-3 py-1 bg-[#0A1226] dark:bg-black/40 border-b border-[#2A3B66] dark:border-white/[0.08] text-[10px] font-mono uppercase tracking-wider text-[#A7A49C]">
                     {block.language}
                   </div>
                 )}
@@ -425,7 +425,7 @@ export const CopilotRichText: React.FC<CopilotRichTextProps> = ({
           case "paragraph":
           default: {
             return (
-              <p key={key} className="text-xs sm:text-[13px] leading-relaxed text-[#101C3B] dark:text-[#F7F6F2] my-1">
+              <p key={key} className="text-xs sm:text-[13px] leading-relaxed text-[#101C3B] dark:text-[#F2F0EA] my-1">
                 {renderInlineTokens(parseInlineTokens(block.text), `${key}_p`)}
               </p>
             );

@@ -215,20 +215,20 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
     >
       <div
         ref={modalRef}
-        className="bg-white dark:bg-[#0E172F] border border-[#E5E3DC] dark:border-white/10 rounded-2xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150 flex flex-col max-h-[90vh] text-[#101C3B] dark:text-[#F7F6F2]"
+        className="bg-white dark:bg-[#1B1B19] border border-[#E5E3DC] dark:border-white/[0.08] rounded-2xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150 flex flex-col max-h-[90vh] text-[#101C3B] dark:text-[#F2F0EA]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-[#E5E3DC] dark:border-white/10 pb-4">
+        <div className="flex items-center justify-between border-b border-[#E5E3DC] dark:border-white/[0.08] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#F0EEF9] dark:bg-[#1E3168]/60 border border-[#2146E8]/20 dark:border-[#3B62FF]/30 flex items-center justify-center text-[#2146E8] dark:text-[#90B0FF]">
+            <div className="w-8 h-8 rounded-lg bg-[#F0EEF9] dark:bg-[#252522] border border-[#2146E8]/20 dark:border-[#3B62FF]/30 flex items-center justify-center text-[#2146E8] dark:text-[#90B0FF]">
               <FileText className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
-              <h3 id="export-modal-title" className="text-base sm:text-lg font-bold text-[#101C3B] dark:text-[#F7F6F2]">
+              <h3 id="export-modal-title" className="text-base sm:text-lg font-bold text-[#101C3B] dark:text-[#F2F0EA]">
                 Export Revision Brief &amp; Client Communication
               </h3>
-              <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+              <p className="text-xs text-[#64748B] dark:text-[#A7A49C]">
                 Actionable artifacts formatted for team handoff or client messaging
               </p>
             </div>
@@ -239,21 +239,21 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close export dialog"
-            className="text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2] p-1.5 rounded-lg hover:bg-[#F7F6F2] dark:hover:bg-[#15244C]/50 transition-colors focus-ring"
+            className="text-[#64748B] dark:text-[#A7A49C] hover:text-[#101C3B] dark:hover:text-[#F2F0EA] p-1.5 rounded-lg hover:bg-[#F7F6F2] dark:hover:bg-[#252522] transition-colors focus-ring"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Tab Selection & Top Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E3DC] dark:border-white/10 pb-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-1 bg-[#F7F6F2] dark:bg-[#0A1024] rounded-xl border border-[#E5E3DC] dark:border-white/10 text-xs w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E3DC] dark:border-white/[0.08] pb-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-1 bg-[#F7F6F2] dark:bg-[#111110] rounded-xl border border-[#E5E3DC] dark:border-white/[0.08] text-xs w-full sm:w-auto">
             <button
               onClick={() => setActiveTab("markdown")}
               className={`flex items-center justify-center sm:justify-start gap-2 px-3 py-2 sm:py-1.5 rounded-lg font-semibold transition-all focus-ring min-h-[38px] sm:min-h-0 ${
                 activeTab === "markdown"
-                  ? "bg-white dark:bg-[#15244C] text-[#101C3B] dark:text-[#F7F6F2] shadow-sm border border-[#E5E3DC] dark:border-white/10"
-                  : "text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2]"
+                  ? "bg-white dark:bg-[#252522] text-[#101C3B] dark:text-[#F2F0EA] shadow-sm border border-[#E5E3DC] dark:border-white/[0.08]"
+                  : "text-[#64748B] dark:text-[#A7A49C] hover:text-[#101C3B] dark:hover:text-[#F2F0EA]"
               }`}
             >
               <FileText className="w-3.5 h-3.5" aria-hidden="true" />
@@ -264,8 +264,8 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
               onClick={() => setActiveTab("email")}
               className={`flex items-center justify-center sm:justify-start gap-2 px-3 py-2 sm:py-1.5 rounded-lg font-semibold transition-all focus-ring min-h-[38px] sm:min-h-0 ${
                 activeTab === "email"
-                  ? "bg-white dark:bg-[#15244C] text-[#101C3B] dark:text-[#F7F6F2] shadow-sm border border-[#E5E3DC] dark:border-white/10"
-                  : "text-[#64748B] dark:text-[#94A3B8] hover:text-[#101C3B] dark:hover:text-[#F7F6F2]"
+                  ? "bg-white dark:bg-[#252522] text-[#101C3B] dark:text-[#F2F0EA] shadow-sm border border-[#E5E3DC] dark:border-white/[0.08]"
+                  : "text-[#64748B] dark:text-[#A7A49C] hover:text-[#101C3B] dark:hover:text-[#F2F0EA]"
               }`}
             >
               <Mail className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
@@ -292,10 +292,10 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
               <button
                 type="button"
                 onClick={handleDownload}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-white dark:bg-[#15244C] hover:bg-[#F7F6F2] dark:hover:bg-[#1E3168] text-[#101C3B] dark:text-[#F7F6F2] text-xs font-semibold border border-[#E5E3DC] dark:border-white/10 transition-colors cursor-pointer focus-ring min-h-[40px] sm:min-h-0"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-white dark:bg-[#252522] hover:bg-[#F7F6F2] dark:hover:bg-[#2C2C28] text-[#101C3B] dark:text-[#F2F0EA] text-xs font-semibold border border-[#E5E3DC] dark:border-white/[0.08] transition-colors cursor-pointer focus-ring min-h-[40px] sm:min-h-0"
                 title="Download content as text/markdown file"
               >
-                <Download className="w-3.5 h-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
+                <Download className="w-3.5 h-3.5 text-[#64748B] dark:text-[#A7A49C]" aria-hidden="true" />
                 <span>Download</span>
               </button>
 
@@ -321,8 +321,8 @@ export const ExportBriefModal: React.FC<ExportBriefModalProps> = ({
         </div>
 
         {/* Content Box */}
-        <div className="flex-1 overflow-y-auto bg-[#F7F6F2] dark:bg-[#0A1024] p-4 sm:p-5 rounded-xl border border-[#E5E3DC] dark:border-white/10 focus-ring" tabIndex={0}>
-          <pre className="text-xs font-mono text-[#101C3B] dark:text-[#F7F6F2] whitespace-pre-wrap leading-relaxed select-all">
+        <div className="flex-1 overflow-y-auto bg-[#F7F6F2] dark:bg-[#111110] p-4 sm:p-5 rounded-xl border border-[#E5E3DC] dark:border-white/[0.08] focus-ring" tabIndex={0}>
+          <pre className="text-xs font-mono text-[#101C3B] dark:text-[#F2F0EA] whitespace-pre-wrap leading-relaxed select-all">
             {currentContent}
           </pre>
         </div>

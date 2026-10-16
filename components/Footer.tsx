@@ -34,7 +34,7 @@ export const Footer: React.FC<FooterProps> = ({ className = "" }) => {
 
   return (
     <footer
-      className={`relative bg-[#F7F6F2] dark:bg-[#080E20] border-t border-[#E5E3DC] dark:border-white/10 text-[#101C3B] dark:text-[#F7F6F2] transition-colors duration-200 no-print overflow-hidden ${className}`}
+      className={`relative bg-[#F7F6F2] dark:bg-[#111110] border-t border-[#E5E3DC] dark:border-white/[0.08] text-[#101C3B] dark:text-[#F2F0EA] transition-colors duration-200 no-print overflow-hidden ${className}`}
       role="contentinfo"
       aria-label="Site Footer"
     >
@@ -61,7 +61,7 @@ export const Footer: React.FC<FooterProps> = ({ className = "" }) => {
               </span>
             </div>
 
-            <p className="text-sm sm:text-base text-[#475467] dark:text-[#94A3B8] leading-relaxed font-sans max-w-lg">
+            <p className="text-sm sm:text-base text-[#475467] dark:text-[#A7A49C] leading-relaxed font-sans max-w-lg">
               Turn messy client feedback into an evidence-backed revision brief.
             </p>
 
@@ -81,7 +81,7 @@ export const Footer: React.FC<FooterProps> = ({ className = "" }) => {
                   <li key={item.link}>
                     <Link
                       href={item.link}
-                      className="text-[#475467] dark:text-[#94A3B8] hover:text-[#2146E8] dark:hover:text-[#3B62FF] transition-colors py-0.5 inline-block focus-ring rounded"
+                      className="text-[#475467] dark:text-[#A7A49C] hover:text-[#2146E8] dark:hover:text-[#3B62FF] transition-colors py-0.5 inline-block focus-ring rounded"
                     >
                       {item.label}
                     </Link>
@@ -95,7 +95,7 @@ export const Footer: React.FC<FooterProps> = ({ className = "" }) => {
                 02 // Interactive Engine
               </span>
               <div className="space-y-3">
-                <p className="text-xs text-[#64748B] dark:text-zinc-400 font-sans leading-relaxed">
+                <p className="text-xs text-[#64748B] dark:text-[#A7A49C] font-sans leading-relaxed">
                   Direct access to the 5-stage synthesis workbench.
                 </p>
                 <Link
@@ -112,7 +112,7 @@ export const Footer: React.FC<FooterProps> = ({ className = "" }) => {
         </div>
 
         {/* Monumental Typographic Horizon: Editorial Studio Plinth */}
-        <div className="w-full select-none overflow-hidden py-6 sm:py-8 border-y border-[#E5E3DC] dark:border-white/10 my-4 flex items-center justify-center">
+        <div className="w-full select-none overflow-hidden py-6 sm:py-8 border-y border-[#E5E3DC] dark:border-white/[0.08] my-4 flex items-center justify-center">
           <div
             className="w-full font-display font-extrabold text-[8vw] sm:text-[7vw] lg:text-[6.5vw] xl:text-[6vw] leading-none tracking-[-0.03em] uppercase text-[#101C3B]/[0.10] dark:text-white/[0.08] text-center transition-colors select-none px-4"
             aria-hidden="true"
@@ -122,7 +122,7 @@ export const Footer: React.FC<FooterProps> = ({ className = "" }) => {
         </div>
 
         {/* Bottom Bar: Attribution, Copyright & Back to Top */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs font-mono text-[#64748B] dark:text-[#94A3B8] pt-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs font-mono text-[#64748B] dark:text-[#A7A49C] pt-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-[#101C3B] dark:text-white">
               Built for YIIC 8.0 Scaler Track
@@ -137,7 +137,7 @@ export const Footer: React.FC<FooterProps> = ({ className = "" }) => {
               type="button"
               onClick={handleScrollToTop}
               aria-label="Scroll to top of page"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium text-[#101C3B] dark:text-white bg-white/70 dark:bg-white/10 border border-[#E5E3DC] dark:border-white/10 hover:border-[#2146E8] dark:hover:border-[#3B62FF] transition-all cursor-pointer focus-ring"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium text-[#101C3B] dark:text-white bg-white/70 dark:bg-white/10 border border-[#E5E3DC] dark:border-white/[0.08] hover:border-[#2146E8] dark:hover:border-[#3B62FF] transition-all cursor-pointer focus-ring"
             >
               <ArrowUp className="w-3.5 h-3.5 text-[#2146E8] dark:text-[#3B62FF]" aria-hidden="true" />
               <span>Top</span>
