@@ -82,6 +82,9 @@ const sampleReconciliation: ReconciledFeedback = {
   duplicates: [],
   changedInstructions: [],
   clarifications: [],
+  instructions: [],
+  relationships: [],
+  clientRevisionBriefMarkdown: "# Client Revision Brief\n\n- Hero Headline Update",
 };
 
 describe("Reconcile Agent Architecture & Persistent UI Tests", () => {

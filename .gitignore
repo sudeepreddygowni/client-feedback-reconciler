@@ -37,3 +37,7 @@ scratch/
 frontend-verification/
 *.zip
 
+.vercel
+.env
+.env.*
+!.env.example
