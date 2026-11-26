@@ -140,12 +140,20 @@ describe("React Bits SwipeToast Component Integration", () => {
 });
 
 describe("Toast Provider & Stacking Architecture", () => {
-  test("ToastProvider renders children without visual interference when empty", () => {
+  test("ToastProvider renders children without visual interference when empty and uses brand completion styling", () => {
     const html = ReactDOMServer.renderToStaticMarkup(
       React.createElement(ToastProvider, null, React.createElement("div", { id: "child" }, "Child Content"))
     );
 
     assert.ok(html.includes("Child Content"), "Should render children cleanly");
     assert.ok(!html.includes("swipe-toast"), "No toasts should be rendered when empty");
+
+    const source = require("node:fs").readFileSync(
+      require("node:path").resolve(__dirname, "../lib/toastContext.tsx"),
+      "utf-8"
+    );
+    assert.ok(source.includes("var(--brand-fill"), "Success toast must use brand electric-blue token");
+    assert.ok(source.includes('stroke="#ffffff"'), "Success toast must render crisp white outline check icon");
+    assert.ok(!source.includes("#0b7a4a"), "Success toast must NOT retain decorative green fill");
   });
 });

@@ -117,6 +117,16 @@ export const RequirementItemSchema = z.object({
     return val;
   }, z.array(EvidenceRefSchema).min(1).describe("Direct verbatim quotes proving this requirement exists")),
   sourceInstructionId: z.string().optional(),
+  status: z.preprocess((val) => {
+    if (typeof val !== "string") return undefined;
+    const v = val.toLowerCase().trim();
+    if (v === "blocked_by_conflict" || v === "blocked" || v === "conflicted") return "blocked_by_conflict";
+    if (v === "requires_clarification" || v === "clarification" || v === "ambiguous") return "requires_clarification";
+    if (v === "superseded") return "superseded";
+    if (v === "ready" || v === "actionable" || v === "confirmed") return "ready";
+    return undefined;
+  }, z.enum(["ready", "requires_clarification", "blocked_by_conflict", "superseded"]).optional()),
+  statusReason: z.string().optional(),
 });
 
 /**

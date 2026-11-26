@@ -995,6 +995,43 @@ export async function callGeminiReconciliationStream(
         let buffer = "";
         const decoder = new TextDecoder();
 
+        const processSseLine = (line: string) => {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith("data:")) return;
+          const dataJsonStr = trimmed.slice(5).trim();
+          if (!dataJsonStr || dataJsonStr === "[DONE]") return;
+          try {
+            const data = JSON.parse(dataJsonStr);
+            if (data.usageMetadata) {
+              usageMetadata = {
+                promptTokenCount: typeof data.usageMetadata.promptTokenCount === "number" ? data.usageMetadata.promptTokenCount : undefined,
+                candidatesTokenCount: typeof data.usageMetadata.candidatesTokenCount === "number" ? data.usageMetadata.candidatesTokenCount : undefined,
+                totalTokenCount: typeof data.usageMetadata.totalTokenCount === "number" ? data.usageMetadata.totalTokenCount : undefined,
+              };
+            }
+
+            const parts = data.candidates?.[0]?.content?.parts;
+            const textPart = Array.isArray(parts)
+              ? parts
+                  .filter((p: { thought?: boolean; text?: unknown }) => !p?.thought && typeof p?.text === "string")
+                  .map((p: { text: string }) => p.text)
+                  .join("")
+              : data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+            if (typeof textPart === "string" && textPart.length > 0) {
+              totalText += textPart;
+              chunkCount++;
+              onChunk({
+                text: textPart,
+                chunkIndex: chunkCount,
+                totalChars: totalText.length,
+              });
+            }
+          } catch {
+            // Non-JSON SSE ping/comment - safe to ignore
+          }
+        };
+
         try {
           while (true) {
             if (signal?.aborted) {
@@ -1003,41 +1040,23 @@ export async function callGeminiReconciliationStream(
             }
 
             const { value, done } = await reader.read();
-            if (done) break;
+            if (done) {
+              buffer += decoder.decode();
+              if (buffer.trim()) {
+                for (const line of buffer.split("\n")) {
+                  processSseLine(line);
+                }
+                buffer = "";
+              }
+              break;
+            }
 
             if (value) {
               buffer += decoder.decode(value, { stream: true });
               const lines = buffer.split("\n");
               buffer = lines.pop() || "";
-
               for (const line of lines) {
-                const trimmed = line.trim();
-                if (trimmed.startsWith("data: ")) {
-                  const dataJsonStr = trimmed.slice(6);
-                  try {
-                    const data = JSON.parse(dataJsonStr);
-                    if (data.usageMetadata) {
-                      usageMetadata = {
-                        promptTokenCount: typeof data.usageMetadata.promptTokenCount === "number" ? data.usageMetadata.promptTokenCount : undefined,
-                        candidatesTokenCount: typeof data.usageMetadata.candidatesTokenCount === "number" ? data.usageMetadata.candidatesTokenCount : undefined,
-                        totalTokenCount: typeof data.usageMetadata.totalTokenCount === "number" ? data.usageMetadata.totalTokenCount : undefined,
-                      };
-                    }
-
-                    const textPart = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (typeof textPart === "string" && textPart.length > 0) {
-                      totalText += textPart;
-                      chunkCount++;
-                      onChunk({
-                        text: textPart,
-                        chunkIndex: chunkCount,
-                        totalChars: totalText.length,
-                      });
-                    }
-                  } catch {
-                    // Non-JSON SSE ping/comment - safe to ignore
-                  }
-                }
+                processSseLine(line);
               }
             }
           }

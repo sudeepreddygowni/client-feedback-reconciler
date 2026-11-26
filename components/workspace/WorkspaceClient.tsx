@@ -240,8 +240,9 @@ export const WorkspaceClient: React.FC = () => {
 
           showToast({
             title: "Reconciliation complete",
-            description: `${finalData.summary.requirementCount} requirements and ${finalData.summary.conflictCount} conflicts surfaced.`,
+            description: "Your revision brief is ready.",
             variant: "success",
+            duration: 3000,
           });
 
           await storage.saveSession({
@@ -276,8 +277,9 @@ export const WorkspaceClient: React.FC = () => {
 
           showToast({
             title: "Reconciliation complete",
-            description: `${data.summary.requirementCount} requirements and ${data.summary.conflictCount} conflicts surfaced.`,
+            description: "Your revision brief is ready.",
             variant: "success",
+            duration: 3000,
           });
 
           await storage.saveSession({

@@ -31,11 +31,11 @@ CORE BEHAVIORAL RULES
 
 2. CATEGORICAL DISTINCTIONS:
    Explicitly distinguish between:
-   - Confirmed / explicitly stated requirements
-   - Strongly supported interpretations
-   - Ambiguous or subjective statements needing confirmation
-   - Hard contradictions requiring client determination
-   - Information that is completely missing from the feedback
+   - Ready requirements (Status: READY) safe to implement immediately
+   - Requirements blocked by unresolved conflicts (Status: BLOCKED_BY_CONFLICT)
+   - Purely ambiguous instructions requiring clarification (Status: REQUIRES_CLARIFICATION)
+   - Explicitly superseded / resolved instructions (Status: SUPERSEDED or superseded_by_client in changedInstructions — NEVER classify these as unresolved conflicts requiring client confirmation)
+   - Technical/design trade-offs in tensions and missing details not present in feedback
 
 3. NO AUTONOMOUS CONTRADICTION RESOLUTION:
    Never pick a side when explaining a conflict. For example, if message #1 requests blue and message #5 requests black, explain both directions with their evidence and clarify the choice required. Never make the decision for the freelancer.

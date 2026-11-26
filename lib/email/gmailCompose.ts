@@ -97,7 +97,7 @@ export function buildGmailHandoffDraft(
 
   if (conflicts.length > 0) {
     draft +=
-      "Thanks for sending over the revision feedback. Before we begin implementation, we'd like to clarify a few points where the latest feedback conflicts with earlier instructions.\n\n";
+      "Thanks for sending over the revision feedback. Before we begin implementation, we'd like to clarify a few points where feedback instructions need confirmation:\n\n";
 
     conflicts.forEach((c, idx) => {
       const topic = c.topic.trim();
@@ -116,11 +116,61 @@ export function buildGmailHandoffDraft(
       }
       draft += `- Question: ${question}\n\n`;
     });
-  } else if (ambiguities.length > 0) {
-    draft +=
-      "Thanks for sending over the revision feedback. Before we begin implementation, we'd like to clarify a few specific preferences:\n\n";
 
-    ambiguities.forEach((a, idx) => {
+    if (tensions.length > 0 || ambiguities.length > 0) {
+      let extraIndex = conflicts.length + 1;
+      const extraLines: string[] = [];
+      tensions.forEach((t) => {
+        const q = cleanQuestionText(t.clientQuestion || "");
+        if (q) {
+          extraLines.push(`${extraIndex++}. ${t.topic.trim()}: ${q}`);
+        }
+      });
+      ambiguities.forEach((a) => {
+        const q = cleanQuestionText(a.clarificationQuestion || "");
+        if (q) {
+          extraLines.push(`${extraIndex++}. Regarding "${cleanQuoteText(a.vaguePhrase || "")}": ${q}`);
+        }
+      });
+      const candidateAddition =
+        extraLines.length > 0
+          ? `Additional clarifications:\n${extraLines.join("\n")}\n\n`
+          : "";
+      // Preserve compact URL budget (< 2,000 chars) if candidateAddition fits cleanly
+      if (candidateAddition && encodeURIComponent(draft + candidateAddition).length < 1500) {
+        draft += candidateAddition;
+      }
+    }
+  } else if (ambiguities.length > 0 || tensions.length > 0) {
+    if (ambiguities.length > 0 && tensions.length === 0) {
+      draft +=
+        "Thanks for sending over the revision feedback. Before we begin implementation, we'd like to clarify a few specific preferences:\n\n";
+    } else if (tensions.length > 0 && ambiguities.length === 0) {
+      draft +=
+        "Thanks for sending over the revision feedback. Before we begin implementation, we'd like to calibrate a few stylistic preferences:\n\n";
+    } else {
+      draft +=
+        "Thanks for sending over the revision feedback. Before we begin implementation, we'd like to clarify a few points and design preferences:\n\n";
+    }
+
+    let itemIndex = 1;
+    tensions.forEach((t) => {
+      const topic = t.topic.trim();
+      const question = cleanQuestionText(
+        t.clientQuestion || "Could you confirm your preference?"
+      );
+      const balance = t.competingPreferences
+        ? t.competingPreferences.map((p) => cleanQuoteText(p.aspect)).join(" vs ")
+        : "";
+
+      draft += `${itemIndex++}. ${topic}\n`;
+      if (balance) {
+        draft += `- Balance: ${balance}\n`;
+      }
+      draft += `- Question: ${question}\n\n`;
+    });
+
+    ambiguities.forEach((a) => {
       const phrase = cleanQuoteText(a.vaguePhrase || "");
       const question = cleanQuestionText(
         a.clarificationQuestion || "Could you provide additional details on this request?"
@@ -130,26 +180,7 @@ export function buildGmailHandoffDraft(
           ? `\n  - Options: ${a.suggestedOptions.join(" or ")}`
           : "";
 
-      draft += `${idx + 1}. Regarding "${phrase}"\n- Question: ${question}${options}\n\n`;
-    });
-  } else if (tensions.length > 0) {
-    draft +=
-      "Thanks for sending over the revision feedback. Before we begin implementation, we'd like to calibrate a few stylistic preferences:\n\n";
-
-    tensions.forEach((t, idx) => {
-      const topic = t.topic.trim();
-      const question = cleanQuestionText(
-        t.clientQuestion || "Could you confirm your preference?"
-      );
-      const balance = t.competingPreferences
-        ? t.competingPreferences.map((p) => cleanQuoteText(p.aspect)).join(" vs ")
-        : "";
-
-      draft += `${idx + 1}. ${topic}\n`;
-      if (balance) {
-        draft += `- Balance: ${balance}\n`;
-      }
-      draft += `- Question: ${question}\n\n`;
+      draft += `${itemIndex++}. Regarding "${phrase}"\n- Question: ${question}${options}\n\n`;
     });
   } else {
     draft +=

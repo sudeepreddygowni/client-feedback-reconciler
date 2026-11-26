@@ -178,14 +178,187 @@ export function isTrivialRelativeAdjustment(phrase: string, quote?: string): boo
   return false;
 }
 
+export const EXPLICIT_SUPERSESSION_CUE_REGEX =
+  /\b(scratch(\s+that)?|forget(\s+the|\s+our|\s+my|\s+that)?|instead|replace(\s+the|\s+earlier)?|no\s+longer|abandon(ing)?|pivot(ing)?(\s+100%)?\s+to|drop\s+the\s+earlier|ignore\s+(my\s+)?previous|changed\s+our\s+(mind|direction)|disregard)\b/i;
+
+export function hasExplicitSupersessionCue(text?: string | null): boolean {
+  if (!text) return false;
+  return EXPLICIT_SUPERSESSION_CUE_REGEX.test(text);
+}
+
+function quotesMatchOrOverlap(a?: string | null, b?: string | null): boolean {
+  if (!a || !b) return false;
+  const la = a.trim().toLowerCase();
+  const lb = b.trim().toLowerCase();
+  if (!la || !lb) return false;
+  if (la === lb) return true;
+  const shorter = Math.min(la.length, lb.length);
+  return shorter >= 16 && (la.includes(lb) || lb.includes(la));
+}
+
+function sanitizeAbsoluteWcacClaims(text: string, rawFeedback: string): string {
+  if (!text) return text;
+  const rawLower = rawFeedback.toLowerCase();
+  const hasExplicitHexOrRatio = /#[0-9a-f]{3,8}|\b\d+(\.\d+)?\s*:\s*1\b/i.test(rawLower);
+  if (hasExplicitHexOrRatio) return text;
+  return text
+    .replace(/\b(will\s+fail|fails?|violates?|breaks?|incompatible\s+with)\s+wcag\b/gi, "may constrain WCAG")
+    .replace(/\bis\s+(definitely\s+|confirmed\s+)?inaccessible\b/gi, "may risk insufficient contrast depending on exact color values and typography");
+}
+
+function buildCanonicalRevisionBriefMarkdown(data: ReconciledFeedback): string {
+  const reqs = data.requirements || [];
+  const readyReqs = reqs.filter((r) => (r.status || "ready") === "ready");
+  const blockedReqs = reqs.filter((r) => r.status === "blocked_by_conflict");
+  const clarificationReqs = reqs.filter((r) => r.status === "requires_clarification");
+  const supersededReqs = reqs.filter((r) => r.status === "superseded");
+  const conflicts = data.conflicts || [];
+  const tensions = data.tensions || [];
+  const ambiguities = data.ambiguities || [];
+  const supersededChanges = (data.changedInstructions || []).filter(
+    (c) => c.status === "superseded_by_client"
+  );
+  const duplicates = data.duplicates || [];
+
+  const lines: string[] = [];
+  lines.push("# Client Feedback Reconciliation Brief");
+  lines.push("");
+  lines.push("## Overview");
+  lines.push(`- **Overall Tone:** ${data.summary?.overallTone || "Constructive"}`);
+  lines.push(
+    `- **Summary Counts:** ${data.summary?.totalMessagesAnalyzed || 0} messages · ${readyReqs.length} ready · ${blockedReqs.length} blocked by conflict · ${clarificationReqs.length + ambiguities.length} clarifications/ambiguities · ${supersededChanges.length} explicit supersessions · ${tensions.length} trade-offs · ${duplicates.length} duplicate groups`
+  );
+  lines.push(`- **Key Takeaway:** ${data.summary?.keyTakeaway || "Reconciled client feedback."}`);
+  lines.push("");
+
+  lines.push("## Ready for Implementation");
+  if (readyReqs.length > 0) {
+    readyReqs.forEach((req, idx) => {
+      const evText = req.evidence?.map((e) => `Msg #${e.messageIndex}`).join(", ") || "";
+      lines.push(
+        `${idx + 1}. **${req.title}** (${req.priority} · ${req.complexity.replace("_", " ")}): ${req.description}${evText ? ` (${evText})` : ""}`
+      );
+    });
+  } else {
+    lines.push("_No unconditional implementation tasks ready without prior client confirmation._");
+  }
+  lines.push("");
+
+  lines.push("## Decisions Required");
+  if (conflicts.length > 0) {
+    conflicts.forEach((c, idx) => {
+      lines.push(`${idx + 1}. **${c.topic}** (*${c.conflictType.replace("_", " ")} — unresolved*):`);
+      lines.push(`   - Earlier (Msg #${c.earlierInstruction.messageIndex}): "${c.earlierInstruction.quote}"`);
+      lines.push(`   - Later (Msg #${c.laterInstruction.messageIndex}): "${c.laterInstruction.quote}"`);
+      lines.push(`   - Question: ${c.recommendedQuestion}`);
+    });
+  } else {
+    lines.push("_No unresolved contradictory client decisions required._");
+  }
+  if (blockedReqs.length > 0) {
+    lines.push("");
+    lines.push("**Tasks Blocked Pending Decision:**");
+    blockedReqs.forEach((req) => {
+      const evText = req.evidence?.map((e) => `Msg #${e.messageIndex}`).join(", ") || "";
+      lines.push(`- [BLOCKED] **${req.title}**${evText ? ` (${evText})` : ""}: ${req.statusReason || "Blocked by unresolved contradiction."}`);
+    });
+  }
+  lines.push("");
+
+  lines.push("## Technical Constraints and Trade-offs");
+  if (tensions.length > 0) {
+    tensions.forEach((t, idx) => {
+      lines.push(`${idx + 1}. **${t.topic}**: ${t.editorialGuidance}`);
+      lines.push(`   - Client Calibration Question: ${t.clientQuestion}`);
+    });
+  } else {
+    lines.push("_No conflicting technical or stylistic trade-offs identified._");
+  }
+  lines.push("");
+
+  lines.push("## Clarifications Required");
+  if (ambiguities.length > 0 || clarificationReqs.length > 0) {
+    ambiguities.forEach((a, idx) => {
+      lines.push(`${idx + 1}. **Regarding "${a.vaguePhrase}"** (Msg #${a.messageIndex} — "${a.quote}"): ${a.clarificationQuestion}`);
+    });
+    const coveredAmbiguityQuotes = new Set(ambiguities.map((a) => a.quote.trim().toLowerCase()));
+    clarificationReqs.forEach((req) => {
+      const q = req.evidence?.[0]?.quote || req.description;
+      if (!coveredAmbiguityQuotes.has(q.trim().toLowerCase())) {
+        lines.push(`- **${req.title}** (Msg #${req.evidence?.[0]?.messageIndex || "?"}): ${req.statusReason || "Requires client clarification before implementation."}`);
+      }
+    });
+  } else {
+    lines.push("_No blocking subjective ambiguities require client clarification._");
+  }
+  lines.push("");
+
+  lines.push("## Superseded and Resolved Instructions");
+  if (supersededChanges.length > 0 || supersededReqs.length > 0) {
+    supersededChanges.forEach((chg, idx) => {
+      lines.push(
+        `${idx + 1}. **${chg.topic}** (*resolved by client*): Superseded earlier Msg #${chg.earlier.messageIndex} ("${chg.earlier.quote}") with Msg #${chg.later.messageIndex} ("${chg.later.quote}"). ${chg.evolutionNote}`
+      );
+    });
+    if (supersededChanges.length === 0 && supersededReqs.length > 0) {
+      supersededReqs.forEach((req, idx) => {
+        lines.push(`${idx + 1}. **${req.title}** (*superseded*): ${req.statusReason || req.description}`);
+      });
+    }
+  } else {
+    lines.push("_No earlier instructions were explicitly superseded._");
+  }
+  lines.push("");
+
+  lines.push("## Consolidated Duplicate Requests");
+  if (duplicates.length > 0) {
+    duplicates.forEach((dup) => {
+      const occText = dup.occurrences
+        .map((o) => `Message #${o.messageIndex} ("${o.quote}")`)
+        .join(" ↔ ");
+      lines.push(`- **${dup.consolidatedStatement}** (Maps to ${dup.canonicalRequirementId}): ${occText}`);
+    });
+  } else {
+    lines.push("_No semantic duplicates detected across separate messages._");
+  }
+  lines.push("");
+
+  lines.push("## Source Evidence");
+  if (reqs.length > 0) {
+    reqs.forEach((req) => {
+      const evQuotes = req.evidence
+        ?.map((e) => `Msg #${e.messageIndex}: "${e.quote}"`)
+        .join(" | ");
+      lines.push(`- [${req.status || "ready"}] **${req.title}**: ${evQuotes || req.description}`);
+    });
+  } else {
+    lines.push("_No standalone requirements extracted._");
+  }
+
+  return lines.join("\n");
+}
+
+function isIndirectTechnicalTradeoffConflict(conflict: ConflictItem): boolean {
+  const e = `${conflict.earlierInstruction.statement} ${conflict.earlierInstruction.quote}`.toLowerCase();
+  const l = `${conflict.laterInstruction.statement} ${conflict.laterInstruction.quote}`.toLowerCase();
+  const combined = `${conflict.topic} ${e} ${l}`.toLowerCase();
+  // Never downgrade true mutually exclusive removals or opposing colour/layout values
+  const hasExclusiveNegation = /\b(remove\s+all|disable\s+all|never\s+use|without\s+any|hide\s+vs\s+show)\b/i.test(combined);
+  if (hasExclusiveNegation) return false;
+  // Detect workflow friction/length/usability complaints paired with additive verification/security steps
+  const hasFrictionGoal = /\b(too\s+long|clunky|friction|streamline|faster\s+checkout|usability|speed)\b/i.test(combined);
+  const hasAdditiveConstraint = /\b(verification|survey|mandatory\s+\d+[-\s]step|security|compliance|audit|onboarding\s+steps)\b/i.test(combined);
+  return hasFrictionGoal && hasAdditiveConstraint;
+}
+
 /**
  * Deterministic post-processing layer to enforce architectural invariants:
- * 1. Mutual exclusivity between DUPLICATE and CONTRADICTS.
- * 2. Migrating stylistic tensions from conflicts into tensions.
- * 3. Enforcing duplicate occurrences >= 2.
- * 4. Grounding check on ambiguity options (forbids manufactured binary choices).
- * 5. Neutral language enforcement.
- * 6. Accurate summary count synchronization.
+ * 1. Mutual exclusivity between DUPLICATE, CONTRADICTS, and EXPLICIT SUPERSESSION.
+ * 2. Migrating stylistic tensions from conflicts into tensions & enforcing conditional accessibility phrasing.
+ * 3. Ensuring explicit superseded_by_client items NEVER pollute unresolved conflicts/clarifications.
+ * 4. Deriving strict requirement readiness statuses ("ready" | "blocked_by_conflict" | "requires_clarification" | "superseded").
+ * 5. Enforcing duplicate occurrences >= 2, ambiguity grounding, and neutral language.
+ * 6. Generating canonical Markdown brief and synchronized summary counts.
  */
 export function normalizeReconciliation(
   data: ReconciledFeedback,
@@ -194,13 +367,63 @@ export function normalizeReconciliation(
   // Clone to avoid in-place mutations
   const result: ReconciledFeedback = JSON.parse(JSON.stringify(data));
 
-  // 1. Separate Stylistic Tensions from Hard Conflicts
+  // Pre-collect explicit supersessions (superseded_by_client backed by replacement cue or explicit client directive)
+  const explicitSupersessions = (result.changedInstructions || []).filter(
+    (chg) => chg.status === "superseded_by_client"
+  );
+
+  // 1. Separate Stylistic Tensions and Resolved Supersessions from Unresolved Hard Conflicts
   const normalizedConflicts: ConflictItem[] = [];
   const rawTensions: TensionItem[] = [...(result.tensions || [])];
 
   for (const conflict of result.conflicts || []) {
-    // If the conflict was categorized as stylistic_tension, migrate it to tensions
-    if (conflict.conflictType === "stylistic_tension") {
+    // Check if this conflict is actually an already-resolved explicit supersession
+    const matchesExplicitSupersession =
+      explicitSupersessions.some(
+        (chg) =>
+          (quotesMatchOrOverlap(chg.earlier.quote, conflict.earlierInstruction.quote) &&
+            quotesMatchOrOverlap(chg.later.quote, conflict.laterInstruction.quote)) ||
+          (chg.earlier.messageIndex === conflict.earlierInstruction.messageIndex &&
+            chg.later.messageIndex === conflict.laterInstruction.messageIndex &&
+            hasExplicitSupersessionCue(conflict.laterInstruction.quote))
+      ) ||
+      (conflict.conflictType === "temporal_change" &&
+        hasExplicitSupersessionCue(conflict.laterInstruction.quote));
+
+    if (matchesExplicitSupersession) {
+      // Ensure it is preserved cleanly in changedInstructions as superseded_by_client (and excluded from unresolved conflicts)
+      const alreadyTracked = (result.changedInstructions || []).some(
+        (chg) =>
+          chg.earlier.messageIndex === conflict.earlierInstruction.messageIndex &&
+          chg.later.messageIndex === conflict.laterInstruction.messageIndex &&
+          quotesMatchOrOverlap(chg.earlier.quote, conflict.earlierInstruction.quote)
+      );
+      if (!alreadyTracked) {
+        result.changedInstructions = [
+          ...(result.changedInstructions || []),
+          {
+            id: `chg-${(result.changedInstructions || []).length + 1}`,
+            topic: conflict.topic,
+            earlier: {
+              instructionId: conflict.earlierInstruction.instructionId,
+              messageIndex: conflict.earlierInstruction.messageIndex,
+              quote: conflict.earlierInstruction.quote,
+            },
+            later: {
+              instructionId: conflict.laterInstruction.instructionId,
+              messageIndex: conflict.laterInstruction.messageIndex,
+              quote: conflict.laterInstruction.quote,
+            },
+            evolutionNote: "Client explicitly replaced the earlier instruction in a subsequent message.",
+            status: "superseded_by_client",
+          },
+        ];
+      }
+      continue;
+    }
+
+    // If the conflict was categorized as stylistic_tension or indirect workflow/technical trade-off, migrate to tensions
+    if (conflict.conflictType === "stylistic_tension" || isIndirectTechnicalTradeoffConflict(conflict)) {
       const tensionId = `ten-${rawTensions.length + 1}`;
       rawTensions.push({
         id: tensionId,
@@ -221,7 +444,7 @@ export function normalizeReconciliation(
         clientQuestion: neutralizeQuestion(conflict.recommendedQuestion, conflict.topic),
       });
     } else {
-      // Retain as hard contradiction with neutral question
+      // Retain as unresolved contradiction with neutral question
       normalizedConflicts.push({
         ...conflict,
         recommendedQuestion: neutralizeQuestion(conflict.recommendedQuestion, conflict.topic),
@@ -229,12 +452,16 @@ export function normalizeReconciliation(
     }
   }
 
-  // 1b. Sanitize Tensions for Grounding (TEST 007 & TEST 008 fix)
-  // Ensure tension clarification questions and editorial guidance NEVER introduce
-  // ungrounded implementation concepts (e.g. grids, padding, vertical stacking, visual hierarchy, card vibrancy)
+  // Re-evaluate updated changedInstructions list
+  const finalChangedInstructions = [...(result.changedInstructions || [])];
+  const resolvedSupersessions = finalChangedInstructions.filter(
+    (chg) => chg.status === "superseded_by_client"
+  );
+
+  // 1b. Sanitize Tensions for Grounding & conditional WCAG phrasing
   const normalizedTensions: TensionItem[] = rawTensions.map((t) => {
     let question = neutralizeQuestion(t.clientQuestion, t.topic);
-    let guidance = t.editorialGuidance;
+    let guidance = sanitizeAbsoluteWcacClaims(t.editorialGuidance, rawFeedback);
 
     const ungroundedInQuestion = getUngroundedImplementationTerms(question, rawFeedback);
     const ungroundedInGuidance = getUngroundedImplementationTerms(guidance, rawFeedback);
@@ -248,7 +475,6 @@ export function normalizeReconciliation(
       topic = `${aspect1} vs ${aspect2}`;
     }
 
-    // If question introduces ungrounded implementation jargon or asks synthetic technical choices
     if (
       ungroundedInQuestion.length > 0 ||
       /do you prefer we focus on|which implementation method|preferred method|tighter|vertical stacking|generous padding|dense grid|tight grid/i.test(question)
@@ -256,7 +482,6 @@ export function normalizeReconciliation(
       question = `The client wants to balance ${aspect1.toLowerCase()} with ${aspect2.toLowerCase()}. Could you share a visual reference or example showing the balance you want?`;
     }
 
-    // If editorial guidance asserts ungrounded technical specifications
     if (ungroundedInGuidance.length > 0) {
       guidance = `The client wants ${aspect1.toLowerCase()} while keeping ${aspect2.toLowerCase()}. Both preferences are valid design goals to be balanced without prioritizing one over the other.`;
     }
@@ -269,13 +494,16 @@ export function normalizeReconciliation(
     };
   });
 
-  // 1c. Ensure temporal changes (superseded instructions) are surfaced in conflicts as temporal_change
-  // This guarantees zero silent resolution when client changes direction mid-stream.
-  for (const chg of result.changedInstructions || []) {
+  // 1c. Only promote UNRESOLVED / pending_confirmation temporal changes into conflicts.
+  // Explicit superseded_by_client changes MUST NOT become blocking unresolved conflicts!
+  for (const chg of finalChangedInstructions) {
+    if (chg.status === "superseded_by_client") continue;
+    if (hasExplicitSupersessionCue(chg.later.quote)) continue;
+
     const isAlreadyRepresented = normalizedConflicts.some(
       (c) =>
-        c.earlierInstruction.quote.trim().toLowerCase() === chg.earlier.quote.trim().toLowerCase() ||
-        c.laterInstruction.quote.trim().toLowerCase() === chg.later.quote.trim().toLowerCase()
+        quotesMatchOrOverlap(c.earlierInstruction.quote, chg.earlier.quote) ||
+        quotesMatchOrOverlap(c.laterInstruction.quote, chg.later.quote)
     );
 
     if (!isAlreadyRepresented) {
@@ -299,6 +527,21 @@ export function normalizeReconciliation(
         recommendedQuestion: `Could you confirm if you would like to proceed with the updated direction ("${chg.later.quote}") over the earlier direction ("${chg.earlier.quote}")?`,
       });
     }
+  }
+
+  // Synchronize superseded status back onto instructions
+  if (result.instructions && result.instructions.length > 0 && resolvedSupersessions.length > 0) {
+    result.instructions = result.instructions.map((ins) => {
+      const isSupersededClause = resolvedSupersessions.some(
+        (chg) =>
+          (ins.id && chg.earlier.instructionId && ins.id === chg.earlier.instructionId) ||
+          (ins.messageIndex === chg.earlier.messageIndex &&
+            (quotesMatchOrOverlap(ins.quote, chg.earlier.quote) ||
+              quotesMatchOrOverlap(ins.normalizedIntent, chg.topic)) &&
+            !quotesMatchOrOverlap(ins.quote, chg.later.quote))
+      );
+      return isSupersededClause ? { ...ins, status: "superseded" as const } : ins;
+    });
   }
 
   // 2. Normalize Duplicates: Must have >= 2 occurrences
@@ -392,8 +635,17 @@ export function normalizeReconciliation(
   }
 
   for (const ins of result.instructions || []) {
-    // Skip explicitly superseded instructions (they are handled in conflicts/changedInstructions)
-    if (ins.status === "superseded") continue;
+    // Skip explicitly superseded instructions (they are preserved in changedInstructions)
+    const isSupersededInstruction =
+      ins.status === "superseded" ||
+      resolvedSupersessions.some(
+        (chg) =>
+          (ins.id && chg.earlier.instructionId && ins.id === chg.earlier.instructionId) ||
+          (ins.messageIndex === chg.earlier.messageIndex &&
+            quotesMatchOrOverlap(ins.quote, chg.earlier.quote) &&
+            !quotesMatchOrOverlap(ins.quote, chg.later.quote))
+      );
+    if (isSupersededInstruction) continue;
     // Skip subordinate duplicate occurrences
     if (duplicateSubordinateIndices.has(ins.messageIndex)) continue;
 
@@ -404,7 +656,6 @@ export function normalizeReconciliation(
       );
 
     if (!isCovered) {
-      // Restore missing atomic requirement
       normalizedRequirements.push({
         id: `req-${ins.id || `ins-${ins.messageIndex}`}`,
         title: ins.normalizedIntent.charAt(0).toUpperCase() + ins.normalizedIntent.slice(1),
@@ -425,7 +676,6 @@ export function normalizeReconciliation(
   }
 
   // 3d. Preserve Temporal Refinement in Conflicts (TEST 012 fix)
-  // Do NOT flatten "large but not overwhelming" into a crude "compact vs large" binary.
   for (const c of normalizedConflicts) {
     if (c.conflictType === "temporal_change") {
       const laterQuote = c.laterInstruction.quote;
@@ -435,8 +685,7 @@ export function normalizeReconciliation(
     }
   }
 
-  // 4. Grounding Check for Ambiguities (FAIL 006 & TEST 008 fix)
-  // Filter out trivial relative adjustments (TEST 008 fix) so they do NOT become ambiguities or spurious questions
+  // 4. Grounding Check for Ambiguities
   const actionableAmbiguities = (result.ambiguities || []).filter((amb) => {
     return !isTrivialRelativeAdjustment(amb.vaguePhrase, amb.quote);
   });
@@ -453,16 +702,21 @@ export function normalizeReconciliation(
 
     const ungroundedInAmb = getUngroundedImplementationTerms(finalQuestion, rawFeedback);
 
-    // If question asks for implementation method when client didn't specify HOW, re-ground it (TEST 008 fix)
     if (
       ungroundedInAmb.length > 0 ||
       finalQuestion.toLowerCase().includes("preferred method for") ||
       finalQuestion.toLowerCase().includes("which implementation method") ||
       !areOptionsGrounded
     ) {
-      if (strategy === "GROUNDED_BINARY" || strategy === "GROUNDED_CHOICE" || options.length > 0 || finalQuestion.toLowerCase().includes("method") || ungroundedInAmb.length > 0) {
+      if (
+        strategy === "GROUNDED_BINARY" ||
+        strategy === "GROUNDED_CHOICE" ||
+        options.length > 0 ||
+        finalQuestion.toLowerCase().includes("method") ||
+        ungroundedInAmb.length > 0
+      ) {
         strategy = "REFERENCE_REQUEST";
-        finalOptions = []; // Clear synthetic ungrounded options
+        finalOptions = [];
         finalQuestion = `Could you share 1-2 visual examples or reference links showing what you mean by "${amb.vaguePhrase}"?`;
       }
     }
@@ -475,7 +729,104 @@ export function normalizeReconciliation(
     };
   });
 
-  // 5. Build Unified Clarifications Array
+  // 4b. Derive Deterministic Requirement Readiness Statuses ("ready" | "blocked_by_conflict" | "requires_clarification" | "superseded")
+  const readinessRequirements = normalizedRequirements.map((req) => {
+    const evQuotes = req.evidence?.map((e) => e.quote) || [];
+    const evIndices = new Set(req.evidence?.map((e) => e.messageIndex) || []);
+
+    // Check if explicitly superseded (partial-clause aware)
+    const matchedSuperseded = resolvedSupersessions.find((chg) => {
+      const mentionsEarlierIdx = evIndices.has(chg.earlier.messageIndex);
+      const mentionsLaterIdx = evIndices.has(chg.later.messageIndex);
+      if (mentionsLaterIdx) return false; // Replacement directive stays active
+      if (!mentionsEarlierIdx) return false;
+      const matchesEarlierQuote = evQuotes.some((q) => quotesMatchOrOverlap(q, chg.earlier.quote));
+      if (req.evidence?.some((e) => quotesMatchOrOverlap(e.quote, chg.earlier.quote))) {
+        // Ensure partial surviving clause in same message isn't mistakenly flagged as superseded
+        const matchesActiveInstructionInSameMsg = (result.instructions || []).some(
+          (ins) =>
+            ins.messageIndex === chg.earlier.messageIndex &&
+            ins.status !== "superseded" &&
+            (quotesMatchOrOverlap(ins.normalizedIntent, req.title) || quotesMatchOrOverlap(ins.quote, req.description))
+        );
+        return matchesEarlierQuote && !matchesActiveInstructionInSameMsg;
+      }
+      return false;
+    });
+
+    const sourceIns = req.sourceInstructionId
+      ? (result.instructions || []).find((ins) => ins.id === req.sourceInstructionId)
+      : undefined;
+
+    if (matchedSuperseded || sourceIns?.status === "superseded" || req.status === "superseded") {
+      return {
+        ...req,
+        status: "superseded" as const,
+        statusReason: matchedSuperseded
+          ? `Superseded by Msg #${matchedSuperseded.later.messageIndex} (${matchedSuperseded.topic})`
+          : req.statusReason || "Explicitly superseded by subsequent client direction.",
+      };
+    }
+
+    // Check if blocked by an unresolved conflict
+    const blockingConflict = normalizedConflicts.find((c) => {
+      const earlierMatch =
+        (req.sourceInstructionId && req.sourceInstructionId === c.earlierInstruction.instructionId) ||
+        (evIndices.has(c.earlierInstruction.messageIndex) &&
+          evQuotes.some((q) => quotesMatchOrOverlap(q, c.earlierInstruction.quote)));
+      const laterMatch =
+        (req.sourceInstructionId && req.sourceInstructionId === c.laterInstruction.instructionId) ||
+        (evIndices.has(c.laterInstruction.messageIndex) &&
+          evQuotes.some((q) => quotesMatchOrOverlap(q, c.laterInstruction.quote)));
+      return Boolean(earlierMatch || laterMatch);
+    });
+
+    if (blockingConflict || req.status === "blocked_by_conflict") {
+      return {
+        ...req,
+        status: "blocked_by_conflict" as const,
+        statusReason: blockingConflict
+          ? `Blocked by unresolved conflict (${blockingConflict.topic}): client decision required.`
+          : req.statusReason || "Blocked by unresolved contradiction.",
+      };
+    }
+
+    // Check if purely ambiguous instruction (e.g., "Make it pop more")
+    const matchingAmbiguity = normalizedAmbiguities.find(
+      (a) =>
+        (req.sourceInstructionId && req.sourceInstructionId === a.sourceInstructionId) ||
+        (evIndices.has(a.messageIndex) && evQuotes.some((q) => quotesMatchOrOverlap(q, a.quote)))
+    );
+
+    const isPureAmbiguity =
+      req.status === "requires_clarification" ||
+      sourceIns?.status === "ambiguous" ||
+      Boolean(
+        matchingAmbiguity &&
+          req.evidence.length === 1 &&
+          quotesMatchOrOverlap(req.evidence[0].quote, matchingAmbiguity.quote) &&
+          /\b(make\s+it\s+pop|feel\s+premium|something\s+innovative|more\s+engaging)\b/i.test(
+            `${req.evidence[0].quote} ${req.title}`
+          )
+      );
+
+    if (isPureAmbiguity) {
+      return {
+        ...req,
+        status: "requires_clarification" as const,
+        statusReason: matchingAmbiguity
+          ? `Clarification required (${matchingAmbiguity.vaguePhrase}): ${matchingAmbiguity.clarificationQuestion}`
+          : req.statusReason || "Purely ambiguous instruction requiring client clarification.",
+      };
+    }
+
+    return {
+      ...req,
+      status: "ready" as const,
+    };
+  });
+
+  // 5. Build Unified Clarifications Array (strictly from unresolved conflicts, valid tensions, and genuine ambiguities)
   const clarifications: ClarificationItem[] = [];
   let clrIndex = 1;
 
@@ -490,7 +841,6 @@ export function normalizeReconciliation(
     });
   }
 
-  // Retain only valid tensions with >= 2 competing preferences
   const validTensions = normalizedTensions.filter(
     (t) => t.competingPreferences && t.competingPreferences.length >= 2
   );
@@ -518,81 +868,7 @@ export function normalizeReconciliation(
     });
   }
 
-  // 5b. Update Revision Brief Markdown (TEST 005, 007, 008 fixes)
-  let briefMarkdown = result.clientRevisionBriefMarkdown || "# Client Revision Brief\n\n";
-
-  // Sanitize ungrounded implementation terms from markdown brief
-  const briefUngrounded = getUngroundedImplementationTerms(briefMarkdown, rawFeedback);
-  if (briefUngrounded.length > 0) {
-    briefMarkdown = briefMarkdown
-      .replace(/requires\s+careful\s+use\s+of\s+structured\s+grids\s+and\s+strategic\s+negative\s+space\.?/gi, "requires balancing density with spaciousness.")
-      .replace(/requires\s+careful\s+attention\s+to\s+breathing\s+room\s+and\s+component\s+padding\.?/gi, "requires balancing density with spaciousness.")
-      .replace(/focus\s+on\s+tighter\s+vertical\s+stacking\s+with\s+generous\s+padding[^.?\n]*[.?]/gi, "share a visual reference or example showing the balance you want.")
-      .replace(/\b(structured\s+)?grids?\b/gi, "layout structure")
-      .replace(/\bstrategic\s+negative\s+space\b/gi, "spacious feel")
-      .replace(/\bnegative\s+space\b/gi, "spacing")
-      .replace(/\bwhite\s*space\b/gi, "openness")
-      .replace(/\b(component\s+|generous\s+)?paddings?\b/gi, "spacing")
-      .replace(/\bvertical\s+stacking\b/gi, "layout arrangement")
-      .replace(/\bbreathing\s+room\b/gi, "openness")
-      .replace(/\bvisual\s+hierarchy\b/gi, "visual balance")
-      .replace(/\bcard\s+vibrancy\b/gi, "energetic cards")
-      .replace(/\banchoring\s+them\s+within\s+a\s+structured,\s+clean,\s+and\s+professional\s+overall\s+layout/gi, "keeping the interface calm and professional");
-  }
-
-  // Synchronize Design Tensions in brief markdown
-  if (validTensions.length > 0) {
-    const tensionSectionRegex = /(##\s+(?:Design\s+Tensions|Stylistic\s+Tensions|Tensions)[\s\S]*?)(?=\n##\s+|$)/i;
-    let newTensionSection = "## Design Tensions\n";
-    validTensions.forEach((t) => {
-      newTensionSection += `- **${t.topic}:** ${t.editorialGuidance}\n`;
-    });
-    if (tensionSectionRegex.test(briefMarkdown)) {
-      briefMarkdown = briefMarkdown.replace(tensionSectionRegex, newTensionSection);
-    }
-  }
-
-  // Synchronize Actionable Requirements in brief markdown to ensure no atomic requirement is missing (TEST 007 fix)
-  if (normalizedRequirements.length > 0) {
-    const reqSectionHeaderRegex = /(##\s+(?:Active\s+Requirements|Actionable\s+Requirements|Key\s+Requirements|Requirements)[\s\S]*?)(?=\n##\s+|$)/i;
-    let newReqSection = "## Actionable Requirements\n";
-    normalizedRequirements.forEach((req, idx) => {
-      const evText = req.evidence?.map((e) => `Msg #${e.messageIndex}`).join(", ") || "";
-      newReqSection += `${idx + 1}. **${req.title}**: ${req.description}${evText ? ` (${evText})` : ""}\n`;
-    });
-
-    if (reqSectionHeaderRegex.test(briefMarkdown)) {
-      briefMarkdown = briefMarkdown.replace(reqSectionHeaderRegex, newReqSection);
-    } else {
-      briefMarkdown = `${briefMarkdown}\n\n${newReqSection}`;
-    }
-  }
-
-  // Synchronize Questions in brief markdown (TEST 008 fix: no spurious questions for trivial relative adjustments)
-  const qSectionRegex = /(##\s+(?:Questions\s+for\s+Client\s+Decision|Questions\s+for\s+Client|Clarification\s+Questions|Clarifications)[\s\S]*?)(?=\n##\s+|$)/i;
-  if (qSectionRegex.test(briefMarkdown)) {
-    let newQSection = "## Questions for Client Decision\n";
-    if (clarifications.length > 0) {
-      clarifications.forEach((clr, idx) => {
-        newQSection += `${idx + 1}. **${clr.topic}**: ${clr.question}\n`;
-      });
-    } else {
-      newQSection += "_No unresolved client decisions or blocking clarifications required._\n";
-    }
-    briefMarkdown = briefMarkdown.replace(qSectionRegex, newQSection);
-  }
-
-  // Expose duplicate evidence in brief markdown (TEST 005 fix)
-  if (deconflictedDuplicates.length > 0 && !briefMarkdown.includes("Consolidated Repeated Requests") && !briefMarkdown.includes("Consolidated Duplicate")) {
-    let dupSection = "\n\n## Consolidated Duplicate Requests\n";
-    deconflictedDuplicates.forEach((dup) => {
-      const occText = dup.occurrences.map((o) => `Message #${o.messageIndex} ("${o.quote}")`).join(" ↔ ");
-      dupSection += `- **${dup.consolidatedStatement}** (Maps to ${dup.canonicalRequirementId}): ${occText}\n`;
-    });
-    briefMarkdown += dupSection;
-  }
-
-  // 6. Recalculate Summary Counts
+  // 6. Synchronize Summary Counts and Canonical Markdown Brief
   if (!result.summary) {
     result.summary = {
       overallTone: "Constructive",
@@ -610,16 +886,18 @@ export function normalizeReconciliation(
   result.tensions = validTensions;
   result.duplicates = deconflictedDuplicates;
   result.ambiguities = normalizedAmbiguities;
-  result.requirements = normalizedRequirements;
+  result.requirements = readinessRequirements;
+  result.changedInstructions = finalChangedInstructions;
   result.relationships = relationships;
   result.clarifications = clarifications;
-  result.clientRevisionBriefMarkdown = briefMarkdown;
 
   result.summary.conflictCount = normalizedConflicts.length;
   result.summary.tensionCount = validTensions.length;
   result.summary.duplicateCount = deconflictedDuplicates.length;
   result.summary.ambiguityCount = normalizedAmbiguities.length;
-  result.summary.requirementCount = normalizedRequirements.length;
+  result.summary.requirementCount = readinessRequirements.length;
+
+  result.clientRevisionBriefMarkdown = buildCanonicalRevisionBriefMarkdown(result);
 
   return result;
 }

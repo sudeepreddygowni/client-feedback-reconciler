@@ -62,8 +62,12 @@ export function serializeReconciliationContext(context: CopilotReconciliationCon
       const evidenceStr = req.evidence
         ?.map((e) => `Msg #${e.messageIndex}: "${sanitizeContextField(e.quote)}"`)
         .join("; ") || "No explicit quote recorded";
+      const statusLabel = (req.status || "ready").toUpperCase();
       parts.push(`[${req.id.toUpperCase()}] ${sanitizeContextField(req.title)}`);
-      parts.push(`  Category: ${req.category} | Priority: ${req.priority} | Complexity: ${req.complexity}`);
+      parts.push(`  Status: ${statusLabel} | Category: ${req.category} | Priority: ${req.priority} | Complexity: ${req.complexity}`);
+      if (req.statusReason) {
+        parts.push(`  Status Note: ${sanitizeContextField(req.statusReason)}`);
+      }
       parts.push(`  Description: ${sanitizeContextField(req.description)}`);
       parts.push(`  Evidence: ${evidenceStr}`);
     }
@@ -134,9 +138,13 @@ export function serializeReconciliationContext(context: CopilotReconciliationCon
 
   // 8. Changed Instructions Section
   if (context.changedInstructions && context.changedInstructions.length > 0) {
-    parts.push(`--- TEMPORAL EVOLUTION / CHANGED INSTRUCTIONS (${context.changedInstructions.length}) ---`);
+    parts.push(`--- SUPERSEDED & RESOLVED INSTRUCTIONS (${context.changedInstructions.length}) ---`);
     for (const chg of context.changedInstructions) {
-      parts.push(`[${chg.id.toUpperCase()}] Topic: ${sanitizeContextField(chg.topic)} (Status: ${chg.status})`);
+      const resolutionNote =
+        chg.status === "superseded_by_client"
+          ? "RESOLVED BY CLIENT — DO NOT TREAT AS UNRESOLVED CONFLICT"
+          : "PENDING CONFIRMATION";
+      parts.push(`[${chg.id.toUpperCase()}] Topic: ${sanitizeContextField(chg.topic)} (Status: ${chg.status} | ${resolutionNote})`);
       parts.push(`  Earlier (Msg #${chg.earlier.messageIndex}): "${sanitizeContextField(chg.earlier.quote)}"`);
       parts.push(`  Later (Msg #${chg.later.messageIndex}): "${sanitizeContextField(chg.later.quote)}"`);
       parts.push(`  Evolution Note: ${sanitizeContextField(chg.evolutionNote)}`);

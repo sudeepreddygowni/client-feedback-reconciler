@@ -66,6 +66,9 @@ export const WorkspaceResults: React.FC<WorkspaceResultsProps> = ({
     "all" | "quick_fix" | "moderate" | "major_rework"
   >("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "ready" | "blocked_by_conflict" | "requires_clarification" | "superseded"
+  >("all");
 
   const [evidenceState, setEvidenceState] = useState<{
     isOpen: boolean;
@@ -100,12 +103,17 @@ export const WorkspaceResults: React.FC<WorkspaceResultsProps> = ({
       if (priorityFilter !== "all" && req.priority !== priorityFilter) return false;
       if (complexityFilter !== "all" && req.complexity !== complexityFilter) return false;
       if (categoryFilter !== "all" && req.category !== categoryFilter) return false;
+      const reqStatus = req.status || "ready";
+      if (statusFilter !== "all" && reqStatus !== statusFilter) return false;
       return true;
     });
-  }, [requirements, priorityFilter, complexityFilter, categoryFilter]);
+  }, [requirements, priorityFilter, complexityFilter, categoryFilter, statusFilter]);
 
   const hasActiveFilters =
-    priorityFilter !== "all" || complexityFilter !== "all" || categoryFilter !== "all";
+    priorityFilter !== "all" ||
+    complexityFilter !== "all" ||
+    categoryFilter !== "all" ||
+    statusFilter !== "all";
 
   const tabs: { id: ResultTabId; label: string; count?: number }[] = [
     { id: "reqs", label: "Requirements", count: requirements.length },
@@ -305,6 +313,29 @@ export const WorkspaceResults: React.FC<WorkspaceResultsProps> = ({
                     </button>
                   ))}
 
+                {(["all", "ready", "blocked_by_conflict", "requires_clarification", "superseded"] as const).map(
+                  (st) => {
+                    const labelMap = {
+                      all: "All readiness",
+                      ready: "ready",
+                      blocked_by_conflict: "blocked",
+                      requires_clarification: "clarification",
+                      superseded: "superseded",
+                    };
+                    return (
+                      <button
+                        key={st}
+                        type="button"
+                        className="chip"
+                        aria-pressed={statusFilter === st}
+                        onClick={() => setStatusFilter(st)}
+                      >
+                        {labelMap[st]}
+                      </button>
+                    );
+                  }
+                )}
+
                 {hasActiveFilters && (
                   <button
                     type="button"
@@ -313,6 +344,7 @@ export const WorkspaceResults: React.FC<WorkspaceResultsProps> = ({
                       setPriorityFilter("all");
                       setComplexityFilter("all");
                       setCategoryFilter("all");
+                      setStatusFilter("all");
                     }}
                   >
                     Clear filters
@@ -345,10 +377,28 @@ export const WorkspaceResults: React.FC<WorkspaceResultsProps> = ({
                 ...(linkedDup ? linkedDup.occurrences.map((o) => o.messageIndex) : []),
               ];
 
+              const reqStatus = req.status || "ready";
+              const statusTagClass =
+                reqStatus === "blocked_by_conflict"
+                  ? "t-con"
+                  : reqStatus === "requires_clarification"
+                  ? "t-amb"
+                  : reqStatus === "superseded"
+                  ? "t-sup"
+                  : "t-ok";
+              const statusLabel =
+                reqStatus === "blocked_by_conflict"
+                  ? "blocked by conflict"
+                  : reqStatus === "requires_clarification"
+                  ? "requires clarification"
+                  : reqStatus === "superseded"
+                  ? "superseded"
+                  : "ready";
+
               return (
                 <div key={req.id} className="card">
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                    <span className="tag t-ok">requirement</span>
+                    <span className={`tag ${statusTagClass}`}>{statusLabel}</span>
                     <span className="mono mut">
                       {req.category} &middot; {req.priority} &middot;{" "}
                       {COMPLEXITY_LABELS[req.complexity]}
@@ -358,6 +408,12 @@ export const WorkspaceResults: React.FC<WorkspaceResultsProps> = ({
                   <p className="mut" style={{ marginBottom: 10 }}>
                     {req.description}
                   </p>
+                  {reqStatus !== "ready" && req.statusReason && (
+                    <div className="ask" style={{ marginBottom: 10 }}>
+                      <span className="qs">{statusLabel}</span>
+                      {req.statusReason}
+                    </div>
+                  )}
 
                   {linkedDup && linkedDup.occurrences.length > 1 && (
                     <p className="mono mut" style={{ marginBottom: 8 }}>
