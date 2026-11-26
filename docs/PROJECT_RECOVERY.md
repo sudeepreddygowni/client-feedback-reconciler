@@ -59,7 +59,14 @@ The backend ([`lib/env.ts`](../lib/env.ts)) reads **server-side** environment va
 - `GEMINI_API_KEY_2` through `GEMINI_API_KEY_5` — Optional failover Gemini keys in sequential pool
 - `GEMINI_MODEL` — Default model identifier (defaults to `gemini-flash-lite-latest` in [`lib/models.ts`](../lib/models.ts))
 
-> **Note**: Variables stored as `Secret` in Vercel Production cannot be decrypted via `vercel env pull`. Keep copies in your password/secret manager and set them securely in `.env.local` (for local development) and Vercel Project Settings → Environment Variables (`Development`, `Preview`, and `Production` targets).
+> **Note**: Variables stored as `Secret` in Vercel Production cannot be decrypted via `vercel env pull`. Keep copies in your password/secret manager and set them securely in `.env.local` (`chmod 600 .env.local`) for local development and across Vercel Project Settings → Environment Variables (`Development`, `Preview`, and `Production` targets).
+
+To push local `.env.local` secrets to Vercel `Preview` or `Development` without exposing keys in shell arguments or logs, pipe values via `stdin` using `--sensitive`:
+
+```bash
+# Example (read key securely from local .env.local without printing)
+node -e 'const fs=require("fs"),cp=require("child_process");/* parse .env.local and pass via input: val to vercel env add ... --environment preview --sensitive --force --yes */'
+```
 
 Template placeholder file: [`.env.example`](../.env.example). Ensure `.env`, `.env.*`, `.vercel/`, `node_modules/`, `.next/`, `frontend-verification/`, and `*.zip` remain excluded in [`.gitignore`](../.gitignore).
 
