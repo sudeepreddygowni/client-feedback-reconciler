@@ -227,14 +227,14 @@ describe("Gmail Compose Handoff Architecture (Human-in-the-Loop)", () => {
   describe("10. Compact Gmail Handoff Draft Generation (buildGmailHandoffDraft)", () => {
     const realisticReconciliation: ReconciledFeedback = {
       summary: {
-        totalRequirements: 5,
-        totalConflicts: 2,
-        totalAmbiguities: 1,
-        totalDuplicates: 0,
-        totalTensions: 1,
-        totalChanges: 0,
-        unresolvedCount: 3,
+        overallTone: "Constructive",
         keyTakeaway: "Clear design direction once button color and navigation behavior are decided.",
+        totalMessagesAnalyzed: 4,
+        requirementCount: 5,
+        conflictCount: 2,
+        ambiguityCount: 1,
+        duplicateCount: 0,
+        tensionCount: 1,
       },
       requirements: [],
       conflicts: [
@@ -299,6 +299,7 @@ describe("Gmail Compose Handoff Architecture (Human-in-the-Loop)", () => {
           vaguePhrase: "more corporate and enterprise-ready",
           messageIndex: 2,
           quote: "The typography should feel more corporate and enterprise-ready.",
+          riskExplanation: "Without concrete visual references, typographic tone expectations could diverge.",
           clarificationQuestion: "Could you clarify what styles represent 'corporate' to you?",
           suggestedOptions: ["Inter with subdued neutral colors", "Serif headers with classic editorial spacing"],
           strategy: "GROUNDED_CHOICE",
@@ -306,7 +307,9 @@ describe("Gmail Compose Handoff Architecture (Human-in-the-Loop)", () => {
       ],
       duplicates: [],
       changedInstructions: [],
-      projectContextSummary: "SaaS Mobile Dashboard Revamp",
+      clarifications: [],
+      instructions: [],
+      relationships: [],
       clientRevisionBriefMarkdown: "# Full Revision Brief\n\n- Task 1...",
     };
 

@@ -32,3 +32,12 @@ next-env.d.ts
 
 # scratch
 scratch/
+
+# verification captures & archives (kept local, excluded from git history)
+frontend-verification/
+*.zip
+
+.vercel
+.env
+.env.*
+!.env.example

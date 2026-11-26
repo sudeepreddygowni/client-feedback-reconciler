@@ -66,7 +66,10 @@ describe("Informational Routes & Navigation Architecture", () => {
     assert.ok(html.includes('href="/how-it-works"'), "Footer must link to /how-it-works");
     assert.ok(html.includes('href="/faq"'), "Footer must link to /faq");
     assert.ok(html.includes('href="/limitations"'), "Footer must link to /limitations");
-    assert.ok(html.includes('href="/#workspace"'), "Footer must link to /#workspace");
+    assert.ok(
+      html.includes('href="/workspace"') || html.includes('href="/#workspace"'),
+      "Footer must link to /workspace"
+    );
   });
 
   test("BriefPage (/brief) renders target audience, 5 feedback toxins, and MVP scope", () => {

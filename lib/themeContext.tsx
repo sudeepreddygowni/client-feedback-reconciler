@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -18,7 +18,8 @@ const ThemeContext = createContext<ThemeContextType>({
   toggleTheme: () => {},
 });
 
-export const THEME_STORAGE_KEY = 'cfr_theme';
+export const THEME_STORAGE_KEY = 'crtheme';
+export const LEGACY_THEME_STORAGE_KEY = 'cfr_theme';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>('system');
@@ -26,7 +27,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
+      const crStored = localStorage.getItem(THEME_STORAGE_KEY);
+      const legacyStored = localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+      const stored = (crStored || legacyStored) as ThemeMode | null;
       if (stored === 'light' || stored === 'dark' || stored === 'system') {
         setThemeState(stored);
       }
@@ -41,23 +44,27 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
     const applyTheme = () => {
+      const root = document.documentElement;
       let isDark = false;
       if (theme === 'dark') {
         isDark = true;
+        root.dataset.theme = 'dark';
       } else if (theme === 'light') {
         isDark = false;
+        root.dataset.theme = 'light';
       } else {
         isDark = mediaQuery.matches;
+        root.removeAttribute('data-theme');
       }
 
       setResolvedTheme(isDark ? 'dark' : 'light');
 
       if (isDark) {
-        document.documentElement.classList.add('dark');
-        document.documentElement.classList.remove('light');
+        root.classList.add('dark');
+        root.classList.remove('light');
       } else {
-        document.documentElement.classList.remove('dark');
-        document.documentElement.classList.add('light');
+        root.classList.remove('dark');
+        root.classList.add('light');
       }
     };
 
@@ -73,19 +80,31 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => mediaQuery.removeEventListener('change', handler);
   }, [theme]);
 
-  const setTheme = (newTheme: ThemeMode) => {
+  const setTheme = useCallback((newTheme: ThemeMode) => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.add('tsw');
+      window.setTimeout(() => {
+        document.documentElement.classList.remove('tsw');
+      }, 400);
+    }
     setThemeState(newTheme);
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, newTheme);
+      if (newTheme === 'system') {
+        localStorage.removeItem(THEME_STORAGE_KEY);
+        localStorage.setItem(LEGACY_THEME_STORAGE_KEY, 'system');
+      } else {
+        localStorage.setItem(THEME_STORAGE_KEY, newTheme);
+        localStorage.setItem(LEGACY_THEME_STORAGE_KEY, newTheme);
+      }
     } catch {
       // Ignore localStorage errors
     }
-  };
+  }, []);
 
-  const toggleTheme = () => {
-    const next = resolvedTheme === 'dark' ? 'light' : 'dark';
+  const toggleTheme = useCallback(() => {
+    const next: ThemeMode = resolvedTheme === 'dark' ? 'light' : 'dark';
     setTheme(next);
-  };
+  }, [resolvedTheme, setTheme]);
 
   return (
     <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggleTheme }}>

@@ -64,7 +64,6 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
 
     setToasts((prev) => {
-      // Keep only up to (MAX_VISIBLE_TOASTS - 1) previous toasts to prevent uncontrolled stacking
       const trimmed = prev.length >= MAX_VISIBLE_TOASTS ? prev.slice(prev.length - (MAX_VISIBLE_TOASTS - 1)) : prev;
       return [...trimmed, newToast];
     });
@@ -75,15 +74,13 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <ToastContext.Provider value={{ showToast, dismissToast, toasts }}>
       {children}
-      {/* Toast rendering layer */}
       {toasts.map((toast, index) => {
-        // Calculate stacking offset: index from bottom
         const bottomIndex = toasts.length - 1 - index;
         const offsetPx = 28 + bottomIndex * 68;
 
-        let fuseColor = "#10b981"; // Emerald default / success
-        if (toast.variant === "warning") fuseColor = "#f59e0b";
-        else if (toast.variant === "error") fuseColor = "#f43f5e";
+        let fuseColor = "#0b7a4a";
+        if (toast.variant === "warning") fuseColor = "#e8b34a";
+        else if (toast.variant === "error") fuseColor = "#c0261f";
 
         return (
           <SwipeToast
@@ -97,10 +94,13 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             duration={toast.duration}
             closeButton={toast.closeButton}
             dismissible={toast.dismissible}
+            radius={0}
+            background="var(--ink)"
+            color="var(--bg)"
             fuseColor={fuseColor}
             style={{
               "--st-offset": `${offsetPx}px`,
-              "--st-z": "60",
+              "--st-z": "90",
             } as React.CSSProperties}
             onClose={(_reason: SwipeToastCloseReason) => {
               if (isMountedRef.current) {
